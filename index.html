@@ -541,6 +541,45 @@ html.tch .savebadge{right:auto!important;left:max(10px,env(safe-area-inset-left)
 .sbs{font-size:10.5px}
 .sbox .sgb{flex:0 0 auto}   /* 🔴 v5.07 — 세로 flex 칸에서 막대가 칸 높이만큼 늘어 두 칸 굵기가 달랐다(기획방 검수 id 50) */
 .sdrill{container-type:inline-size}
+/* 📋 v5.22 목록 암기 — 모바일·패드 우선(줄 48px · 일본어 20px · 뜻 16px · 패드 가로 두 열) */
+.stlgo{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.stlgo .btn{min-height:40px}
+.stlh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.stlh .mut{font-size:13px}
+.stlchips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.stlchips button{flex:0 0 auto;min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:19px;background:transparent;color:inherit;font-size:14px;white-space:nowrap;cursor:pointer}
+.stlchips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.stlchips button span{opacity:.7;font-size:12px;margin-left:3px}
+.stltog{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;margin:6px 0 10px;font-size:14px}
+.stltog label{display:flex;gap:6px;align-items:center;min-height:36px;cursor:pointer}
+.stltog label.dis{opacity:.45}
+.stltog .stlsort button{min-height:34px;padding:0 10px;border:1px solid var(--line);background:transparent;color:inherit;font-size:13px;cursor:pointer}
+.stltog .stlsort button:first-child{border-radius:8px 0 0 8px}.stltog .stlsort button:last-child{border-radius:0 8px 8px 0;border-left:0}
+.stltog .stlsort button.on{background:var(--accent-bg);font-weight:700}
+.stll{display:grid;grid-template-columns:1fr;gap:6px}
+@media (min-width:900px){.stll{grid-template-columns:1fr 1fr}}
+.stlr{display:flex;min-height:48px;border:1px solid var(--line);border-radius:10px;cursor:pointer;user-select:none;-webkit-user-select:none;overflow:hidden;background:var(--card)}
+.stlr.open{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.stlj{flex:0 0 60%;box-sizing:border-box;padding:8px 10px;display:flex;align-items:baseline;gap:4px 8px;flex-wrap:wrap;min-width:0}
+.stlj b{font-size:20px;line-height:1.3;overflow-wrap:anywhere}
+.stlj small{font-size:13px;color:var(--muted)}
+.stlj i{font-style:normal;font-size:11px;color:var(--muted);min-width:22px}
+.stlm{flex:1 1 40%;box-sizing:border-box;padding:8px 10px;border-left:1px solid var(--line);font-size:16px;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;overflow-wrap:anywhere}
+.stlex{font-size:13px;color:var(--muted)}
+.stlr:not(.open) .stlm{background:repeating-linear-gradient(135deg,var(--line) 0 6px,transparent 6px 12px)}
+.stlr:not(.open) .stlm>*{visibility:hidden}
+.stll:not(.all) .stlr:not(.open) .stlmk,.stll:not(.all) .stlr:not(.open) .stlex{display:none}   /* 닫힌 줄은 48px — 100줄을 훑는다 */
+.stll.all .stlr .stlm{background:none}
+.stll.all .stlr .stlm>*{visibility:visible}
+.stlmk{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.stlmk button{min-width:42px;min-height:34px;font-size:15px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;cursor:pointer}
+.stlr.ok [data-lok]{background:var(--pos);border-color:var(--pos);color:#fff}
+.stlr.ng [data-lng]{background:var(--neg);border-color:var(--neg);color:#fff}
+.stlmk em{font-style:normal;font-size:12px;color:var(--muted)}
+.stlpg{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}
+.stlpg .btn{min-height:48px;flex:1;font-size:15px}
+.stlpg span{font-size:13px;white-space:nowrap}
+.stlnone{padding:24px 8px;text-align:center}
 .dcols{display:grid;grid-template-columns:1fr;gap:14px}
 @container (min-width:900px){.dcols{grid-template-columns:1fr 1fr}}
 .dcol{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -8997,10 +9036,123 @@ function stMenuHtml(M){
     +(M.d.floor?'<div class="mut smfl">'+mdEsc(M.d.floor)+'</div>':'')
     +(wk&&M.d.weekend?'<div class="mut smfl">주말: '+mdEsc(M.d.weekend)+'</div>':'')+'</div>';
 }
+/* ══════ 📋 v5.22 목록 암기 — 학습사 id 8 (11/29 · 로한 요청 · 모바일·패드 우선) ══════
+   로한: 「카드 드릴밖에 없다. 접속사·조사·동사 이렇게 나눠서 리스트로 100개씩 쭉. 뜻은 다 가려져 있고, 누르면 열리고, 다음 단어를 누르면 앞의 건 다시 가려지고」
+   🔒 분류 = words.pos(동사·형용사·부사·명사) · 접속사 = words pos:conj + gref cat:conj(같은 표기는 하나) · 조사 = gref cat:particle · 문형 = patterns · 오답 많은 것 = m.r2m.miss
+   🔒 훑기는 측정이 아니다 — 줄을 열어도 seen 등 카운터는 **안 올린다** · ✗ 만 retestOn=내일(카드 드릴에서 다시 나온다) · ✓ 는 표시만
+   🔒 열고 닫기는 **그 자리에서** 클래스만 바꾼다(v5.19 교훈 — 누를 때마다 다시 그리지 않는다)
+   🔒 분류·페이지·정렬·토글·스크롤은 기기에 기억(localStorage) — 다시 열면 이어서 */
+var ST_LIST=null, ST_LPG=100;
+var ST_LCATS=[{k:'verb',label:'동사'},{k:'adj-i',label:'い형용사'},{k:'adj-na',label:'な형용사'},{k:'adv',label:'부사'},
+  {k:'conj',label:'접속사'},{k:'particle',label:'조사'},{k:'pat',label:'문형'},{k:'noun',label:'명사'},{k:'miss',label:'오답 많은 것'}];
+function stLPref(){try{var o=JSON.parse(localStorage.getItem('stList')||'{}');return (o&&typeof o==='object')?o:{};}catch(e){return {};}}
+function stLPrefPut(o){try{var p=stLPref();for(var k in o)p[k]=o[k];localStorage.setItem('stList',JSON.stringify(p));}catch(e){}}
+function stLWord(w){
+  var c=stCt(w,'r2m'), k=stNorm(w.kanji)&&w.kanji!==w.kana?String(w.kanji):'';
+  return {t:'w',id:w.id,jp:String(w.kana),sub:k,ko:String(w.ko),ex:'',miss:+c.miss||0,seen:+c.seen||0,grad:stIsGrad(w)};
+}
+function stLGref(cat){
+  var it=stGrefItems(), out=[];
+  Object.keys(it).forEach(function(k){var v=it[k];if(!v||v.cat!==cat||!stNorm(v.ko))return;
+    out.push({t:'g',id:'g:'+k,jp:k.split('@')[0],sub:'',ko:String(v.ko),ex:v.role?String(v.role):'',miss:0,seen:0});});
+  return out;
+}
+function stLItems(cat){
+  var ws=stWords().filter(function(w){return w&&stNorm(w.kana)&&stNorm(w.ko);}), out;
+  if(cat==='pat')return stPats().map(function(p){return {t:'p',id:p.id,jp:String(p.f),sub:'',ko:String(p.m),ex:p.conn?'접속 · '+p.conn:'',miss:+p.miss||0,seen:+p.seen||0};});
+  if(cat==='particle')return stLGref('particle');
+  if(cat==='miss')return ws.map(stLWord).filter(function(x){return x.miss>0;});
+  out=ws.filter(function(w){return w.pos===cat;}).map(stLWord);
+  if(cat==='conj'){var have={};out.forEach(function(x){have[stNorm(x.jp)]=1;if(x.sub)have[stNorm(x.sub)]=1;});
+    stLGref('conj').forEach(function(g){if(!have[stNorm(g.jp)]){have[stNorm(g.jp)]=1;out.push(g);}});}
+  return out;
+}
+function stLView(cat,L){
+  var a=stLItems(cat).map(function(x,i){x.o=i;return x;});
+  if(L.grad)a=a.filter(function(x){return !(x.t==='w'&&x.grad);});
+  if(L.sort==='kana')a.sort(function(x,y){return x.jp.localeCompare(y.jp,'ja')||x.o-y.o;});
+  else a.sort(function(x,y){return (y.miss-x.miss)||((x.seen?1:0)-(y.seen?1:0))||(x.o-y.o);});
+  return a;
+}
+function stListOpen(){
+  var P=stLPref();
+  ST_LIST={cat:ST_LCATS.some(function(c){return c.k===P.cat;})?P.cat:'verb',page:+P.page||0,sort:P.sort==='kana'?'kana':'miss',
+    grad:P.grad!==false,all:!!P.all,open:null,mark:{}};
+  ST_DRILL=null; renderStudy(); stLScrollTo(+P.scroll||0);
+}
+function stListClose(){ST_LIST=null;renderStudy();}
+function stLSave(){var L=ST_LIST;if(L)stLPrefPut({cat:L.cat,page:L.page,sort:L.sort,grad:L.grad,all:L.all});}
+function stListCat(k){var L=ST_LIST;if(!L)return;L.cat=k;L.page=0;L.open=null;stLSave();renderStudy();stLScrollTo(0);}
+function stListSet(k,v){var L=ST_LIST;if(!L)return;L[k]=v;if(k!=='all')L.page=0;L.open=null;stLSave();renderStudy();if(k!=='all')stLScrollTo(0);}
+function stListPage(d){var L=ST_LIST;if(!L)return;L.page=Math.max(0,L.page+d);L.open=null;stLSave();renderStudy();stLScrollTo(0);}
+function stLScroller(){
+  var e=document.getElementById('v-study');
+  while(e&&e!==document.body){var o=getComputedStyle(e).overflowY;if((o==='auto'||o==='scroll')&&e.scrollHeight>e.clientHeight)return e;e=e.parentElement;}
+  return document.scrollingElement||document.documentElement;
+}
+/* y=0 이면 목록 머리로 — 페이지·분류를 바꾸면 처음부터 본다 */
+function stLScrollTo(y){
+  var sc=stLScroller(), h=document.querySelector('#v-study .stl');
+  if(!y&&h){var top=h.getBoundingClientRect().top-(sc===document.scrollingElement||sc===document.documentElement?0:sc.getBoundingClientRect().top);
+    if(top<0)sc.scrollTop+=top-8; return;}
+  if(y)sc.scrollTop=y;
+}
+var _stLScT=0;
+document.addEventListener('scroll',function(){
+  if(!ST_LIST)return; clearTimeout(_stLScT);
+  _stLScT=setTimeout(function(){if(ST_LIST&&document.querySelector('#v-study .stl'))stLPrefPut({scroll:Math.round(stLScroller().scrollTop)});},250);
+},true);
+function stListTap(e){
+  var L=ST_LIST; if(!L)return;
+  var r=e.target.closest('.stlr'); if(!r)return;
+  var ng=e.target.closest('[data-lng]'), okb=e.target.closest('[data-lok]');
+  if(ng||okb){
+    e.stopPropagation();
+    var id=r.dataset.id; L.mark[id]=ng?'ng':'ok';
+    r.classList.toggle('ng',!!ng); r.classList.toggle('ok',!!okb);
+    var em=r.querySelector('.stlmk em');
+    if(ng){var w=stWordById(id); if(w){stRetestSet(w,'r2m');save();} if(em)em.textContent='내일 카드에 다시';}
+    else if(em)em.textContent='';
+    return;
+  }
+  if(L.all)return;
+  var box=r.parentNode, was=r.classList.contains('open');
+  [].slice.call(box.querySelectorAll('.stlr.open')).forEach(function(x){x.classList.remove('open');});
+  if(!was)r.classList.add('open');
+  L.open=was?null:r.dataset.id;
+}
+function stListHtml(){
+  var L=ST_LIST, cat=L.cat, a=stLView(cat,L), n=a.length, pp=Math.max(1,Math.ceil(n/ST_LPG));
+  if(L.page>=pp)L.page=pp-1;
+  var st=L.page*ST_LPG, rows=a.slice(st,st+ST_LPG);
+  var wordCat=['pat','particle'].indexOf(cat)<0;
+  var chips='<div class="stlchips" role="tablist">'+ST_LCATS.map(function(c){
+      var m=stLView(c.k,{grad:L.grad,sort:'miss'}).length;
+      return '<button class="'+(c.k===cat?'on':'')+'" onclick="stListCat(\''+c.k+'\')">'+c.label+'<span>'+stNum(m)+'</span></button>';}).join('')+'</div>';
+  var tog='<div class="stltog">'
+    +'<label class="'+(wordCat?'':'dis')+'"><input type="checkbox" '+(L.grad?'checked':'')+(wordCat?'':' disabled')+' onchange="stListSet(\'grad\',this.checked)"> 아는 단어 빼기</label>'
+    +'<label><input type="checkbox" '+(L.all?'checked':'')+' onchange="stListSet(\'all\',this.checked)"> 전부 열기</label>'
+    +'<span class="stlsort"><button class="'+(L.sort==='miss'?'on':'')+'" onclick="stListSet(\'sort\',\'miss\')">틀린 순</button><button class="'+(L.sort==='kana'?'on':'')+'" onclick="stListSet(\'sort\',\'kana\')">가나순</button></span></div>';
+  var list=rows.length?'<div class="stll'+(L.all?' all':'')+'" onclick="stListTap(event)">'+rows.map(function(x,i){
+      var mk=L.mark[x.id]||'';
+      return '<div class="stlr'+(L.open===x.id&&!L.all?' open':'')+(mk?' '+mk:'')+'" data-id="'+mdEsc(x.id)+'">'
+        +'<div class="stlj"><i>'+(st+i+1)+'</i><b>'+mdEsc(x.jp)+'</b>'+(x.sub?'<small>'+mdEsc(x.sub)+'</small>':'')+'</div>'
+        +'<div class="stlm"><span class="stlko">'+mdEsc(x.ko)+'</span>'+(x.ex?'<span class="stlex">'+mdEsc(x.ex)+'</span>':'')
+        +(x.t==='w'?'<span class="stlmk"><button data-lok="1" aria-label="안다">✓</button><button data-lng="1" aria-label="모른다 — 내일 카드에 다시">✗</button><em>'+(mk==='ng'?'내일 카드에 다시':'')+'</em></span>':'')
+        +'</div></div>';}).join('')+'</div>'
+    :'<div class="mut stlnone">'+(L.grad&&wordCat?'이 분류는 전부 졸업했다 — 「아는 단어 빼기」를 끄면 다 보인다.':'이 분류에 올라온 것이 없다 — 학습방이 넣는다.')+'</div>';
+  var pg=n>ST_LPG?'<div class="stlpg"><button class="btn" '+(L.page?'':'disabled')+' onclick="stListPage(-1)">◀ 이전 100</button>'
+      +'<span>'+(st+1)+'~'+Math.min(n,st+ST_LPG)+' / '+stNum(n)+'</span>'
+      +'<button class="btn" '+(L.page<pp-1?'':'disabled')+' onclick="stListPage(1)">다음 100 ▶</button></div>':'';
+  return '<div class="sec stl"><div class="stlh"><button class="ghost sm" onclick="stListClose()">← 드릴</button><b>📋 목록 암기</b>'
+    +'<span class="mut">줄을 누르면 뜻 · 다른 줄을 누르면 앞 줄은 다시 가려진다 · ✗ = 내일 카드에 다시</span></div>'
+    +chips+tog+list+pg+'</div>';
+}
 function stPaneWord(){
   var D=ST_DRILL;
   if(D&&D.fin)return stDrillResult();
   if(D)return stDrillRun();
+  if(ST_LIST)return stListHtml();
   var ws=stWords(), dsx=stDrills(), t0=todayStr();
   /* 한 번 계산해 나눠 쓴다(🔒 v5.00 속도 — 그릴 때마다 15종을 두 번 훑지 않는다) */
   var P={}, T={};
@@ -9053,7 +9205,8 @@ function stPaneWord(){
     +(bad.length?'<div class="mut">⚠️ vgroup 은 달렸지만 사전형 어미가 동사가 아니라 제외한 것 '+bad.length+'개 — '+bad.slice(0,8).map(function(w){return mdEsc((w.kanji||w.kana||'')+'('+(w.vgroup||'')+')');}).join(' · ')+' → 학습방이 고쳐야 한다</div>':'')
     +'<div class="mut">동사 활용: 학습방이 <code>words[].vgroup</code>(1·2·3)을 달면 앱이 활용형을 규칙으로 만든다(활용형은 저장하지 않는다).</div>'
     +'<div class="mut">독해·청해 문항은 앱이 만들지 않는다(지문 길이와 음원이 필요하다). 드릴 오답은 오답노트로 바로 넘기지 않는다 — miss 3회 이상만 학습방이 올린다.</div></details>';
-  return stMenuHtml(M)+'<div class="sec sdrill">'+summary+'<div class="dcols">'
+  var lgo='<div class="stlgo"><button class="btn" onclick="stListOpen()">📋 목록 암기</button><span class="mut">동사·형용사·접속사·조사·문형 — 100개씩 뜻을 가리고 훑는다</span></div>';
+  return stMenuHtml(M)+'<div class="sec sdrill">'+summary+lgo+'<div class="dcols">'
     +'<div class="dcol">'+grp(ST_TIER[0])+'</div><div class="dcol">'+grp(ST_TIER[1])+'</div></div></div>'+rec+chk;
 }
 /* 데일리에서 학습 화면의 특정 탭으로 건너간다 — 사이드 메뉴를 대신 누른다 */
@@ -11515,8 +11668,18 @@ function sjIntSave(fid){
 var AG={mem:null,posts:null,facts:null,err:'',loading:false,ym:null,phase:null,nt:null,ntErr:''};
 /* 🕐 v4.32 단계 — 🔒 기본값은 **오늘 기준 차례**다. 들어와서 고를 일이 없게 한다(v4.29 교훈).
    15일 당일부터 이번 달 중간평가가 열리고, 그 전이면 지난 달 월말이 차례다. */
+/* 🕐 v5.21 — 로한(11/29): 「이번 달은 말일이 월요일이라 29일(일)에 아고라를 연다」
+   🔒 월말 차례가 열리는 날 = 그 달 말일 · **단 말일이 월요일이면 전날(일)부터** — 주말에 연다
+   🔴 같은 규칙이 DB agora_full_opens(ym) 에도 있다(db/20261129_agora_full_opens.sql). 바꿀 땐 둘 다 */
+function agFullOpens(y,m){   /* m 은 1~12 */
+  var e=new Date(y,m,0);
+  if(e.getDay()===1)e.setDate(e.getDate()-1);
+  return e;
+}
 function agTurn(){
-  var d=new Date();
+  var d=new Date(), t0=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  if(t0>=agFullOpens(d.getFullYear(),d.getMonth()+1))
+    return {ym:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),phase:'full'};
   if(d.getDate()>=15)
     return {ym:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),phase:'mid'};
   d.setDate(1);d.setMonth(d.getMonth()-1);
@@ -11548,7 +11711,7 @@ function agWhen(ym,ph){
   var a=String(ym).split('-'), y=+a[0], m=+a[1];
   if(!y||!m)return 'past';
   /* 🔒 중간은 15일에 열리고, 월말은 그 달 마지막 날에 열린다(agora_pending 과 같다) */
-  var due=(ph==='mid')?new Date(y,m-1,15):new Date(y,m,0);
+  var due=(ph==='mid')?new Date(y,m-1,15):agFullOpens(y,m);
   var t=new Date(); t.setHours(0,0,0,0);
   return (t<due)?'soon':'past';
 }
@@ -16168,7 +16331,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.20';
+var APP_VERSION='5.22';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -16182,6 +16345,8 @@ function footWho(){
    예: 기능 추가 v1.0 → v1.1, 그 뒤 세부 수정 v1.1 → v1.11 → v1.12.
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 var CHANGELOG=[
+  {v:'5.22',date:'2026-11-29',note:'<b>📋 드릴 — 목록 암기.</b> 학습사 id 8 · 로한: 「카드 드릴밖에 없다. 접속사·조사·동사 이렇게 나눠서 리스트로 100개씩 쭉. 뜻은 가려져 있고 누르면 열리고, 다음 단어를 누르면 앞의 건 다시 가려지고」 · 드릴 탭 「📋 목록 암기」 · 분류 칩: 동사·い형용사·な형용사·부사·접속사(단어장+해설 사전, 같은 표기는 하나)·조사(해설 사전 · 열면 역할 한 줄)·문형(열면 접속 한 줄)·명사·오답 많은 것 · 100개씩 · 한 번에 한 줄만 열린다 · 열린 줄을 다시 누르면 닫힌다 · 「아는 단어 빼기」(졸업 기준 · 기본 켜짐 · 단어 분류만) · 「전부 열기」 · 틀린 순(많이 틀린 것 → 안 본 것 → 나머지)/가나순 · 줄 48px·일본어 20px·뜻 16px · 패드 가로(900px↑)는 두 열 · 분류·페이지·스크롤은 기기에 기억 · 🔒 훑기는 측정이 아니라 열어도 카운터는 안 올린다 · ✗ 를 누르면 그 단어가 내일 카드 드릴에 다시 나온다 · 테스트 t110'},
+  {v:'5.21',date:'2026-11-29',note:'<b>🕐 아고라 — 말일이 월요일이면 월말평가를 전날(일)부터 연다.</b> 로한: 「이번 달은 말일이 월요일인 관계로 29일(일)에 아고라를 진행한다」 · 전엔 월말 차례가 말일(11/30)에만 열려서, 29일에 들어가면 화면은 「11월 월말은 아직」이라 하고 방들이 보는 agora_pending 의 「이번차례」도 11월 중간이었다 · 이제 앱(agFullOpens)과 DB(agora_full_opens) 둘 다 같은 규칙 — 그 달 말일, 말일이 월요일이면 그 전날 · 열린 날부터 「이번차례」가 그 달 월말이 되고 미제출에도 센다 · 테스트 t109'},
   {v:'5.20',date:'2026-11-27',note:'<b>🔴 데일리 — 날짜를 눌러 서랍이 뜰 때 달력이 어떤 날은 새로 그려지던 것.</b> 로한: 「어떤 날은 새로고침이 안 되는데 어떤 날은 된다」 · 원인 둘: ① 날짜를 누를 때마다 달력까지 통째로 새로 깔았다(고른 칸 표시만 다른데도) ② 그 날이 다른 주거나 10분이 지났으면 구글 캘린더를 다시 받아 와서 <b>받은 뒤 한 번 더</b> 통째로 그렸다 — 그래서 「어떤 날만」 번쩍였다 · 이제 달력 내용이 같으면 옛 달력을 그대로 두고 고른 칸 표시만 바꾼다 · 다시 받은 일정이 같으면 다시 그리지 않는다 · 테스트 t108'},
   {v:'5.19',date:'2026-11-25',note:'<b>🔴 데일리 로그 — 칸을 누를 때마다 화면 전체가 새로 그려지던 것.</b> 로한: 「로그에서 그 칸 누를 때마다 새로고침한다 말이 되냐」 · 시작 칸을 누르거나 취소하면 달력·루틴·로그를 통째로 다시 그리고 저장까지 돌렸다(깜빡임 · 스크롤 튐) → 고른 칸 표시와 안내 한 줄만 그 자리에서 바꾼다 · 저장도 안 한다(잠깐 쓰는 값) · 끝 칸을 누르면 예전처럼 기록 창이 뜬다 · 테스트 t107'},
   {v:'5.18',date:'2026-11-24',note:'<b>📚 학습부장 요청 넷</b>(학습 핸드오프 id 8). ① <b>🧩 문형만</b>(새 드릴) — 문형 74개를 보고 뜻 고르기 · 보기는 헷갈리는 묶음끼리(ところ·ことがある 등) · 맞힌 뒤 같은 묶음을 한 화면에서 대비 · 뜻 → 문형 방향도 · 하루 메뉴 「문형만 → 문형 뜻」 순서 ② <b>드릴 탭 정리</b> — 메인 6(뜻 맞히기 · 조사 · 문형만 · 문형 뜻 · 빈칸 단어 · 한자 읽기, 하루 메뉴 순서) · 더 보기(문법 빈칸 = 접속사·부사·문형을 하나로 · 한자 표기 · 같은 뜻) · 듣기·가타카나·한자 보고 뜻·동사 활용·문장 만들기는 탭에서 뺐다(기록은 그대로) ③ <b>해설 = 문장 속 문법 포인트 전부</b> — 문법 드릴 해설 카드에 그 문장의 포인트를 번호로 칠하고 목록으로(빈칸 정답이 든 것은 「빈칸」) ⑤ 「한 바퀴」 → <b>「회독」</b>(로한: 한자어 그대로가 낫다) — 「🔁 2회독 120 / 717 · 오답 풀 8」 · 「1회독 완료 — 첫 답 정답률 x%」 · ④ <b>한자 읽기 보기가 어려워졌다</b> — 오답은 다른 실제 단어의 읽기만 · 같은 글자 수 + 같은 첫 글자부터(裏 → うで · うら · うみ · うた) · 장음·탁음만 바꾼 가짜 읽기는 안 쓴다'},

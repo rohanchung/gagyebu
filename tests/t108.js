@@ -45,7 +45,7 @@ const FAKE=()=>{
     const R=await p.evaluate(async()=>{
       const box=document.getElementById('v-daily'), wait=ms=>new Promise(r=>setTimeout(r,ms));
       const cal=()=>box.querySelector('.dcalp'), sel=()=>[...box.querySelectorAll('.dcalp .sel')].map(e=>(e.dataset.gcal||(e.querySelector('[data-gcal],[data-ds]')||{}).dataset||{}).toString()).length;
-      const t=todayStr(), d2=addDays(t,(new Date().getDate()>2)?-1:1);
+      const t=todayStr(), shown=[...box.querySelectorAll('.dcalp [data-gcal]')].map(e=>e.dataset.gcal).filter(x=>x&&x!==t&&x.slice(0,7)===t.slice(0,7)), d2=shown[0]||addDays(t,(new Date().getDate()>2)?-1:1);   /* 🔒 같은 화면(주·달)에 보이는 다른 날 — 일요일엔 「어제」가 다른 주였다(11/29) */
       const c0=cal(); c0.__m=1;
       gcalPick(t); await wait(600);
       const r1={same:cal()===c0,open:!!box.querySelector('.ddraw'),sel:box.querySelectorAll('.dcalp .sel').length};
