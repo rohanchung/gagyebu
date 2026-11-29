@@ -2,7 +2,7 @@
    🔒 L1 드릴 탭에 진입 단추 · 분류 칩 아홉 · L2 처음엔 뜻이 다 가려져 있다 · L3 한 줄만 열린다 · 다시 누르면 닫힌다 · 다시 그리지 않는다
       L4 열어도 카운터·저장 0 · L5 ✗ → r2m retestOn 내일 · 저장 · L6 접속사 = 단어장+사전(겹침 하나) · 조사 역할 · 문형 접속
       L7 100개씩 · 다음 100 · L8 아는 단어 빼기(기본 켜짐) · L9 틀린 순 · 가나순 · L10 360·1024 넘침 0 · 줄 48px · 글자 20/16 · 패드 두 열
-      L11 닫았다 다시 열면 분류·페이지 그대로 · Z 에러 0
+      L11 닫았다 다시 열면 분류·페이지 그대로 · L12 보는 시간 → 데일리 로그 학습 칸(v5.24) · Z 에러 0
    🔒 단어는 지어낸 값이다(실데이터 아님) */
 const {chromium}=require('playwright');const path=require('path');
 const file=process.argv[2]||path.join(__dirname,'..','index.html');
@@ -87,14 +87,24 @@ const FAKE=()=>{
     const m=await p.evaluate(()=>{const r=[...document.querySelectorAll('#v-study .stlr')];const cs=e=>parseFloat(getComputedStyle(e).fontSize);
       const small=[...document.querySelectorAll('#v-study .stl *')].filter(e=>e.offsetParent&&e.childElementCount===0&&e.textContent.trim()&&cs(e)<10.5).length;
       const xs=new Set(r.slice(0,4).map(e=>Math.round(e.getBoundingClientRect().left)));
-      return {over:document.documentElement.scrollWidth-window.innerWidth,h:Math.min(...r.map(e=>e.offsetHeight)),jp:cs(r[0].querySelector('.stlj b')),ko:cs(r[0].querySelector('.stlko')),cols:xs.size,small,
+      return {over:document.documentElement.scrollWidth-window.innerWidth,h:Math.min(...r.map(e=>e.offsetHeight)),jp:cs(r[0].querySelector('.stlj b')),kj:Math.min(...[...document.querySelectorAll('#v-study .stlj small')].map(cs).concat([99])),ko:cs(r[0].querySelector('.stlko')),cols:xs.size,small,
         vis:getComputedStyle(r[3].querySelector('.stlko')).visibility};});
-    ok('L10 '+w+' 옆 넘침 0 · 줄 48px↑ · 일본어 20 · 뜻 16 · 10.5px 미만 0 · 전부 열기',m.over<=0&&m.h>=48&&m.jp>=20&&m.ko>=16&&!m.small&&m.vis==='visible'&&(w<900?m.cols===1:m.cols===2),JSON.stringify(m));
+    ok('L10 '+w+' 옆 넘침 0 · 줄 48px↑ · 일본어 20 · 한자 20 · 뜻 16 · 10.5px 미만 0 · 전부 열기',m.over<=0&&m.h>=48&&m.jp>=20&&m.kj>=20&&m.ko>=16&&!m.small&&m.vis==='visible'&&(w<900?m.cols===1:m.cols===2),JSON.stringify(m));
     await p.evaluate(()=>stListSet('all',false));
   }
   const L11=await p.evaluate(()=>{stListCat('pat');stListClose();const back=!document.querySelector('#v-study .stl')&&!!document.querySelector('#v-study .stlgo');stListOpen();
     return {back,on:(document.querySelector('#v-study .stlchips button.on')||{}).textContent||''};});
   ok('L11 닫으면 드릴 화면 · 다시 열면 분류 그대로',L11.back&&/^문형/.test(L11.on),JSON.stringify(L11));
+  /* L12 — 📋 v5.24 보는 시간도 학습 시간 · 3분 무신호는 끊는다 · 1분 미만은 안 남긴다 */
+  const L12=await p.evaluate(()=>{const now=Date.now(), d=new Date(now-6*60000), ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const has=()=>(tlDay(ds)||[]).filter(x=>/📋 목록 암기/.test(String(x.title||''))&&x.tag==='study').length;
+    const b0=has();
+    ST_LT={at:now-20000,last:now-10000}; const short=stLFlush();             /* 30초 — 안 남긴다 */
+    ST_LT={at:now-6*60000,last:now-5*60000}; stLBeat();                       /* 5분 무신호 → 앞 구간(2분)을 끊고 새로 시작 */
+    const cut=has()>b0, fresh=ST_LT&&ST_LT.at>=now;
+    ST_LT.at=now-4*60000; stListClose();                                      /* 닫기 → 남긴다 */
+    return {short,cut,fresh,after:has(),lt:ST_LT,mins:stStudyMins(ds)};});
+  ok('L12 목록 보는 시간 → 데일리 로그 「📋 목록 암기」 학습 칸 · 3분 무신호 끊기 · 1분 미만 안 남김 · 닫으면 남김',L12.short===0&&L12.cut&&L12.fresh&&L12.after>=1&&L12.lt===null&&L12.mins>0,JSON.stringify(L12));
   ok('Z 에러 없음',errs.length===0,errs.join(' | '));
   await ctx.close();
  }catch(e){fail++;bad.push('예외 '+e.message);}finally{await b.close();}
