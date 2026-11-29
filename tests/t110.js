@@ -2,7 +2,7 @@
    🔒 L1 드릴 탭에 진입 단추 · 분류 칩 아홉 · L2 처음엔 뜻이 다 가려져 있다 · L3 한 줄만 열린다 · 다시 누르면 닫힌다 · 다시 그리지 않는다
       L4 열어도 카운터·저장 0 · L5 ✗ → r2m retestOn 내일 · 저장 · L6 접속사 = 단어장+사전(겹침 하나) · 조사 역할 · 문형 접속
       L7 100개씩 · 다음 100 · L8 DB 전체 · ✓ 이번 회에서 빠짐(v5.25) · L9 틀린 순 · 가나순 · L10 360·1024 넘침 0 · 줄 48px · 글자 20/16 · 패드 두 열
-      L11 닫았다 다시 열면 분류·페이지 그대로 · L12 보는 시간 → 데일리 로그 학습 칸(v5.24) · Z 에러 0
+      L11 닫았다 다시 열면 분류·페이지 그대로 · L12 보는 시간 → 데일리 로그 학습 칸(v5.24) · L13 분류를 다 ✓ 하면 처음부터(v5.26) · Z 에러 0
    🔒 단어는 지어낸 값이다(실데이터 아님) */
 const {chromium}=require('playwright');const path=require('path');
 const file=process.argv[2]||path.join(__dirname,'..','index.html');
@@ -73,17 +73,19 @@ const FAKE=()=>{
     await new Promise(z=>setTimeout(z,300));
     const gone=!document.querySelector('#v-study .stlr[data-id="v8"]'), same=document.querySelector('#v-study .stll')===w, hid=document.querySelector('#v-study .stlhid').textContent, saves=window.__S.saves-s0;
     stListCat('verb'); const still=!document.querySelector('#v-study .stlr[data-id="v8"]'), chip=[...document.querySelectorAll('#v-study .stlchips button')][0].textContent;
-    stListClose(); stListOpen(); const back=!!document.querySelector('#v-study .stlr[data-id="v8"]'), chip2=[...document.querySelectorAll('#v-study .stlchips button')][0].textContent;
-    return {a,tog,gone,same,hid,saves,still,chip,back,chip2};});
-  ok('L8 DB 전체(졸업 단어도 · 빼기 옵션 없음) · ✓ → 그 줄만 제자리에서 빠짐 · 저장 0 · 분류 바꿔도 빠진 채 · 다시 열면 돌아옴',L8.a&&!L8.tog&&L8.gone&&L8.same&&/✓ 1개/.test(L8.hid)&&L8.saves===0&&L8.still&&/^동사230/.test(L8.chip)&&L8.back&&/^동사231/.test(L8.chip2),JSON.stringify(L8));
+    stListClose(); stListOpen(); const kept=!document.querySelector('#v-study .stlr[data-id="v8"]'), hid2=document.querySelector('#v-study .stlhid').textContent;
+    document.querySelector('#v-study .stlhid button').click();   /* ↺ 초기화(confirm 은 테스트가 수락) */
+    const back=!!document.querySelector('#v-study .stlr[data-id="v8"]'), chip2=[...document.querySelectorAll('#v-study .stlchips button')][0].textContent, hid3=document.querySelector('#v-study .stlhid').textContent;
+    return {a,tog,gone,same,hid,saves,still,chip,kept,hid2,back,chip2,hid3};});
+  ok('L8 DB 전체(빼기 옵션 없음) · ✓ → 제자리에서 빠짐 · 저장 0 · 분류 바꿔도·다시 열어도 빠진 채 · ↺ 초기화로 돌아옴',L8.a&&!L8.tog&&L8.gone&&L8.same&&/✓ 1 \/ 231/.test(L8.hid)&&L8.saves===0&&L8.still&&/^동사230/.test(L8.chip)&&L8.kept&&/✓ 1/.test(L8.hid2)&&L8.back&&/^동사231/.test(L8.chip2)&&!L8.hid3,JSON.stringify(L8));
   const L7=await p.evaluate(()=>{stListPage(1);const r=document.querySelectorAll('#v-study .stlr');const t=document.querySelector('#v-study .stlpg span').textContent;
     const first=r[0].querySelector('.stlj i').textContent;stListPage(1);const n3=document.querySelectorAll('#v-study .stlr').length;stListPage(-2);return {n:r.length,t,first,n3};});
   ok('L7 100개씩 — 101~200 · 마지막 31',L7.n===100&&/^101~200 \/ 231/.test(L7.t)&&L7.first==='101'&&L7.n3===31,JSON.stringify(L7));
   const L6=await p.evaluate(()=>{const get=()=>[...document.querySelectorAll('#v-study .stlr')].map(e=>e.querySelector('.stlj b').textContent+'='+e.querySelector('.stlko').textContent+(e.querySelector('.stlex')?'|'+e.querySelector('.stlex').textContent:''));
-    stListCat('conj');const c=get();stListCat('particle');const pa=get();const pmk=document.querySelectorAll('#v-study .stlmk').length;stListCat('pat');const pt=get();
-    const tg=document.querySelector('#v-study .stltog label').className;return {c,pa,pt,pmk,tg};});
+    stListCat('conj');const c=get();stListCat('particle');const pa=get();const pmk=document.querySelectorAll('#v-study [data-lng]').length, pok=document.querySelectorAll('#v-study [data-lok]').length;stListCat('pat');const pt=get();
+return {c,pa,pt,pmk,pok};});
   ok('L6 접속사 = 단어장 둘 + 사전(けれども) · それで 하나',L6.c.length===3&&L6.c.filter(x=>/^それで/.test(x)).length===1&&L6.c.some(x=>/^けれども=하지만/.test(x)),JSON.stringify(L6.c));
-  ok('L6b 조사 — 열면 역할 · ✓✗ 없음',L6.pa.length===2&&L6.pa.some(x=>x==='が=이/가|주어 표시')&&L6.pmk===0,JSON.stringify(L6));
+  ok('L6b 조사 — 열면 역할 · ✓ 만(✗ 는 단어만)',L6.pa.length===2&&L6.pa.some(x=>x==='が=이/가|주어 표시')&&L6.pmk===0&&L6.pok===2,JSON.stringify(L6));
   ok('L6c 문형 — 뜻 m · 접속',L6.pt.some(x=>x==='〜たところだ=막 〜했다|접속 · た형+ところ'),JSON.stringify(L6.pt));
   const L9b=await p.evaluate(()=>{stListCat('verb');stListSet('sort','kana');const r=[...document.querySelectorAll('#v-study .stlr')].slice(0,2).map(e=>e.dataset.id).join();stListSet('sort','miss');return r;});
   ok('L9b 가나순',L9b==='vg,v0',L9b);
@@ -111,6 +113,14 @@ const FAKE=()=>{
     ST_LT.at=now-4*60000; stListClose();                                      /* 닫기 → 남긴다 */
     return {short,cut,fresh,after:has(),lt:ST_LT,mins:stStudyMins(ds)};});
   ok('L12 목록 보는 시간 → 데일리 로그 「📋 목록 암기」 학습 칸 · 3분 무신호 끊기 · 1분 미만 안 남김 · 닫으면 남김',L12.short===0&&L12.cut&&L12.fresh&&L12.after>=1&&L12.lt===null&&L12.mins>0,JSON.stringify(L12));
+  /* L13 — 📋 v5.26 분류를 다 ✓ 하면 그 분류만 처음부터 · 다른 분류 진도는 그대로 */
+  const L13=await p.evaluate(()=>{stListOpen();stListCat('verb');document.querySelector('#v-study .stlr [data-lok]').click();
+    stListCat('particle');const n0=document.querySelectorAll('#v-study .stlr').length;
+    document.querySelector('#v-study .stlr [data-lok]').click();const n1=document.querySelectorAll('#v-study .stlr').length;
+    document.querySelector('#v-study .stlr [data-lok]').click();const n2=document.querySelectorAll('#v-study .stlr').length, hid=document.querySelector('#v-study .stlhid').textContent;
+    const pd=stLDone().particle, vd=Object.keys(stLDone().verb||{}).length; stLDonePut('verb',null);
+    return {n0,n1,n2,hid,pd:pd||null,vd};});
+  ok('L13 조사 2개 다 ✓ → 조사만 처음부터(2줄 · 진도 비움) · 동사 진도는 그대로',L13.n0===2&&L13.n1===1&&L13.n2===2&&!L13.hid&&L13.pd===null&&L13.vd===1,JSON.stringify(L13));
   ok('Z 에러 없음',errs.length===0,errs.join(' | '));
   await ctx.close();
  }catch(e){fail++;bad.push('예외 '+e.message);}finally{await b.close();}

@@ -9081,6 +9081,16 @@ var ST_LCATS=[{k:'verb',label:'동사'},{k:'adj-i',label:'い형용사'},{k:'adj
   {k:'conj',label:'접속사'},{k:'particle',label:'조사'},{k:'pat',label:'문형'},{k:'noun',label:'명사'},{k:'miss',label:'오답 많은 것'}];
 function stLPref(){try{var o=JSON.parse(localStorage.getItem('stList')||'{}');return (o&&typeof o==='object')?o:{};}catch(e){return {};}}
 function stLPrefPut(o){try{var p=stLPref();for(var k in o)p[k]=o[k];localStorage.setItem('stList',JSON.stringify(p));}catch(e){}}
+/* 📋 v5.26 — ✓ 한 것 = 분류별 {cat:{id:1}} · 기기 localStorage 「stListDone」
+   로한 11/29: 「체크한 건 다시 켜도 안 돌아오다가 카테고리별(동사는 동사) 다 완료되면 다시 초기화 · 초기화 버튼을 누르면 초기화」
+   🔒 학습 기록(카운터·졸업)이 아니다 — 혼자 테스트하는 한 바퀴의 진도표다. 그래서 서버에 안 올린다(✗ 만 r2m retestOn) */
+function stLDone(){try{var o=JSON.parse(localStorage.getItem('stListDone')||'{}');return (o&&typeof o==='object')?o:{};}catch(e){return {};}}
+function stLDonePut(cat,m){try{var o=stLDone();if(m&&Object.keys(m).length)o[cat]=m;else delete o[cat];localStorage.setItem('stListDone',JSON.stringify(o));}catch(e){}}
+function stLDoneN(cat){var dn=stLDone()[cat]||{},ids={};stLItems(cat).forEach(function(x){ids[x.id]=1;});return Object.keys(dn).filter(function(k){return ids[k];}).length;}
+function stListReset(){var L=ST_LIST;if(!L)return;var lb=(ST_LCATS.filter(function(c){return c.k===L.cat;})[0]||{}).label||'';
+  if(!stLDoneN(L.cat))return;
+  if(!confirm(lb+' ✓ 한 것을 처음부터 다시 보이게 할까?'))return;
+  stLDonePut(L.cat,null);L.page=0;L.open=null;stLSave();renderStudy();stLScrollTo(0);}
 function stLWord(w){
   var c=stCt(w,'r2m'), k=stNorm(w.kanji)&&w.kanji!==w.kana?String(w.kanji):'';
   return {t:'w',id:w.id,jp:String(w.kana),sub:k,ko:String(w.ko),ex:'',miss:+c.miss||0,seen:+c.seen||0,grad:stIsGrad(w)};
@@ -9104,8 +9114,10 @@ function stLItems(cat){
 function stLView(cat,L){
   var a=stLItems(cat).map(function(x,i){x.o=i;return x;});
   /* 📋 v5.25 — 🔒 언제나 DB 전체를 보인다(로한 11/29: 「항상 목록암기는 DB 전체가 나타나야돼. 전체를 내가 암기를 혼자 테스트하는거니까」)
-     — 「아는 단어 빼기」(졸업 단어 빼기)를 없앴다. 빠지는 것은 **이번 회에 ✓ 누른 것뿐**(L.mark ok) · 다시 열면 돌아온다 */
-  if(L.mark)a=a.filter(function(x){return L.mark[x.id]!=='ok';});
+     — 「아는 단어 빼기」(졸업 단어 빼기)를 없앴다.
+     📋 v5.26 — 빠지는 것은 **이 분류에서 ✓ 한 것**(stLDone) · 다시 열어도 빠진 채 · 분류를 다 ✓ 하면 그 분류만 처음부터 · ↺ 초기화 */
+  var dn=stLDone()[cat]||{};
+  a=a.filter(function(x){return !dn[x.id];});
   if(L.sort==='kana')a.sort(function(x,y){return x.jp.localeCompare(y.jp,'ja')||x.o-y.o;});
   else a.sort(function(x,y){return (y.miss-x.miss)||((x.seen?1:0)-(y.seen?1:0))||(x.o-y.o);});
   return a;
@@ -9113,7 +9125,7 @@ function stLView(cat,L){
 function stListOpen(){
   var P=stLPref();
   ST_LIST={cat:ST_LCATS.some(function(c){return c.k===P.cat;})?P.cat:'verb',page:+P.page||0,sort:P.sort==='kana'?'kana':'miss',
-    all:!!P.all,open:null,mark:{}};   /* mark = 이번 회 것 — 열 때마다 비운다(✓ 로 뺀 것이 돌아온다) */
+    all:!!P.all,open:null,mark:{}};   /* mark = 이번 회 ✗ 표시 · ✓ 는 stLDone(기기 · 분류별) */
   ST_DRILL=null; renderStudy(); stLScrollTo(+P.scroll||0); stLBeat();
 }
 function stListClose(){stLFlush();ST_LIST=null;renderStudy();}
@@ -9173,8 +9185,14 @@ function stListTap(e){
   if(ng||okb){
     e.stopPropagation();
     var id=r.dataset.id; L.mark[id]=ng?'ng':'ok';
-    /* 📋 v5.25 — ✓ = 이번 회에서 뺀다(로한: 「체크를 누르면 사라지게 해줘 그 턴에서」) · 제자리에서 줄만 지운다(스크롤 그대로) */
-    if(okb){if(L.open===id)L.open=null; r.remove(); stLHid(); return;}
+    /* 📋 v5.25 — ✓ = 뺀다(로한: 「체크를 누르면 사라지게 해줘」) · 제자리에서 줄만 지운다(스크롤 그대로)
+       📋 v5.26 — 다시 열어도 빠진 채(stLDone) · 이 분류를 다 ✓ 하면 그 분류만 처음부터 */
+    if(okb){if(L.open===id)L.open=null;
+      var dm=stLDone()[L.cat]||{}; dm[id]=1; stLDonePut(L.cat,dm); r.remove();
+      if(!stLView(L.cat,L).length){var lb=(ST_LCATS.filter(function(c){return c.k===L.cat;})[0]||{}).label||'';
+        stLDonePut(L.cat,null); L.page=0; renderStudy(); stLScrollTo(0); if(typeof navToast==='function')navToast('🎉 '+lb+' 한 바퀴 끝 — 처음부터 다시');}
+      else{if(!document.querySelector('#v-study .stll .stlr')){renderStudy();stLScrollTo(0);} else stLHid();}
+      return;}
     r.classList.toggle('ng',!!ng); r.classList.toggle('ok',!!okb);
     var em=r.querySelector('.stlmk em');
     if(ng){var w=stWordById(id); if(w){stRetestSet(w,'r2m');save();} if(em)em.textContent='내일 카드에 다시';}
@@ -9187,15 +9205,17 @@ function stListTap(e){
   if(!was)r.classList.add('open');
   L.open=was?null:r.dataset.id;
 }
-function stLHid(){var e=document.querySelector('#v-study .stlhid'),n=0,L=ST_LIST;if(!L)return;
-  Object.keys(L.mark).forEach(function(k){if(L.mark[k]==='ok')n++;});
-  if(e){e.textContent=n?'✓ '+n+'개 뺐다 — 다시 열면 돌아온다':'';}}
+function stLHidTxt(cat){var n=stLDoneN(cat), t=stLItems(cat).length;
+  return n?'✓ '+stNum(n)+' / '+stNum(t)+' <button class="ghost sm" onclick="stListReset()">↺ 초기화</button>':'';}
+function stLHid(){var e=document.querySelector('#v-study .stlhid'),L=ST_LIST;if(!L||!e)return;
+  var n=stLDoneN(L.cat), t=stLItems(L.cat).length; e.innerHTML=stLHidTxt(L.cat);
+  var c=document.querySelector('#v-study .stlchips button.on span'); if(c)c.textContent=stNum(t-n);}
 function stListHtml(){
   var L=ST_LIST, cat=L.cat, a=stLView(cat,L), n=a.length, pp=Math.max(1,Math.ceil(n/ST_LPG));
   if(L.page>=pp)L.page=pp-1;
   var st=L.page*ST_LPG, rows=a.slice(st,st+ST_LPG);
   var chips='<div class="stlchips" role="tablist">'+ST_LCATS.map(function(c){
-      var m=stLView(c.k,{sort:'miss',mark:L.mark}).length;
+      var m=stLView(c.k,{sort:'miss'}).length;
       return '<button class="'+(c.k===cat?'on':'')+'" onclick="stListCat(\''+c.k+'\')">'+c.label+'<span>'+stNum(m)+'</span></button>';}).join('')+'</div>';
   var tog='<div class="stltog">'
     +'<label><input type="checkbox" '+(L.all?'checked':'')+' onchange="stListSet(\'all\',this.checked)"> 전부 열기</label>'
@@ -9205,14 +9225,14 @@ function stListHtml(){
       return '<div class="stlr'+(L.open===x.id&&!L.all?' open':'')+(mk?' '+mk:'')+'" data-id="'+mdEsc(x.id)+'">'
         +'<div class="stlj"><i>'+(st+i+1)+'</i><b>'+mdEsc(x.jp)+'</b>'+(x.sub?'<small>'+mdEsc(x.sub)+'</small>':'')+'</div>'
         +'<div class="stlm"><span class="stlko">'+mdEsc(x.ko)+'</span>'+(x.ex?'<span class="stlex">'+mdEsc(x.ex)+'</span>':'')
-        +(x.t==='w'?'<span class="stlmk"><button data-lok="1" aria-label="안다">✓</button><button data-lng="1" aria-label="모른다 — 내일 카드에 다시">✗</button><em>'+(mk==='ng'?'내일 카드에 다시':'')+'</em></span>':'')
+        +'<span class="stlmk"><button data-lok="1" aria-label="안다 — 뺀다">✓</button>'+(x.t==='w'?'<button data-lng="1" aria-label="모른다 — 내일 카드에 다시">✗</button><em>'+(mk==='ng'?'내일 카드에 다시':'')+'</em>':'')+'</span>'
         +'</div></div>';}).join('')+'</div>'
-    :'<div class="mut stlnone">'+(stLItems(cat).length?'이 분류는 이번에 전부 ✓ 했다 — 다시 열면 돌아온다.':'이 분류에 올라온 것이 없다 — 학습방이 넣는다.')+'</div>';
+    :'<div class="mut stlnone">'+(stLItems(cat).length?'이 분류는 전부 ✓ 했다.':'이 분류에 올라온 것이 없다 — 학습방이 넣는다.')+'</div>';
   var pg=n>ST_LPG?'<div class="stlpg"><button class="btn" '+(L.page?'':'disabled')+' onclick="stListPage(-1)">◀ 이전 100</button>'
       +'<span>'+(st+1)+'~'+Math.min(n,st+ST_LPG)+' / '+stNum(n)+'</span>'
       +'<button class="btn" '+(L.page<pp-1?'':'disabled')+' onclick="stListPage(1)">다음 100 ▶</button></div>':'';
   return '<div class="sec stl"><div class="stlh"><button class="ghost sm" onclick="stListClose()">← 드릴</button><b>📋 목록 암기</b>'
-    +'<span class="mut">줄을 누르면 뜻 · 다른 줄을 누르면 앞 줄은 다시 가려진다 · ✓ = 이번에 뺀다 · ✗ = 내일 카드에 다시</span><span class="mut stlhid"></span></div>'
+    +'<span class="mut">줄을 누르면 뜻 · 다른 줄을 누르면 앞 줄은 다시 가려진다 · ✓ = 뺀다(분류를 다 하면 처음부터) · ✗ = 내일 카드에 다시</span><span class="mut stlhid">'+stLHidTxt(cat)+'</span></div>'
     +chips+tog+list+pg+'</div>';
 }
 function stPaneWord(){
@@ -16471,7 +16491,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.25';
+var APP_VERSION='5.26';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -16485,6 +16505,7 @@ function footWho(){
    예: 기능 추가 v1.0 → v1.1, 그 뒤 세부 수정 v1.1 → v1.11 → v1.12.
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 var CHANGELOG=[
+  {v:'5.26',date:'2026-11-29',note:'<b>📋 목록 암기 — ✓ 는 분류별 진도표.</b> 로한: 「체크한 건 다시 켜도 안 돌아오다가 카테고리별(동사는 동사) 다 완료되면 다시 초기화 · 내가 초기화 버튼을 누르면 초기화」 · ✓ 한 줄은 닫았다 다시 열어도 빠진 채 · 그 분류를 다 ✓ 하면 그 분류만 처음부터(🎉 알림) · 머리에 「✓ n / 전체」와 ↺ 초기화(이 분류만 · 묻고 지운다) · 칩 수 = 남은 것 · 조사·문형·접속사 사전 항목에도 ✓(✗ 는 단어만) · 🔒 기기에만 둔다(학습 기록이 아니라 혼자 테스트하는 한 바퀴) · 테스트 t110'},
   {v:'5.25',date:'2026-11-29',note:'<b>📋 목록 암기 — 언제나 DB 전체 · ✓ 누르면 이번 회에서 빠진다.</b> 로한: 「체크를 누르면 사라지게 해줘 그 턴에서. 다시 목록암기 누르면 다시 나타나게. 항상 목록암기는 DB 전체가 나타나야돼. 전체를 내가 암기를 혼자 테스트하는거니까」 · 「아는 단어 빼기」(졸업 단어 빼기 · 기본 켜짐)를 없앴다 — 졸업한 단어도 언제나 나온다 · ✓ = 그 줄이 제자리에서 사라진다(스크롤 그대로 · 머리에 「✓ n개 뺐다」) · 목록을 닫았다 다시 열면 전부 돌아온다 · ✓ 는 여전히 기록에 안 남는다(✗ 만 내일 카드에 다시) · 테스트 t110'},
   {v:'5.24',date:'2026-11-29',note:'<b>📋 목록 암기 — 한자 표기도 가나와 같은 크기 · 보는 시간도 학습 시간.</b> 로한: 「한자 표기도 똑같은 크기로」 「목록암기를 보는 시간도 공부시간으로 로그에 기록해줘」 · 한자 13px → 20px(색은 흐린 채로 둬 가나와 구분) · ⏱ 목록을 보는 동안(열기·탭·스크롤·분류/쪽 바꾸기) 시간을 재서 데일리 로그에 「📋 목록 암기」 학습 칸으로 남긴다 — 뽀모·드릴과 같은 길이라 오늘 학습·최근 7일 분에 저절로 들어간다 · 🔒 3분 넘게 손을 안 대면 거기서 끊는다(켜 두고 자리를 비운 시간은 공부가 아니다) · 마지막 신호 뒤 1분까지 · 1분 미만은 안 남긴다 · 닫기·다른 페이지·탭 숨김 때 남긴다 · 테스트 t110'},
   {v:'5.23',date:'2026-11-29',note:'<b>🃏 사주 — 타로 탭.</b> 로한: 「토정비결 옆에 타로 항목. 주로 수연이가 볼 건데 수연이가 기록할 수 있게」 · 한 리딩 = 날짜·질문·덱 · 카드(번호·이름·정/역방향) · 해석(카드별 의미 + 전체 흐름) · 종합 판단(긍정 요소·위험 요소·현실적 조언) · 💌 수연의 생각 · 🔎 사후 검증(실제 결과 · 적중/반쯤/빗나감) · 최신이 위 · 맨 위 하나만 펼친다 · 역방향 카드는 점선 · 머리에 검증 수와 적중 집계 · 🔒 새 저장 칸 saju/tarot — 수연(rb_call actor 「수연」)이 이 칸만 쓴다 · 사후 검증은 결과를 아는 로한이 ✎ 로도 적는다 · 테스트 t111'},
