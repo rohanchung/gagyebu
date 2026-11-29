@@ -53,7 +53,7 @@ const FAKE=()=>{
     DB.ui.sajuTab='tojeong';},[cy,L(14),L(3)]);
   await p.click('.side .m[data-v="saju"]');await p.waitForTimeout(300);
   const T1=await p.evaluate(()=>({tab:sjTab(),tabs:[...document.querySelectorAll('#v-saju .pl1 .tab')].map(x=>x.textContent),on:(document.querySelector('#v-saju .pl1 .tab.on')||{}).textContent,card:document.querySelectorAll('#v-saju .tjcard').length}));
-  ok('T1 L1 세 번째 탭 「📜 토정비결」 · 눌러도 사주로 안 돌아간다',T1.tab==='tojeong'&&T1.tabs.length===3&&/토정비결/.test(T1.tabs[2])&&/토정비결/.test(T1.on)&&T1.card===3,JSON.stringify(T1));
+  ok('T1 L1 세 번째 탭 「📜 토정비결」 · 눌러도 사주로 안 돌아간다',T1.tab==='tojeong'&&T1.tabs.length===4&&/토정비결/.test(T1.tabs[2])&&/타로/.test(T1.tabs[3])&&/토정비결/.test(T1.on)&&T1.card===3,JSON.stringify(T1));
   const T2=await p.evaluate(()=>{const t=document.getElementById('v-saju').textContent;return {ys:[...document.querySelectorAll('#v-saju .tjys .sg')].map(x=>x.textContent),on:(document.querySelector('#v-saju .tjys .sg.on')||{}).textContent,ref:/참고 · \d{4}-01-20 작성 · 채점하지 않는다/.test(t)};});
   ok('T2 해 고르기 — 키가 있는 해만 · 기본 올해 · 「참고 · 채점하지 않는다」',T2.ys.length===2&&T2.on===cy+'년'&&T2.ref,JSON.stringify(T2));
   const T3=await p.evaluate(()=>{const cs=[...document.querySelectorAll('#v-saju .tjcard')].map(c=>c.getBoundingClientRect());

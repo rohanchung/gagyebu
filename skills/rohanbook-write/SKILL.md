@@ -22,6 +22,7 @@ description: 로한북 데이터(가계부 거래·계좌·예산·학습 단어
 | 순환기 | health/* · healthPeople |
 | 학습 | study/* (words · sents · units · drills · errors · pomos · tests · strategy · rest) |
 | 사주 | saju/* (readings · rest) |
+| 수연 | saju/tarot (타로 리딩 — 핸드오프 id 74) |
 | 제작사 | * (구조 작업 — 로한에게 착수를 알린 뒤) |
 
 키 목록과 크기는 이렇게 본다.

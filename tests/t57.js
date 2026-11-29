@@ -58,7 +58,7 @@ const show=async(p,data)=>{
    return {tabs:[...document.querySelectorAll('#v-saju .logtabs button')].map(x=>x.textContent.trim()),
            txt:document.querySelector('#v-saju').textContent};});
  /* v5.13 — 📜 토정비결 탭이 셋째로 붙었다(id 62) */
- ok('A1 사주 페이지에 탭이 셋이다(사주 · 대토론 · 토정비결)',main.tabs.length===3&&/사주/.test(main.tabs[0])&&/대토론/.test(main.tabs[1])&&/토정비결/.test(main.tabs[2]),JSON.stringify(main.tabs));
+ ok('A1 사주 페이지에 탭이 넷이다(사주 · 대토론 · 토정비결 · 타로)',main.tabs.length===4&&/타로/.test(main.tabs[3])&&/사주/.test(main.tabs[0])&&/대토론/.test(main.tabs[1])&&/토정비결/.test(main.tabs[2]),JSON.stringify(main.tabs));
  ok('A2 🔒 기존 사주 화면(총운·대운)은 첫 탭에 그대로 있다',main.txt.indexOf('총운')>=0&&main.txt.indexOf('대운')>=0);
 
  /* ── B. 대회가 없으면 「열기」 ── */
