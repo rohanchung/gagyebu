@@ -1,7 +1,7 @@
 /* t110 — 📋 목록 암기 (v5.22 · 학습사 id 8 · 로한 11/29 「100개씩 쭉, 뜻은 가리고 누르면 열리고 다음 걸 누르면 앞의 건 다시 가려지고」)
    🔒 L1 드릴 탭에 진입 단추 · 분류 칩 아홉 · L2 처음엔 뜻이 다 가려져 있다 · L3 한 줄만 열린다 · 다시 누르면 닫힌다 · 다시 그리지 않는다
       L4 열어도 카운터·저장 0 · L5 ✗ → r2m retestOn 내일 · 저장 · L6 접속사 = 단어장+사전(겹침 하나) · 조사 역할 · 문형 접속
-      L7 100개씩 · 다음 100 · L8 아는 단어 빼기(기본 켜짐) · L9 틀린 순 · 가나순 · L10 360·1024 넘침 0 · 줄 48px · 글자 20/16 · 패드 두 열
+      L7 100개씩 · 다음 100 · L8 DB 전체 · ✓ 이번 회에서 빠짐(v5.25) · L9 틀린 순 · 가나순 · L10 360·1024 넘침 0 · 줄 48px · 글자 20/16 · 패드 두 열
       L11 닫았다 다시 열면 분류·페이지 그대로 · L12 보는 시간 → 데일리 로그 학습 칸(v5.24) · Z 에러 0
    🔒 단어는 지어낸 값이다(실데이터 아님) */
 const {chromium}=require('playwright');const path=require('path');
@@ -48,7 +48,7 @@ const FAKE=()=>{
   await p.evaluate(()=>{try{localStorage.removeItem('stList');}catch(e){}gotoTab('study');setStTab('word');});await p.waitForTimeout(400);
   const L1=await p.evaluate(()=>{const g=document.querySelector('#v-study .stlgo button');if(g)g.click();
     return {go:!!g,chips:[...document.querySelectorAll('#v-study .stlchips button')].map(e=>e.textContent),rows:document.querySelectorAll('#v-study .stlr').length};});
-  ok('L1 진입 단추 · 칩 아홉 · 첫 화면 동사 100줄',L1.go&&L1.chips.length===9&&/^동사230/.test(L1.chips[0])&&L1.rows===100,JSON.stringify(L1));
+  ok('L1 진입 단추 · 칩 아홉 · 첫 화면 동사 100줄',L1.go&&L1.chips.length===9&&/^동사231/.test(L1.chips[0])&&L1.rows===100,JSON.stringify(L1));
   const L2=await p.evaluate(()=>{const ko=[...document.querySelectorAll('#v-study .stlko')];return {n:ko.length,hidden:ko.filter(e=>getComputedStyle(e).visibility==='hidden').length};});
   ok('L2 처음엔 뜻이 다 가려져 있다',L2.n===100&&L2.hidden===100,JSON.stringify(L2));
   const L3=await p.evaluate(async()=>{const w=document.querySelector('#v-study .stll');w.__m=1;const r=[...w.querySelectorAll('.stlr')];const s0=window.__S.saves;
@@ -62,25 +62,31 @@ const FAKE=()=>{
   ok('L3 한 줄만 열린다 · 다른 줄 → 앞 줄 가려짐 · 다시 누르면 닫힘 · 다시 그리지 않는다',L3.a.open===1&&L3.a.v2&&L3.b2.open===1&&!L3.b2.v2&&L3.b2.v5&&L3.c.open===0&&L3.same,JSON.stringify(L3));
   ok('L4 열어도 카운터 그대로 · 저장 0',L3.ct&&L3.saves===0,JSON.stringify(L3));
   const L9=await p.evaluate(()=>[...document.querySelectorAll('#v-study .stlr')].slice(0,3).map(e=>e.dataset.id).join());
-  ok('L9 틀린 순 — 많이 틀린 것 → 안 본 것 먼저',/^v7,v8,v20$/.test(L9),L9);
+  ok('L9 틀린 순 — 많이 틀린 것 먼저',/^v7,v8,/.test(L9),L9);
   const L5=await p.evaluate(async()=>{const r=document.querySelector('#v-study .stlr[data-id="v7"]');r.click();r.querySelector('[data-lng]').click();
     await new Promise(z=>setTimeout(z,300));const w=stWordById('v7');
     return {re:stCt(w,'r2m').retestOn,want:addDays(todayStr(),1),seen:stCt(w,'r2m').seen,ng:r.classList.contains('ng'),em:r.querySelector('.stlmk em').textContent,open:r.classList.contains('open')};});
   ok('L5 ✗ → 내일 카드에 다시(r2m retestOn) · seen 그대로 · 줄은 열린 채',L5.re===L5.want&&L5.seen===3&&L5.ng&&/내일/.test(L5.em)&&L5.open,JSON.stringify(L5));
-  const L8=await p.evaluate(()=>{const a=!!document.querySelector('#v-study .stlr[data-id="vg"]');stListSet('grad',false);
-    const n=[...document.querySelectorAll('#v-study .stlchips button')][0].textContent;stListSet('grad',true);return {a,n};});
-  ok('L8 아는 단어 빼기 기본 켜짐 — 졸업 단어 빠짐 · 끄면 231',!L8.a&&/^동사231/.test(L8.n),JSON.stringify(L8));
+  /* L8 — 📋 v5.25 언제나 DB 전체(졸업 단어도) · ✓ = 이번 회에서 제자리로 빠짐 · 다시 열면 돌아온다 · ✓ 는 저장 0 */
+  const L8=await p.evaluate(async()=>{await new Promise(z=>setTimeout(z,2500)); const a=!!document.querySelector('#v-study .stlr[data-id="vg"]'), tog=/아는 단어 빼기/.test(document.querySelector('#v-study .stl').textContent);
+    const w=document.querySelector('#v-study .stll'), s0=window.__S.saves, r=w.querySelector('.stlr[data-id="v8"]'); r.click(); r.querySelector('[data-lok]').click();
+    await new Promise(z=>setTimeout(z,300));
+    const gone=!document.querySelector('#v-study .stlr[data-id="v8"]'), same=document.querySelector('#v-study .stll')===w, hid=document.querySelector('#v-study .stlhid').textContent, saves=window.__S.saves-s0;
+    stListCat('verb'); const still=!document.querySelector('#v-study .stlr[data-id="v8"]'), chip=[...document.querySelectorAll('#v-study .stlchips button')][0].textContent;
+    stListClose(); stListOpen(); const back=!!document.querySelector('#v-study .stlr[data-id="v8"]'), chip2=[...document.querySelectorAll('#v-study .stlchips button')][0].textContent;
+    return {a,tog,gone,same,hid,saves,still,chip,back,chip2};});
+  ok('L8 DB 전체(졸업 단어도 · 빼기 옵션 없음) · ✓ → 그 줄만 제자리에서 빠짐 · 저장 0 · 분류 바꿔도 빠진 채 · 다시 열면 돌아옴',L8.a&&!L8.tog&&L8.gone&&L8.same&&/✓ 1개/.test(L8.hid)&&L8.saves===0&&L8.still&&/^동사230/.test(L8.chip)&&L8.back&&/^동사231/.test(L8.chip2),JSON.stringify(L8));
   const L7=await p.evaluate(()=>{stListPage(1);const r=document.querySelectorAll('#v-study .stlr');const t=document.querySelector('#v-study .stlpg span').textContent;
     const first=r[0].querySelector('.stlj i').textContent;stListPage(1);const n3=document.querySelectorAll('#v-study .stlr').length;stListPage(-2);return {n:r.length,t,first,n3};});
-  ok('L7 100개씩 — 101~200 · 마지막 30',L7.n===100&&/^101~200 \/ 230/.test(L7.t)&&L7.first==='101'&&L7.n3===30,JSON.stringify(L7));
+  ok('L7 100개씩 — 101~200 · 마지막 31',L7.n===100&&/^101~200 \/ 231/.test(L7.t)&&L7.first==='101'&&L7.n3===31,JSON.stringify(L7));
   const L6=await p.evaluate(()=>{const get=()=>[...document.querySelectorAll('#v-study .stlr')].map(e=>e.querySelector('.stlj b').textContent+'='+e.querySelector('.stlko').textContent+(e.querySelector('.stlex')?'|'+e.querySelector('.stlex').textContent:''));
     stListCat('conj');const c=get();stListCat('particle');const pa=get();const pmk=document.querySelectorAll('#v-study .stlmk').length;stListCat('pat');const pt=get();
     const tg=document.querySelector('#v-study .stltog label').className;return {c,pa,pt,pmk,tg};});
   ok('L6 접속사 = 단어장 둘 + 사전(けれども) · それで 하나',L6.c.length===3&&L6.c.filter(x=>/^それで/.test(x)).length===1&&L6.c.some(x=>/^けれども=하지만/.test(x)),JSON.stringify(L6.c));
-  ok('L6b 조사 — 열면 역할 · ✓✗ 없음 · 아는 단어 빼기는 막힘',L6.pa.length===2&&L6.pa.some(x=>x==='が=이/가|주어 표시')&&L6.pmk===0&&/dis/.test(L6.tg),JSON.stringify(L6));
+  ok('L6b 조사 — 열면 역할 · ✓✗ 없음',L6.pa.length===2&&L6.pa.some(x=>x==='が=이/가|주어 표시')&&L6.pmk===0,JSON.stringify(L6));
   ok('L6c 문형 — 뜻 m · 접속',L6.pt.some(x=>x==='〜たところだ=막 〜했다|접속 · た형+ところ'),JSON.stringify(L6.pt));
   const L9b=await p.evaluate(()=>{stListCat('verb');stListSet('sort','kana');const r=[...document.querySelectorAll('#v-study .stlr')].slice(0,2).map(e=>e.dataset.id).join();stListSet('sort','miss');return r;});
-  ok('L9b 가나순',L9b==='v0,v1',L9b);
+  ok('L9b 가나순',L9b==='vg,v0',L9b);
   /* 크기 */
   for(const [w,h] of [[360,780],[1024,768]]){
     await p.setViewportSize({width:w,height:h});await p.evaluate(()=>{stListSet('all',true);});await p.waitForTimeout(200);
