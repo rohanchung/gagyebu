@@ -555,6 +555,7 @@ html.tch .savebadge{right:auto!important;left:max(10px,env(safe-area-inset-left)
 .trhit{padding:1px 8px;border-radius:10px;font-size:12px;font-weight:700;border:1px solid var(--line)}
 .trhit.pos{background:var(--pos);border-color:var(--pos);color:#fff}.trhit.neg{background:var(--neg);border-color:var(--neg);color:#fff}
 .trhit.mid{background:var(--accent-bg)}
+.trti{font-weight:700;font-size:16px;margin:4px 0 2px}
 .trq{font-size:15px;font-weight:700;margin:6px 0 8px;line-height:1.45;overflow-wrap:anywhere}
 .trks{display:flex;gap:6px;flex-wrap:wrap}
 .trk{display:inline-flex;gap:5px;align-items:baseline;padding:5px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;max-width:100%}
@@ -13295,6 +13296,7 @@ function trCardHtml(r,i){
     +'<summary><div class="trhd"><span class="trdt">'+mdEsc(String(r.date||''))+'</span>'+(trHas(r.deck)?'<span class="trdeck">'+mdEsc(String(r.deck))+'</span>':'')
       +(trHas(r.spread)?'<span class="trdeck">'+mdEsc(String(r.spread))+'</span>':'')
       +(H?'<span class="trhit '+H.c+'">'+H.l+'</span>':(trHas(ck.result)?'<span class="trhit">검증</span>':''))+'</div>'
+      +(trHas(r.title)?'<div class="trti">'+trTx(r.title)+'</div>':'')   /* 🃏 v5.27 — 수연이 붙이는 한 줄 제목(11/30 첫 기록에 있었다) */
       +'<div class="trq">'+trTx(r.q||'(질문 없음)')+'</div>'
       +'<div class="trks">'+cards.map(trCardChip).join('')+'</div></summary>'
     +'<div class="trbody">'
@@ -16491,7 +16493,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.26';
+var APP_VERSION='5.27';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -16505,6 +16507,7 @@ function footWho(){
    예: 기능 추가 v1.0 → v1.1, 그 뒤 세부 수정 v1.1 → v1.11 → v1.12.
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 var CHANGELOG=[
+  {v:'5.27',date:'2026-11-30',note:'<b>🃏 타로 — 제목 줄.</b> 로한: 「수연이가 사주 남겼다는데 타로 화면에 안 보인다」 · 원인: 수연이 rb_call 이 아니라 SQL 로 직접 <code>saju/readings</code> 안 <code>tarot:2026-12</code> 에 넣었다(타로 칸 saju/tarot 은 비어 있었다 · 형식도 position·orientation·interpretations 로 달랐다) · 기록은 제작사가 타로 칸으로 옮긴다 · 수연 기록에 있던 한 줄 제목(<code>title</code>)을 질문 위에 보인다 · 핸드오프 id 74 에 쓰는 길 다시 적음 · 테스트 t111'},
   {v:'5.26',date:'2026-11-29',note:'<b>📋 목록 암기 — ✓ 는 분류별 진도표.</b> 로한: 「체크한 건 다시 켜도 안 돌아오다가 카테고리별(동사는 동사) 다 완료되면 다시 초기화 · 내가 초기화 버튼을 누르면 초기화」 · ✓ 한 줄은 닫았다 다시 열어도 빠진 채 · 그 분류를 다 ✓ 하면 그 분류만 처음부터(🎉 알림) · 머리에 「✓ n / 전체」와 ↺ 초기화(이 분류만 · 묻고 지운다) · 칩 수 = 남은 것 · 조사·문형·접속사 사전 항목에도 ✓(✗ 는 단어만) · 🔒 기기에만 둔다(학습 기록이 아니라 혼자 테스트하는 한 바퀴) · 테스트 t110'},
   {v:'5.25',date:'2026-11-29',note:'<b>📋 목록 암기 — 언제나 DB 전체 · ✓ 누르면 이번 회에서 빠진다.</b> 로한: 「체크를 누르면 사라지게 해줘 그 턴에서. 다시 목록암기 누르면 다시 나타나게. 항상 목록암기는 DB 전체가 나타나야돼. 전체를 내가 암기를 혼자 테스트하는거니까」 · 「아는 단어 빼기」(졸업 단어 빼기 · 기본 켜짐)를 없앴다 — 졸업한 단어도 언제나 나온다 · ✓ = 그 줄이 제자리에서 사라진다(스크롤 그대로 · 머리에 「✓ n개 뺐다」) · 목록을 닫았다 다시 열면 전부 돌아온다 · ✓ 는 여전히 기록에 안 남는다(✗ 만 내일 카드에 다시) · 테스트 t110'},
   {v:'5.24',date:'2026-11-29',note:'<b>📋 목록 암기 — 한자 표기도 가나와 같은 크기 · 보는 시간도 학습 시간.</b> 로한: 「한자 표기도 똑같은 크기로」 「목록암기를 보는 시간도 공부시간으로 로그에 기록해줘」 · 한자 13px → 20px(색은 흐린 채로 둬 가나와 구분) · ⏱ 목록을 보는 동안(열기·탭·스크롤·분류/쪽 바꾸기) 시간을 재서 데일리 로그에 「📋 목록 암기」 학습 칸으로 남긴다 — 뽀모·드릴과 같은 길이라 오늘 학습·최근 7일 분에 저절로 들어간다 · 🔒 3분 넘게 손을 안 대면 거기서 끊는다(켜 두고 자리를 비운 시간은 공부가 아니다) · 마지막 신호 뒤 1분까지 · 1분 미만은 안 남긴다 · 닫기·다른 페이지·탭 숨김 때 남긴다 · 테스트 t110'},

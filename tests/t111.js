@@ -16,7 +16,7 @@ const FAKE=(withTarot)=>{
   put('saju/readings',{});
   if(withTarot)put('saju/tarot',[
     {id:'r1',date:'2026-11-20',q:'가짜 질문 하나',deck:'가짜 덱',cards:[{name:'가짜 카드 A',no:'1',rev:false,mean:'A 의 뜻'}],flow:'흐름 하나',judge:{good:'좋은 점'},note:'오빠 힘내'},
-    {id:'r2',date:'2026-11-28',q:'가짜 질문 둘',deck:'가짜 덱',spread:'3장',cards:[{pos:'과거',name:'가짜 카드 B',no:'2',rev:false,mean:'B 의 뜻'},{pos:'현재',name:'가짜 카드 C',no:'13',rev:true,mean:'C 의 뜻'},{pos:'미래',name:'가짜 카드 D',rev:false}],
+    {id:'r2',date:'2026-11-28',title:'가짜 제목 줄',q:'가짜 질문 둘',deck:'가짜 덱',spread:'3장',cards:[{pos:'과거',name:'가짜 카드 B',no:'2',rev:false,mean:'B 의 뜻'},{pos:'현재',name:'가짜 카드 C',no:'13',rev:true,mean:'C 의 뜻'},{pos:'미래',name:'가짜 카드 D',rev:false}],
      flow:'전체 흐름 글',judge:{good:'긍정 글',risk:'위험 글',advice:'조언 글'},note:'수연 글\n둘째 줄',check:{due:'2026-12-10'}}]);
   function q(name){const st={inKeys:null};const o={select(){return o},eq(){return o},order(){return o},limit(){return o},is(){return o},lte(){return o},gte(){return o},
     in(c,ks){st.inKeys=ks;return o},gt(){return o},update(){return o},upsert(){return Promise.resolve({})},insert(){return Promise.resolve({data:[],error:null})},delete(){return o},
@@ -49,8 +49,8 @@ const FAKE=(withTarot)=>{
   const T2=await p.evaluate(()=>[...document.querySelectorAll('#v-saju .trc[data-id="r2"] .trk')].map(e=>(e.classList.contains('rev')?'R:':'')+e.textContent).join('|'));
   ok('T2 카드 칩 — 번호·이름·정/역 · 역은 rev',T2==='2가짜 카드 B정방향|R:13가짜 카드 C역방향|가짜 카드 D정방향',T2);
   const T3=await p.evaluate(()=>{const c=document.querySelector('#v-saju .trc[data-id="r2"]');return {m:c.querySelectorAll('.trm').length,flow:(c.querySelector('.trflow')||{}).textContent||'',
-    j:[...c.querySelectorAll('.trj')].map(e=>e.textContent).join('|'),note:(c.querySelector('.trnote')||{}).innerHTML||'',ck:(c.querySelector('.trck')||{}).textContent||''};});
-  ok('T3 해석(카드 둘 · 뜻 없는 D 는 뺀다)·흐름·종합 판단 셋·수연의 생각(줄바꿈)·검증 예정일',T3.m===2&&/전체 흐름 글/.test(T3.flow)&&/긍정 글/.test(T3.j)&&/위험 글/.test(T3.j)&&/조언 글/.test(T3.j)&&/수연 글<br>둘째 줄/.test(T3.note)&&/2026-12-10/.test(T3.ck),JSON.stringify(T3));
+    j:[...c.querySelectorAll('.trj')].map(e=>e.textContent).join('|'),note:(c.querySelector('.trnote')||{}).innerHTML||'',ck:(c.querySelector('.trck')||{}).textContent||'',ti:(c.querySelector('.trti')||{}).textContent||''};});
+  ok('T3 해석(카드 둘 · 뜻 없는 D 는 뺀다)·흐름·종합 판단 셋·수연의 생각(줄바꿈)·검증 예정일',T3.m===2&&/전체 흐름 글/.test(T3.flow)&&/긍정 글/.test(T3.j)&&/위험 글/.test(T3.j)&&/조언 글/.test(T3.j)&&/수연 글<br>둘째 줄/.test(T3.note)&&/2026-12-10/.test(T3.ck)&&T3.ti==='가짜 제목 줄',JSON.stringify(T3));
   const T4=await p.evaluate(async()=>{const c=document.querySelector('#v-saju .trc[data-id="r2"] .trck button');c.click();
     const t=document.getElementById('trres');t.value='실제로 이렇게 됐다';document.querySelector('#v-saju input[name="trhit"][value="hit"]').checked=true;
     document.querySelector('#v-saju .trck .btn').click(); await new Promise(z=>setTimeout(z,1500));
