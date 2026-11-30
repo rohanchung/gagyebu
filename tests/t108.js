@@ -20,7 +20,9 @@ const FAKE=()=>{
       data=ks.map(k=>({key:k,data:JSON.parse(JSON.stringify(S.kv[k].data)),rev:S.kv[k].rev,updated_at:S.kv[k].at}));}
       if(name==='cal_sources')data=[{key:'c1',name:'가짜 캘린더',color:'#3a7',show:true,ord:1}];
       if(name==='cal_events'){const t=new Date(),d=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
-        data=[{src:'c1',uid:'e1',inst:'',title:'가짜 일정',cat:null,all_day:true,d0:d,d1:d,t0:null,t1:null,loc:null,note:null}];}
+        data=[{src:'c1',uid:'e1',inst:'',title:'가짜 일정',cat:null,all_day:true,d0:d,d1:d,t0:null,t1:null,loc:null,note:null}];
+        /* 🔴 v5.28 — 칸이 넘치게(「+N개 더」가 붙는다) — 이게 없어서 v5.20 이 덜 고친 것을 못 잡았다 */
+        for(let h=8;h<20;h++){const hh=String(h).padStart(2,'0');data.push({src:'c1',uid:'t'+h,inst:'',title:'가짜 시각 일정 '+h,cat:null,all_day:false,d0:d,d1:d,t0:d+'T'+hh+':00:00',t1:d+'T'+hh+':30:00',loc:null,note:null});}}
       return Promise.resolve({data,error:null}).then(a,b);}};return o;}
   function rpc(fn,args){
     if(fn!=='kv_save')return Promise.resolve({data:{ok:true,diff:[]},error:null});
@@ -46,7 +48,7 @@ const FAKE=()=>{
       const box=document.getElementById('v-daily'), wait=ms=>new Promise(r=>setTimeout(r,ms));
       const cal=()=>box.querySelector('.dcalp'), sel=()=>[...box.querySelectorAll('.dcalp .sel')].map(e=>(e.dataset.gcal||(e.querySelector('[data-gcal],[data-ds]')||{}).dataset||{}).toString()).length;
       const t=todayStr(), shown=[...box.querySelectorAll('.dcalp [data-gcal]')].map(e=>e.dataset.gcal).filter(x=>x&&x!==t&&x.slice(0,7)===t.slice(0,7)), d2=shown[0]||addDays(t,(new Date().getDate()>2)?-1:1);   /* 🔒 같은 화면(주·달)에 보이는 다른 날 — 일요일엔 「어제」가 다른 주였다(11/29) */
-      const c0=cal(); c0.__m=1;
+      const more=[...box.querySelectorAll('.dcalp .dmmore')].length; const c0=cal(); c0.__m=1;
       gcalPick(t); await wait(600);
       const r1={same:cal()===c0,open:!!box.querySelector('.ddraw'),sel:box.querySelectorAll('.dcalp .sel').length};
       gcalPick(d2); await wait(600);
@@ -61,7 +63,8 @@ const FAKE=()=>{
       if(DB.ui.dview==='month')moveGoalMonth(1); else dvMove(1);
       await wait(400);
       const r4={fresh:cal()!==c0&&!cal().__m};
-      return {r1,r2,r3,r4,r5};});
+      return {more,r1,r2,r3,r4,r5};});
+    if(view==='month')ok(tag+'C0 넘치는 칸이 있다(「+N개 더」) — v5.28 재현 조건',R.more>=1,JSON.stringify(R.more));
     ok(tag+'C1 날짜 → 서랍이 떠도 달력 노드 그대로 · 고른 칸 하나',R.r1.same&&R.r1.open&&R.r1.sel>=1,JSON.stringify(R));
     ok(tag+'C2 다른 날짜로 — 그대로 · 고른 칸 옮김',R.r2.same&&R.r2.cur&&R.r2.sel>=1,JSON.stringify(R.r2));
     ok(tag+'C3 같은 날 다시 → 닫힘 · 그대로 · 고른 칸 0',R.r3.same&&!R.r3.open&&R.r3.sel===0,JSON.stringify(R.r3));
