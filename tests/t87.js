@@ -44,7 +44,7 @@ const FAKE=()=>{
   await p.evaluate(()=>{DB.ui.dview='month';DB.routines=[{id:'r1',code:'A.1',title:'스트레칭',freq:'daily',days:[],status:'active',start:'2026-01-01'}];document.querySelector('.side .m[data-v="daily"]').click();});
   await p.waitForTimeout(300);
   const t=await p.evaluate(()=>todayStr()), t1=await p.evaluate(()=>addDays(todayStr(),1)), tm2=await p.evaluate(()=>addDays(todayStr(),-1));
-  const sameMonth=t1.slice(0,7)===t.slice(0,7), past=tm2.slice(0,7)===t.slice(0,7)?tm2:t;
+  const sameMonth=t1.slice(0,7)===t.slice(0,7), past=tm2.slice(0,7)===t.slice(0,7)?tm2:t1;   /* 1일이면 어제가 지난달 — 오늘과 다른 이번 달 날(내일)로(12/1 O3 가짜 실패) */
   const O1=await st();
   ok('O1 앱을 열면 닫힘 — 달력만',!O1.open&&!O1.sel,JSON.stringify(O1));
   await cell(past); const s1=await st(); await cell(past); const s2=await st();

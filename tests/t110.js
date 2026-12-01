@@ -2,7 +2,7 @@
    🔒 L1 드릴 탭에 진입 단추 · 분류 칩 아홉 · L2 처음엔 뜻이 다 가려져 있다 · L3 한 줄만 열린다 · 다시 누르면 닫힌다 · 다시 그리지 않는다
       L4 열어도 카운터·저장 0 · L5 ✗ → r2m retestOn 내일 · 저장 · L6 접속사 = 단어장+사전(겹침 하나) · 조사 역할 · 문형 접속
       L7 100개씩 · 다음 100 · L8 DB 전체 · ✓ 이번 회에서 빠짐(v5.25) · L9 틀린 순 · 가나순 · L10 360·1024 넘침 0 · 줄 48px · 글자 20/16 · 패드 두 열
-      L11 닫았다 다시 열면 분류·페이지 그대로 · L12 보는 시간 → 데일리 로그 학습 칸(v5.24) · L13 분류를 다 ✓ 하면 처음부터(v5.26) · Z 에러 0
+      L11 닫았다 다시 열면 분류·페이지 그대로 · L12 보는 시간 → 데일리 로그 학습 칸(v5.24) · L13 분류를 다 ✓ 하면 처음부터(v5.26) · L14 연관성순(v5.29) · Z 에러 0
    🔒 단어는 지어낸 값이다(실데이터 아님) */
 const {chromium}=require('playwright');const path=require('path');
 const file=process.argv[2]||path.join(__dirname,'..','index.html');
@@ -121,6 +121,27 @@ return {c,pa,pt,pmk,pok};});
     const pd=stLDone().particle, vd=Object.keys(stLDone().verb||{}).length; stLDonePut('verb',null);
     return {n0,n1,n2,hid,pd:pd||null,vd};});
   ok('L13 조사 2개 다 ✓ → 조사만 처음부터(2줄 · 진도 비움) · 동사 진도는 그대로',L13.n0===2&&L13.n1===1&&L13.n2===2&&!L13.hid&&L13.pd===null&&L13.vd===1,JSON.stringify(L13));
+  /* L14 — 📋 v5.29 연관성순(로한 12/1 「빌리다 빌려주다 사다 팔다 가다 오다」) — 짝 표 → 같은 첫 한자 → 그 밖 · 같은 소리는 한자로 가른다 · 분류별 표 */
+  const L14=await p.evaluate(()=>{
+    const it=(jp,sub,i)=>({jp,sub,o:i,id:'x'+i});
+    const v=stLRelSort([it('かす','貸す',0),it('うる','売る',1),it('ぬぐ','',2),it('かう','飼う',3),it('かりる','借りる',4),it('かう','買う',5),it('くる','来る',6),it('いく','行く',7),
+      it('ためす','試す',8),it('ためし','試し',9),it('ぽつん','',10),it('よる','',11)],'verb').map(x=>x.sub||x.jp).join(',');
+    const lb=stLRelSort([it('かう','買う',0),it('かす','貸す',1)],'verb').map(x=>x.rl).join(',');
+    const n=stLRelSort([it('よる','夜',0),it('いがい','以外',1),it('あさ','朝',2)],'noun').map(x=>x.rl).join(',');
+    stListOpen();stListCat('conj');stListSet('sort','rel');
+    const ll=document.querySelector('#v-study .stll'), seq=[...ll.children].map(e=>e.classList.contains('stlg')?'#'+e.textContent:e.querySelector('.stlj b').textContent).join(',');
+    const on=(document.querySelector('#v-study .stlsort button.on')||{}).textContent;
+    /* 순접 무리(それで 하나)를 ✓ → 이름 줄도 같이 빠진다 */
+    [...ll.querySelectorAll('.stlr')].find(r=>r.querySelector('.stlj b').textContent==='それで').querySelector('[data-lok]').click();
+    const seq2=[...document.querySelector('#v-study .stll').children].map(e=>e.classList.contains('stlg')?'#'+e.textContent:e.querySelector('.stlj b').textContent).join(',');
+    const pref=JSON.parse(localStorage.getItem('stList')||'{}').sort;
+    localStorage.removeItem('stListDone');stListSet('sort','miss');stListClose();
+    return {v,lb,n,seq,on,seq2,pref};});
+  ok('L14 연관성순 — 빌리기·사고팔기·가고오기 짝 · 飼う 는 사고팔기 아님 · 같은 한자 「試」 · 그 밖',
+    L14.v==='借りる,貸す,買う,売る,行く,来る,よる,ぬぐ,飼う,試し,試す,ぽつん',L14.v);
+  ok('L14b 이름 줄 · 분류별 표(夜→하루 · 以外→짝말) · 단추 「연관성순」 · 기억 · 빈 묶음은 이름 줄도 지운다',
+    L14.lb==='빌리고 돌려주기,사고팔기'&&L14.n==='하루,하루,짝말'&&L14.on==='연관성순'&&L14.pref==='rel'
+    &&L14.seq==='#역접(하지만),しかし,けれども,#순접(그래서),それで'&&L14.seq2==='#역접(하지만),しかし,けれども',JSON.stringify(L14));
   ok('Z 에러 없음',errs.length===0,errs.join(' | '));
   await ctx.close();
  }catch(e){fail++;bad.push('예외 '+e.message);}finally{await b.close();}

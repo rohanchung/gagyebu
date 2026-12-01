@@ -588,7 +588,9 @@ html.tch .savebadge{right:auto!important;left:max(10px,env(safe-area-inset-left)
 .stltog label{display:flex;gap:6px;align-items:center;min-height:36px;cursor:pointer}
 .stltog label.dis{opacity:.45}
 .stltog .stlsort button{min-height:34px;padding:0 10px;border:1px solid var(--line);background:transparent;color:inherit;font-size:13px;cursor:pointer}
-.stltog .stlsort button:first-child{border-radius:8px 0 0 8px}.stltog .stlsort button:last-child{border-radius:0 8px 8px 0;border-left:0}
+.stltog .stlsort button:first-child{border-radius:8px 0 0 8px}.stltog .stlsort button:last-child{border-radius:0 8px 8px 0}.stltog .stlsort button+button{border-left:0}
+.stlg{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--muted);padding:10px 2px 0}
+.stlg:first-child{padding-top:0}
 .stltog .stlsort button.on{background:var(--accent-bg);font-weight:700}
 .stll{display:grid;grid-template-columns:1fr;gap:6px}
 @media (min-width:900px){.stll{grid-template-columns:1fr 1fr}}
@@ -9119,13 +9121,104 @@ function stLView(cat,L){
      📋 v5.26 — 빠지는 것은 **이 분류에서 ✓ 한 것**(stLDone) · 다시 열어도 빠진 채 · 분류를 다 ✓ 하면 그 분류만 처음부터 · ↺ 초기화 */
   var dn=stLDone()[cat]||{};
   a=a.filter(function(x){return !dn[x.id];});
+  if(L.sort==='rel')return stLRelSort(a,cat);
   if(L.sort==='kana')a.sort(function(x,y){return x.jp.localeCompare(y.jp,'ja')||x.o-y.o;});
   else a.sort(function(x,y){return (y.miss-x.miss)||((x.seen?1:0)-(y.seen?1:0))||(x.o-y.o);});
   return a;
 }
+/* 📋 v5.29 — 연관성순(로한 12/1: 「틀린순, 가나다순 말고 연관성순 — 빌리다 빌려주다 사다 팔다 가다 오다 이런 느낌」)
+   🔒 묶는 순서 ① 짝·무리 표(ST_LREL — 반대말·자타동사·주고받기·같은 장면) 표 순서대로 ② 표에 없는 것은 같은 첫 한자끼리(2개 이상)
+      ③ 남은 것은 「그 밖」 가나순. 묶음마다 이름 줄(.stlg)을 하나 단다
+   🔒 짝 표는 가나로 적는다(가나는 언제나 있다) · 같은 소리 다른 말은 「かう=買」 처럼 한자 한 글자로 가른다(한자 있는 쪽 먼저 맞춘다)
+   🔒 학습 데이터는 안 바꾼다 — 보이는 순서만 */
+var ST_LREL=[
+ ['#verb'],
+ ['주고받기','あげる くれる もらう いただく さしあげる わたす とどける'],['빌리고 돌려주기','かりる かす かえす=返'],
+ ['사고팔기','かう=買 うる うれる はらう'],['가고 오기','いく くる かえる=帰 もどる でかける かよう つく=着 とどく よる'],
+ ['나가고 들어오기','でる はいる だす いれる'],['열고 닫기','あく あける ひらく しまる しめる とじる'],['켜고 끄기','つく つける けす きえる'],
+ ['시작과 끝','はじまる はじめる おわる おえる すむ=済 やめる しまう'],['입고 벗기','きる=着 はく かぶる ぬぐ はずす'],
+ ['오르고 내리기','あがる あげる=上 さがる さげる のぼる おりる くだる'],['타고 싣기','のる=乗 のりかえる のせる のる=載'],
+ ['떨어지고 떨어뜨리기','おちる おとす'],['일어나고 자기','おきる おこす ねる ねむる'],['일어나는 일','おこる=起'],
+ ['서고 세우기','たつ=立 たてる すわる ならぶ'],['배우고 가르치기','おしえる ならう まなぶ おぼえる わすれる おもいだす'],
+ ['알고 알리기','しる しらせる つたえる しらべる'],['말하기','いう はなす おっしゃる しゃべる よぶ こたえる'],
+ ['보고 듣기','みる みえる みせる ごらんになる きく きこえる'],['만나고 헤어지기','あう=会 わかれる むかえる おくる まつ さそう つれる たずねる うかがう'],
+ ['모으고 모이기','あつまる あつめる'],['정하기','きまる きめる えらぶ くらべる'],['바뀌고 바꾸기','かわる かえる=変 とりかえる'],
+ ['이어지고 잇기','つづく つづける'],['멈추고 세우기','とまる=止 とめる やむ'],['살기','すむ=住 くらす とまる=泊 ひっこす うつる=移'],
+ ['나고 자라고 죽기','うまれる うむ そだつ そだてる かう=飼 いきる しぬ'],['망가지고 고치기','こわす こわれる なおす なおる やぶれる おる=折 おれる わる われる'],
+ ['이기고 지기','かつ まける'],['늘고 줄기','ふえる へる たす ふとる やせる'],['데우고 식히기','あたためる ひえる ひやす わく わかす'],
+ ['마르고 젖기','かわく ぬれる'],['찾고 잃기','さがす みつかる みつける なくす なくなる ひろう すてる'],
+ ['꾸짖고 사과하기','しかる しかられる おこる あやまる'],['마음','おどろく よろこぶ こまる あわてる しんぱいする あんしんする がまんする'],
+ ['일하기','はたらく つとめる てつだう たのむ やすむ'],['움직이기','あるく はしる およぐ すすむ とおる わたる まがる まわる すぎる いそぐ おくれる'],
+ ['나르고 들기','はこぶ もつ とる つかまえる なげる'],['찍고 베끼기','とる=撮 うつす うつる=写'],
+ ['붙이고 감싸기','はる=貼 ぬる つつむ かける かざる かさねる'],['경어','いらっしゃる おいでになる なさる いたす おる'],
+ ['#adj-i'],
+ ['크기·길이','おおきい ちいさい ながい みじかい ふとい ほそい あつい=厚 うすい'],['값·높이','たかい やすい ひくい'],
+ ['새것·옛것','あたらしい ふるい わかい'],['날씨 더위','あつい=暑 さむい あたたかい すずしい むしあつい'],['뜨겁고 찬 것','あつい=熱 つめたい ぬるい'],
+ ['많고 적음','おおい すくない たりない'],['빠르기','はやい おそい'],['무게·힘','おもい かるい つよい よわい'],['넓이·깊이','ひろい せまい ふかい あさい'],
+ ['밝기','あかるい くらい'],['거리','ちかい とおい したしい'],['좋고 나쁨','いい よい よろしい わるい ひどい'],['쉽고 어려움','やさしい=易 むずかしい'],
+ ['맛','あまい からい にがい すっぱい うまい おいしい まずい'],['굳기','かたい やわらかい'],['색','あかい あおい しろい くろい'],
+ ['기쁨·슬픔','うれしい たのしい かなしい さびしい はずかしい こわい つまらない'],['몸 상태','いそがしい ねむい ねむたい いたい'],
+ ['성격','やさしい=優 おとなしい きびしい'],['감탄','すごい すばらしい うつくしい めずらしい'],['거슬림','きたない うるさい あぶない おかしい'],
+ ['#adj-na'],
+ ['좋고 싫음','すき きらい いや'],['잘하고 못하기','じょうず へた とくい にがて'],['조용·떠들썩','しずか にぎやか'],['편리·불편','べんり ふべん'],
+ ['쉽고 복잡','かんたん ふくざつ めんどう'],['중요','だいじ たいせつ じゅうよう ひつよう'],['괜찮음','だいじょうぶ けっこう じょうぶ げんき'],
+ ['태도','しんせつ ていねい まじめ ねっしん しつれい'],['보통과 다름','へん いがい とくべつ べつ'],['안 됨','ざんねん むり だめ'],
+ ['#adv'],
+ ['얼마나 자주','いつも よく ときどき たまに あまり ぜんぜん'],['부정과 함께','ちっとも けっして まったく なかなか なにも'],
+ ['추측','きっと たぶん たしか もし まさか かならず ぜひ'],['정도','ひじょうに たいへん かなり ずいぶん だいぶ けっこう すこし ちょっと ほとんど'],
+ ['때','もう まだ もうすぐ そろそろ さっき すぐ しばらく ずっと'],['드디어','やっと とうとう'],['변화','だんだん どんどん きゅうに'],
+ ['역시','やはり やっぱり なるほど'],['되도록','なるべく できるだけ いっしょうけんめい ねっしんに'],['모양','ゆっくり はっきり しっかり すっかり すっきり うっかり ぐっすり がっかり びっくり'],
+ ['#conj'],
+ ['역접(하지만)','しかし けれども でも だが'],['순접(그래서)','だから それで そこで すると'],['첨가(그리고)','そして それから それに また'],
+ ['선택(또는)','または それとも'],['전환(그럼)','では それでは それなら'],['예·이유','たとえば なぜなら'],
+ ['#noun'],
+ ['가족','かぞく りょうしん ちちおや ははおや そふ そぼ あに あね おにいさん おねえさん おとうと いもうと きょうだい しまい おっと つま むすこ むすめ まご'],
+ ['계절','はる なつ あき ふゆ きせつ つゆ'],['요일','げつようび かようび すいようび もくようび きんようび どようび にちようび'],
+ ['하루','あさ けさ まいあさ ひる ひるま ゆうがた よる=夜 こんや ごぜん ごご やかん'],['날씨','てんき あめ ゆき かぜ=風 くも そら たいふう てんきよほう よほう'],
+ ['몸','あたま かお め みみ くび かた=肩 うで ゆび おやゆび つめ あし せなか からだ かみ=髪 かみのけ ち は=歯 こえ'],
+ ['짝말','いりぐち でぐち でいりぐち にゅういん たいいん さんせい はんたい せいこう しっぱい いじょう いか いない いがい=外 いぜん ゆにゅう ゆしゅつ れいぼう だんぼう せんぱい こうはい だんせい じょせい おもて うら'],
+ ['처음과 끝','かいし はじめ さいしょ さいご おわり おしまい'],
+ ['학교','にゅうがく そつぎょう じゅぎょう しゅっせき けっせき そうたい ちこく よしゅう ふくしゅう しけん ごうかく きょうしつ れんしゅう べんきょう'],
+ ['교통','でんしゃ ちかてつ しんかんせん とっきゅう きゅうこう れっしゃ じどうしゃ くるま じてんしゃ ひこうき ふね たくしー おーとばい のりもの えき くうこう みなと こうさてん こうつう うんてん ちゅうしゃ=駐'],
+ ['돈','おさつ おつり しはらい わりびき ねだん ちょきん やちん でんきだい でんわだい さいふ ぎんこう'],
+ ['가게','みせ てんいん うりば ばいてん ほんや はなや でぱーと れじ きゃく ちゅうもん'],
+ ['회사','かいしゃ しごと しゃちょう ぶちょう かちょう かいぎ かいぎしつ しゅっちょう えいぎょう じむしょ にゅうしゃ つうきん あるばいと ぱーとたいむ'],
+ ['병원','びょういん びょうき いしゃ はいしゃ くすり ちゅうしゃ=注 しんさつ けが かぜ=邪 ねつ たいおん おみまい かいふく'],
+ ['식사','ちょうしょく ひるごはん ゆうしょく ゆうはん べんとう がいしょく しょくじ']
+];
+/* 가나 열쇠 — 「だから・ですから」 는 앞 것 · 〜 빼기 · な형용사 끝 だ 빼기 · 가타카나는 히라가나로(표는 히라가나) */
+function stLRk(s){s=String(s==null?'':s).split('・')[0].replace(/[\s　〜~]/g,'');if(s.length>2)s=s.replace(/だ$/,'');
+  return s.replace(/[ァ-ヶ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0x60);});}
+/* 🔒 표는 분류(['#verb'] 따위 머리)별로 따로 찾는다 — 夜(よる)가 寄る 무리로, 以外 가 意外 무리로 가지 않게 · 오답 많은 것(섞인 분류)은 전체 표 */
+var _stLRel={};
+function stLRelMap(cat){
+  if(_stLRel[cat])return _stLRel[cat];
+  var hard={},soft={},sec='';
+  ST_LREL.forEach(function(g,gi){if(g[0].charAt(0)==='#'){sec=g[0].slice(1);return;}
+    if(sec!==cat&&ST_LREL.some(function(h){return h[0]==='#'+cat;}))return;
+    g[1].split(' ').forEach(function(k,ki){if(!k)return;var p=k.split('='),v={g:gi,o:ki};
+    if(p[1])(hard[p[0]]=hard[p[0]]||[]).push({c:p[1],v:v}); else if(!soft[p[0]])soft[p[0]]=v;});});
+  return _stLRel[cat]={hard:hard,soft:soft};
+}
+function stLRelOf(x,cat){
+  var M=stLRelMap(cat), k=stLRk(x.jp), h=M.hard[k];
+  if(h)for(var i=0;i<h.length;i++)if(String(x.sub||'').indexOf(h[i].c)>=0)return h[i].v;
+  return M.soft[k]||null;
+}
+function stLRelSort(a,cat){
+  var fam={}, rest=[], tb=[];
+  a.forEach(function(x){var r=stLRelOf(x,cat); if(r){x.rg='r'+r.g;x.rl=ST_LREL[r.g][0];x.ro=r.g*1000+r.o;tb.push(x);return;}
+    var m=String(x.sub||'').match(/[一-鿿]/); if(m)(fam[m[0]]=fam[m[0]]||[]).push(x); else rest.push(x);});
+  var fk=Object.keys(fam).filter(function(c){if(fam[c].length>1)return true;rest.push(fam[c][0]);return false;})
+    .sort(function(p,q){return fam[q].length-fam[p].length||p.localeCompare(q,'ja');});
+  var out=tb.sort(function(p,q){return p.ro-q.ro||p.o-q.o;});
+  fk.forEach(function(c){fam[c].sort(function(p,q){return p.jp.localeCompare(q.jp,'ja');}).forEach(function(x){x.rg='k'+c;x.rl='「'+c+'」 같은 한자';out.push(x);});});
+  rest.sort(function(p,q){return p.jp.localeCompare(q.jp,'ja')||p.o-q.o;}).forEach(function(x){x.rg='z';x.rl='그 밖';out.push(x);});
+  return out;
+}
 function stListOpen(){
   var P=stLPref();
-  ST_LIST={cat:ST_LCATS.some(function(c){return c.k===P.cat;})?P.cat:'verb',page:+P.page||0,sort:P.sort==='kana'?'kana':'miss',
+  ST_LIST={cat:ST_LCATS.some(function(c){return c.k===P.cat;})?P.cat:'verb',page:+P.page||0,sort:(P.sort==='kana'||P.sort==='rel')?P.sort:'miss',
     all:!!P.all,open:null,mark:{}};   /* mark = 이번 회 ✗ 표시 · ✓ 는 stLDone(기기 · 분류별) */
   ST_DRILL=null; renderStudy(); stLScrollTo(+P.scroll||0); stLBeat();
 }
@@ -9189,7 +9282,9 @@ function stListTap(e){
     /* 📋 v5.25 — ✓ = 뺀다(로한: 「체크를 누르면 사라지게 해줘」) · 제자리에서 줄만 지운다(스크롤 그대로)
        📋 v5.26 — 다시 열어도 빠진 채(stLDone) · 이 분류를 다 ✓ 하면 그 분류만 처음부터 */
     if(okb){if(L.open===id)L.open=null;
-      var dm=stLDone()[L.cat]||{}; dm[id]=1; stLDonePut(L.cat,dm); r.remove();
+      var dm=stLDone()[L.cat]||{}; dm[id]=1; stLDonePut(L.cat,dm);
+      var pv=r.previousElementSibling, nx=r.nextElementSibling; r.remove();
+      if(pv&&pv.classList.contains('stlg')&&(!nx||nx.classList.contains('stlg')))pv.remove();   /* 📋 v5.29 묶음이 비면 이름 줄도 */
       if(!stLView(L.cat,L).length){var lb=(ST_LCATS.filter(function(c){return c.k===L.cat;})[0]||{}).label||'';
         stLDonePut(L.cat,null); L.page=0; renderStudy(); stLScrollTo(0); if(typeof navToast==='function')navToast('🎉 '+lb+' 한 바퀴 끝 — 처음부터 다시');}
       else{if(!document.querySelector('#v-study .stll .stlr')){renderStudy();stLScrollTo(0);} else stLHid();}
@@ -9220,10 +9315,10 @@ function stListHtml(){
       return '<button class="'+(c.k===cat?'on':'')+'" onclick="stListCat(\''+c.k+'\')">'+c.label+'<span>'+stNum(m)+'</span></button>';}).join('')+'</div>';
   var tog='<div class="stltog">'
     +'<label><input type="checkbox" '+(L.all?'checked':'')+' onchange="stListSet(\'all\',this.checked)"> 전부 열기</label>'
-    +'<span class="stlsort"><button class="'+(L.sort==='miss'?'on':'')+'" onclick="stListSet(\'sort\',\'miss\')">틀린 순</button><button class="'+(L.sort==='kana'?'on':'')+'" onclick="stListSet(\'sort\',\'kana\')">가나순</button></span></div>';
+    +'<span class="stlsort"><button class="'+(L.sort==='miss'?'on':'')+'" onclick="stListSet(\'sort\',\'miss\')">틀린 순</button><button class="'+(L.sort==='kana'?'on':'')+'" onclick="stListSet(\'sort\',\'kana\')">가나순</button><button class="'+(L.sort==='rel'?'on':'')+'" onclick="stListSet(\'sort\',\'rel\')">연관성순</button></span></div>';
   var list=rows.length?'<div class="stll'+(L.all?' all':'')+'" onclick="stListTap(event)">'+rows.map(function(x,i){
-      var mk=L.mark[x.id]||'';
-      return '<div class="stlr'+(L.open===x.id&&!L.all?' open':'')+(mk?' '+mk:'')+'" data-id="'+mdEsc(x.id)+'">'
+      var mk=L.mark[x.id]||'', gh=(L.sort==='rel'&&x.rg&&(!i||rows[i-1].rg!==x.rg))?'<div class="stlg">'+mdEsc(x.rl)+'</div>':'';
+      return gh+'<div class="stlr'+(L.open===x.id&&!L.all?' open':'')+(mk?' '+mk:'')+'" data-id="'+mdEsc(x.id)+'">'
         +'<div class="stlj"><i>'+(st+i+1)+'</i><b>'+mdEsc(x.jp)+'</b>'+(x.sub?'<small>'+mdEsc(x.sub)+'</small>':'')+'</div>'
         +'<div class="stlm"><span class="stlko">'+mdEsc(x.ko)+'</span>'+(x.ex?'<span class="stlex">'+mdEsc(x.ex)+'</span>':'')
         +'<span class="stlmk"><button data-lok="1" aria-label="안다 — 뺀다">✓</button>'+(x.t==='w'?'<button data-lng="1" aria-label="모른다 — 내일 카드에 다시">✗</button><em>'+(mk==='ng'?'내일 카드에 다시':'')+'</em>':'')+'</span>'
@@ -16498,7 +16593,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.28';
+var APP_VERSION='5.29';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -16512,6 +16607,7 @@ function footWho(){
    예: 기능 추가 v1.0 → v1.1, 그 뒤 세부 수정 v1.1 → v1.11 → v1.12.
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 var CHANGELOG=[
+  {v:'5.29',date:'2026-12-01',note:'<b>📋 목록 암기 — 연관성순.</b> 로한: 「틀린순, 가나다순 말고 연관성순 — 빌리다 빌려주다 사다 팔다 가다 오다 이런 느낌」 · 정렬 단추 셋째 「연관성순」 · 묶는 순서: ① 짝·무리 표(반대말·자타동사·주고받기·같은 장면 — 동사 41 · い형용사 21 · な형용사 10 · 부사 10 · 접속사 6 · 명사 14 무리) ② 표에 없는 것은 같은 첫 한자끼리 ③ 그 밖은 가나순 · 묶음마다 이름 줄(「사고팔기」「열고 닫기」…) · 같은 소리는 한자로 가른다(買う=사고팔기 · 飼う=기르기) · 표는 분류별로 찾는다(夜 가 寄る 무리로 안 간다) · ✓ 로 묶음이 비면 이름 줄도 빠진다 · 고른 정렬은 기기에 기억 · 테스트 t110 L14'},
   {v:'5.28',date:'2026-11-30',note:'<b>🔴 데일리 달력 — 날짜를 누르면 달력이 번쩍 다시 깔리던 것(v5.20 이 덜 고쳤다).</b> 로한: 「캘린더 누르면 아주 빠르게 캘린더를 새로고침 하는 이유가 뭐야 · 오른쪽 로그 화면은 자연스럽게 열리는데 캘린더만 날리냐」 · 원인: 그린 뒤 넘치는 칸에 「+N개 더」 줄을 붙이는데(dvFitLines), 그 줄 때문에 옛 달력과 새 글의 칸 수가 달라 「모양이 다르다」며 통째로 갈았다 · 갈아 낀 달력엔 비교 표식도 없어 그 뒤로는 <b>누를 때마다</b> 갈았다 · 테스트 가짜 자료는 칸이 안 넘쳐 못 잡았다 · 🔒 그린 뒤 붙인 줄은 비교에서 뺀다 · 🔒 갈아 끼울 때도 표식을 단다 · 이제 날짜를 누르면 고른 칸 테두리만 바뀌고 달력은 그대로다 · 테스트 t108 에 넘치는 칸'},
   {v:'5.27',date:'2026-11-30',note:'<b>🃏 타로 — 제목 줄.</b> 로한: 「수연이가 사주 남겼다는데 타로 화면에 안 보인다」 · 원인: 수연이 rb_call 이 아니라 SQL 로 직접 <code>saju/readings</code> 안 <code>tarot:2026-12</code> 에 넣었다(타로 칸 saju/tarot 은 비어 있었다 · 형식도 position·orientation·interpretations 로 달랐다) · 기록은 제작사가 타로 칸으로 옮긴다 · 수연 기록에 있던 한 줄 제목(<code>title</code>)을 질문 위에 보인다 · 핸드오프 id 74 에 쓰는 길 다시 적음 · 테스트 t111'},
   {v:'5.26',date:'2026-11-29',note:'<b>📋 목록 암기 — ✓ 는 분류별 진도표.</b> 로한: 「체크한 건 다시 켜도 안 돌아오다가 카테고리별(동사는 동사) 다 완료되면 다시 초기화 · 내가 초기화 버튼을 누르면 초기화」 · ✓ 한 줄은 닫았다 다시 열어도 빠진 채 · 그 분류를 다 ✓ 하면 그 분류만 처음부터(🎉 알림) · 머리에 「✓ n / 전체」와 ↺ 초기화(이 분류만 · 묻고 지운다) · 칩 수 = 남은 것 · 조사·문형·접속사 사전 항목에도 ✓(✗ 는 단어만) · 🔒 기기에만 둔다(학습 기록이 아니라 혼자 테스트하는 한 바퀴) · 테스트 t110'},
