@@ -3904,8 +3904,7 @@ function renderDash(){
       +(c.type!=='credit'?' <span class="chip check">체크·후불분</span>':'')+'</span>'
       +'<b style="color:var(--warn)">'+won(tot)+'</b></div>'+sub+'</div>';
   }).join('');
-  var posts=(DB.posts||[]).slice().sort(function(a,b){return a.date<b.date?1:-1;});
-  var postList=posts.length?posts.map(function(p){return '<div class="row" style="cursor:pointer" data-post="'+p.id+'"><span>📜 '+p.title+'</span><span class="mut" style="font-size:10px;white-space:nowrap">'+(p.date||'')+'</span></div>';}).join(''):'<div class="mut" style="padding:8px 0">아직 정리 글 없음 — 로버트와 나눈 결론이 여기 쌓인다.</div>';
+  /* 📜 v5.30 — 「로버트의 정리」 칸은 걷었다(로한 12/1 · id 77) — 옛 글 5건은 아고라 「📜 옛 정리」(agora_posts kind=archive)로 옮겼다 */
   var _pend=cardPending();
   document.getElementById('v-dash').innerHTML=pf('dash',{
       status:'🟢 실시간 · <b class="updated">'+todayStr()+' 기준 최신</b> · 숫자를 누르면 12개월 추세',
@@ -3914,7 +3913,6 @@ function renderDash(){
            {l:'총부채',v:won(td),attr:'data-metric="debt"'},
            {l:'순자산',v:signWon(net),cls:(net<0?'neg':'pos'),attr:'data-metric="net"'},
            {l:'💳 카드 미결제',v:won(_pend),cls:(_pend?'warn':'')}]})
-   +'<div class="sec"><h4>🪶 로버트의 정리</h4><div style="max-height:200px;overflow:auto">'+postList+'</div></div>'
    +'<div class="sec"><h4>자산</h4>'+gh
    +'</div>'
    /* 🔔 v4.47 — 띠는 종으로 옮겼다. 본문에 눌러앉지 않는다 */
@@ -11848,7 +11846,7 @@ function sjIntSave(fid){
    🔴 내가 넣은 진단 줄도 그래서 「글 0건」이라 **거짓을 말했다**. 그 거짓을 믿고
       계정·세션을 두 번이나 헛짚었다. **진단이 틀리면 진단이 아니다.**
    🔒 없는 것(=[])과 아직 모르는 것(=null)을 가른다 — 오늘 §18 에서 세운 그 원칙이다. */
-var AG={mem:null,posts:null,facts:null,err:'',loading:false,ym:null,phase:null,nt:null,ntErr:''};
+var AG={mem:null,posts:null,arch:[],facts:null,err:'',loading:false,ym:null,phase:null,nt:null,ntErr:''};
 /* 🕐 v4.32 단계 — 🔒 기본값은 **오늘 기준 차례**다. 들어와서 고를 일이 없게 한다(v4.29 교훈).
    15일 당일부터 이번 달 중간평가가 열리고, 그 전이면 지난 달 월말이 차례다. */
 /* 🕐 v5.21 — 로한(11/29): 「이번 달은 말일이 월요일이라 29일(일)에 아고라를 연다」
@@ -12023,7 +12021,8 @@ function agLoad(){
     .then(function(r){if(!mine())return null;if(r.error)throw r.error;AG.mem=r.data||[];
       return agTimed(SB.from('agora_posts').select('*').order('submitted_at'),'글(agora_posts)');})
     .then(function(r){if(!mine())return;if(r&&r.error)throw r.error;
-      AG.posts=(r&&r.data)||[];AG.err='';})
+      var all=(r&&r.data)||[];AG.arch=all.filter(function(x){return x.kind==='archive';});
+      AG.posts=all.filter(function(x){return x.kind!=='archive';});AG.err='';})
     /* 🔒 실패하면 **빈 것으로 확정**한다 — null 로 두면 「불러오는 중」에 갇혀 에러를 못 본다 */
     .catch(function(e){if(!mine())return;AG.err=(e&&e.message)||String(e);
       if(!AG.mem)AG.mem=[]; if(!AG.posts)AG.posts=[];})
@@ -12757,7 +12756,8 @@ function agDeskNotices(ym){
 function renderAgora(){
   var box=document.getElementById('v-agora');if(!box)return;
   var _ags='가신 일곱이 같은 기간을 아뢴다 · <b>15일 보름</b>·<b>그믐</b> · <span class="emrstage">🔒 가신은 제 상소를 올린 뒤에야 남의 글을 본다</span>';
-  var _aga='<button class="ghost sm" onclick="agLoad();agLoadNotices()">↻ 새로고침</button>';
+  var _aga='<button class="ghost sm" onclick="agLoad();agLoadNotices()">↻ 새로고침</button>'
+    +(AG.arch&&AG.arch.length?' <button class="ghost sm" onclick="agArchModal()">📜 옛 정리 '+AG.arch.length+'</button>':'');
   if(!USER||!SB.from){box.innerHTML=pf('agora',{status:_ags,actions:_aga})+'<div class="emrnotice">로그인하면 아고라가 열린다.</div>';return;}
   /* 🔒 명단만 오고 글이 아직이면 **그리지 않는다** — 그리면 일곱이 전부 빈 자리로 보인다 */
   if(AG.mem===null||AG.posts===null){box.innerHTML=pf('agora',{status:_ags,actions:_aga})
@@ -16593,7 +16593,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.29';
+var APP_VERSION='5.30';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -16607,6 +16607,7 @@ function footWho(){
    예: 기능 추가 v1.0 → v1.1, 그 뒤 세부 수정 v1.1 → v1.11 → v1.12.
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 var CHANGELOG=[
+  {v:'5.30',date:'2026-12-01',note:'<b>📜 현황판 「로버트의 정리」를 걷고 아고라 「옛 정리」로.</b> 로한(id 77): 「안 쓸 거면 없애라 · 어차피 아고라가 대신한다 · 그런 기록들은 아고라로 넘기든지 하자」 · 옛 글 5건(2026-08-13 ~ 10-15)을 agora_posts 새 종류 <code>kind=archive</code> 로 옮겼다 — 원문 그대로 · 원래 작성일(orig_date)·원래 id(orig_id) 보존 · 학습 글은 학습사, 나머지는 생활사 · 🔒 평가·대댓글이 아니다 — 차례·미제출·답할것·잠김 셈에 안 들어간다 · 아고라 머리 「📜 옛 정리 N」 → 목록(최신순) → 원문 · posts 칸은 rb_call 로 더 못 쓴다(원본 행은 남김) · 테스트 t112'},
   {v:'5.29',date:'2026-12-01',note:'<b>📋 목록 암기 — 연관성순.</b> 로한: 「틀린순, 가나다순 말고 연관성순 — 빌리다 빌려주다 사다 팔다 가다 오다 이런 느낌」 · 정렬 단추 셋째 「연관성순」 · 묶는 순서: ① 짝·무리 표(반대말·자타동사·주고받기·같은 장면 — 동사 41 · い형용사 21 · な형용사 10 · 부사 10 · 접속사 6 · 명사 14 무리) ② 표에 없는 것은 같은 첫 한자끼리 ③ 그 밖은 가나순 · 묶음마다 이름 줄(「사고팔기」「열고 닫기」…) · 같은 소리는 한자로 가른다(買う=사고팔기 · 飼う=기르기) · 표는 분류별로 찾는다(夜 가 寄る 무리로 안 간다) · ✓ 로 묶음이 비면 이름 줄도 빠진다 · 고른 정렬은 기기에 기억 · 테스트 t110 L14'},
   {v:'5.28',date:'2026-11-30',note:'<b>🔴 데일리 달력 — 날짜를 누르면 달력이 번쩍 다시 깔리던 것(v5.20 이 덜 고쳤다).</b> 로한: 「캘린더 누르면 아주 빠르게 캘린더를 새로고침 하는 이유가 뭐야 · 오른쪽 로그 화면은 자연스럽게 열리는데 캘린더만 날리냐」 · 원인: 그린 뒤 넘치는 칸에 「+N개 더」 줄을 붙이는데(dvFitLines), 그 줄 때문에 옛 달력과 새 글의 칸 수가 달라 「모양이 다르다」며 통째로 갈았다 · 갈아 낀 달력엔 비교 표식도 없어 그 뒤로는 <b>누를 때마다</b> 갈았다 · 테스트 가짜 자료는 칸이 안 넘쳐 못 잡았다 · 🔒 그린 뒤 붙인 줄은 비교에서 뺀다 · 🔒 갈아 끼울 때도 표식을 단다 · 이제 날짜를 누르면 고른 칸 테두리만 바뀌고 달력은 그대로다 · 테스트 t108 에 넘치는 칸'},
   {v:'5.27',date:'2026-11-30',note:'<b>🃏 타로 — 제목 줄.</b> 로한: 「수연이가 사주 남겼다는데 타로 화면에 안 보인다」 · 원인: 수연이 rb_call 이 아니라 SQL 로 직접 <code>saju/readings</code> 안 <code>tarot:2026-12</code> 에 넣었다(타로 칸 saju/tarot 은 비어 있었다 · 형식도 position·orientation·interpretations 로 달랐다) · 기록은 제작사가 타로 칸으로 옮긴다 · 수연 기록에 있던 한 줄 제목(<code>title</code>)을 질문 위에 보인다 · 핸드오프 id 74 에 쓰는 길 다시 적음 · 테스트 t111'},
@@ -17502,7 +17503,21 @@ var ov=document.getElementById('ov'),modal=document.getElementById('modal');
 /* ⚠️ modal 은 DOM 노드다. innerHTML 을 갈아치워도 _fromBk 같은 JS 속성은 살아남는다.
    승격 모달을 취소한 뒤 그냥 '+ 목표'를 열면 엉뚱한 버킷에 링크가 걸린다 → 여기서 끊는다. */
 function openModal(h){modal._fromBk=null;modal.innerHTML=h;ov.classList.add('on');}
-function postModal(id){var p=(DB.posts||[]).filter(function(x){return x.id===id;})[0];if(!p)return;openModal('<div class="mtop"><h3 style="font-family:var(--serif)">'+sajuEsc(p.title)+'</h3><span class="x" onclick="closeModal()">×</span></div><div class="mut" style="font-size:11px;margin-bottom:10px;border-bottom:1px solid var(--line);padding-bottom:8px">🪶 로버트 · '+(p.date||'')+'</div><div style="font-size:13px;line-height:1.85;white-space:pre-wrap;color:#33425e">'+sajuEsc(p.body)+'</div>');}
+/* 📜 v5.30 — 아고라 옛 정리(kind=archive) — 현황판 「로버트의 정리」에서 옮긴 글. 🔒 읽기만 한다(평가·차례 셈에 안 들어간다) */
+function agArchList(){return (AG.arch||[]).slice().sort(function(a,b){return String(b.orig_date||'').localeCompare(String(a.orig_date||''));});}
+function agArchModal(){
+  var L=agArchList();
+  openModal('<div class="mtop"><h3>📜 옛 정리 <span class="mut" style="font-size:13px">'+L.length+'건</span></h3><span class="x" onclick="closeModal()">×</span></div>'
+    +'<div class="mut" style="font-size:12px;margin-bottom:8px">현황판 「로버트의 정리」에 있던 글이다(2026-08 ~ 10). 아고라가 생기기 전 가신이 남긴 정리 — 읽기만 한다.</div>'
+    +L.map(function(x){var m=agWho(x.member);return '<div class="row agarr" style="cursor:pointer;min-height:44px" onclick="agArchRead(\''+x.id+'\')"><span>'+mdEsc(m.icon||'📜')+' '+mdEsc(x.summary||'')+'</span><span class="mut" style="font-size:12px;white-space:nowrap">'+mdEsc(x.orig_date||'')+'</span></div>';}).join(''));
+}
+function agArchRead(id){
+  var x=(AG.arch||[]).filter(function(a){return a.id===id;})[0]; if(!x)return; var m=agWho(x.member);
+  openModal('<div class="mtop"><h3 style="font-family:var(--serif)">'+mdEsc(x.summary||'')+'</h3><span class="x" onclick="closeModal()">×</span></div>'
+    +'<div class="mut" style="font-size:12px;margin-bottom:10px;border-bottom:1px solid var(--line);padding-bottom:8px">'+mdEsc((m.icon||'')+' '+(agTitleOf(x.member)||m.name||''))+' · '+mdEsc(x.orig_date||'')
+    +' · <a href="#" onclick="agArchModal();return false">← 목록</a></div>'
+    +'<div class="agarb" style="font-size:14px;line-height:1.85;white-space:pre-wrap">'+mdEsc(x.content||'')+'</div>');
+}
 function closeModal(){ov.classList.remove('on');}
 /* 보상·버킷 데이터는 목표 탭(칩)과 보상 탭(표) 양쪽에 나온다.
    한쪽만 다시 그리면 반대쪽이 새로고침 전까지 옛 화면으로 남는다.
@@ -19445,7 +19460,6 @@ document.addEventListener('click',function(e){
   var vd=e.target.closest('[data-vdel]');if(vd)return delVal(vd.dataset.acc,vd.dataset.vdel);
   if(el&&el.dataset.acc&&el.classList.contains('item'))return assetModal(el.dataset.acc);
   var mt=e.target.closest('[data-metric]');if(mt)return metricModal(mt.dataset.metric);
-  var pp=e.target.closest('[data-post]');if(pp)return postModal(pp.dataset.post);
   if(e.target.id==='settleBtn')return settleModal();
   var sc=e.target.closest('[data-sched]');if(sc)return schedModal(sc.dataset.sched);
   if(e.target.id==='addAccBtn')return accModal();
