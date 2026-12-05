@@ -42,6 +42,11 @@ select key, rev, length(data::text) chars, updated_by, updated_at from app_kv or
 
 모든 동사에 `why`(이유)를 붙이기를 권장한다. 이력 화면에 그대로 보인다.
 
+**인자 이름은 위 표의 것만 받는다(2026-12-05).** 공통 `key`·`why`·`path` 밖의 이름은 서버가 거절하고 바른 이름을 알려준다.
+- 예) `rec_edit` 에 `rec` 를 넣으면 → 「모르는 인자 «rec» — 고칠 필드는 patch 에 넣는다」. 고칠 필드는 언제나 **`patch`** 다.
+- `rec_edit` 은 `id`·`patch`(빈 `{}` 안 됨), `map_put` 은 `value`, `kv_put` 은 `data` 가 꼭 있어야 한다.
+- 결과가 null 이 되는 호출은 아무것도 쓰지 않고 거절된다. 거절 메시지를 읽고 인자를 고쳐 다시 부른다.
+
 ### 칸 안쪽 배열 — `path` (2026-11-23)
 객체 칸 **안에 든 레코드 배열**(예: `health/rest` 의 `events`, `healthPeople` 의 `mom` → `events`)도 한 건씩 다룬다.
 `rec_add` · `rec_edit` · `rec_remove` 에 `path`(문자열 배열)를 붙인다. 배열을 통째로 다시 짜지 않는다.
