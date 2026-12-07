@@ -575,6 +575,26 @@ html.tch .savebadge{right:auto!important;left:max(10px,env(safe-area-inset-left)
 .trck textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit}
 .trhits{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0}.trhits label{display:flex;gap:4px;align-items:center;min-height:32px}
 .trbtn{display:flex;gap:6px}
+/* 📜 v5.31 N4 결산 — 모바일 1열 · 패드 가로 2열 */
+.rtg{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:900px){.rtg{grid-template-columns:1fr 1fr}.rtg .rtw{grid-column:1/-1}}
+.rtg .sec{margin:0}
+.rtt{font-family:var(--serif);font-size:19px;font-weight:800;margin:0 0 4px}
+.rtper{font-size:16px;font-weight:700}.rtper small{font-weight:400;color:var(--muted);font-size:13px;margin-left:6px}
+.rtnum{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.rtnum>div{border:1px solid var(--line);border-radius:10px;padding:10px}
+.rtnum i{display:block;font-style:normal;font-size:12px;color:var(--muted)}
+.rtnum b{display:block;font-size:16px;margin:2px 0 4px;line-height:1.35}
+.rtnum small{display:block;font-size:12px;color:var(--muted);line-height:1.45}
+.rtms{width:100%;border-collapse:collapse;font-size:13.5px}
+.rtms td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.rtms td:nth-child(2){font-weight:700;white-space:nowrap}.rtms td:nth-child(3){color:var(--muted);font-size:12.5px}
+.rtbars{margin-top:12px}
+.rtbar{display:flex;align-items:center;gap:8px;font-size:13px;min-height:26px}
+.rtbar span{width:34px;flex:0 0 auto}.rtbar em{flex:1;height:12px;border-radius:6px;background:var(--line);overflow:hidden;font-style:normal}
+.rtbar em i{display:block;height:100%;background:var(--accent);border-radius:6px}
+.rtbar b{width:52px;text-align:right;flex:0 0 auto}
+.rtli{margin:0;padding-left:18px;font-size:14px;line-height:1.6}.rtli li{margin:4px 0}
 /* 📋 v5.22 목록 암기 — 모바일·패드 우선(줄 48px · 일본어 20px · 뜻 16px · 패드 가로 두 열) */
 .stlgo{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
 .stlgo .btn{min-height:40px}
@@ -6134,12 +6154,23 @@ function stDailyPane(ds){
    🔒 여전히 4개다 — 400px 에서 5개는 글자가 잘린다(v3.7 에서 확정한 제약).
    🔒 옛 '기록' 탭은 전략 안으로 들어갔다. 저장돼 있던 'rec' 은 'plan' 으로 흘려보낸다 —
       키가 사라졌다고 빈 화면을 보여주면 그게 거짓말이다. */
+/* 📜 v5.31 — JLPT 끝(학습사 id 8 · 로한 12/7 「상단에 탭 만들어서 공부기간·기록·성과·반성 정리 · 다른 건 다 정리하고 목록 암기만」)
+   🔒 결산(study/rest.retro)이 있으면 학습 페이지 = 「📜 N4 결산 / 📋 목록 암기」 두 탭. 나머지(캘린더·전략·드릴·오답·진단·데일리 학습 칸)는 숨긴다
+   🔒 숨김 = 그리지 않을 뿐 — 데이터·기록·함수는 그대로. 헤더 「🧰 N4 학습 도구」 단추(기기 설정 · 기본 끔)로 되살린다
+   🔒 결산이 없으면(옛 판·테스트) 옛 화면 그대로 */
+function stRetro(){var r=studyDB().retro;return (r&&typeof r==='object'&&!Array.isArray(r)&&r.title)?r:null;}
+function stToolsOn(){return !stRetro()||!!(DB.ui&&DB.ui.stTools);}
+function stToolsTog(){DB.ui=DB.ui||{};if(ST_LIST)stLFlush();ST_LIST=null;ST_DRILL=null;
+  DB.ui.stTools=!DB.ui.stTools;DB.ui.studyTab=DB.ui.stTools?'cal':'retro';kvUiWrite();save();renderStudy();}
 function stTab(){
   var t=(DB.ui&&DB.ui.studyTab);
+  if(!stToolsOn())return t==='list'?'list':'retro';
   if(t==='rec')t='plan';
   return (t==='err'||t==='plan'||t==='word'||t==='diag')?t:'cal';
 }
-function setStTab(v){DB.ui=DB.ui||{};DB.ui.studyTab=v;delete DB.ui.diagView;save();renderStudy();}
+function setStTab(v){DB.ui=DB.ui||{};
+  if(!stToolsOn()&&v!=='list'&&ST_LIST){stLFlush();ST_LIST=null;}
+  DB.ui.studyTab=v;delete DB.ui.diagView;save();renderStudy();}
 
 function stHead(){
   var e=stExam(), dd=stDday(), ph=stPhase(), left=stPhaseLeft(ph);
@@ -9214,12 +9245,13 @@ function stLRelSort(a,cat){
   rest.sort(function(p,q){return p.jp.localeCompare(q.jp,'ja')||p.o-q.o;}).forEach(function(x){x.rg='z';x.rl='그 밖';out.push(x);});
   return out;
 }
-function stListOpen(){
+function stListInit(){
   var P=stLPref();
   ST_LIST={cat:ST_LCATS.some(function(c){return c.k===P.cat;})?P.cat:'verb',page:+P.page||0,sort:(P.sort==='kana'||P.sort==='rel')?P.sort:'miss',
     all:!!P.all,open:null,mark:{}};   /* mark = 이번 회 ✗ 표시 · ✓ 는 stLDone(기기 · 분류별) */
-  ST_DRILL=null; renderStudy(); stLScrollTo(+P.scroll||0); stLBeat();
+  ST_DRILL=null; return P;
 }
+function stListOpen(){var P=stListInit(); renderStudy(); stLScrollTo(+P.scroll||0); stLBeat();}
 function stListClose(){stLFlush();ST_LIST=null;renderStudy();}
 /* 📋 v5.24 — 목록 암기 보는 시간도 학습 시간(로한 11/29: 「목록암기를 보는 시간도 공부시간으로 로그에 기록해줘」)
    🔒 손을 댄 시간만 센다 — 열기·탭·스크롤·분류/쪽 바꾸기가 「본다」는 신호다.
@@ -9325,7 +9357,7 @@ function stListHtml(){
   var pg=n>ST_LPG?'<div class="stlpg"><button class="btn" '+(L.page?'':'disabled')+' onclick="stListPage(-1)">◀ 이전 100</button>'
       +'<span>'+(st+1)+'~'+Math.min(n,st+ST_LPG)+' / '+stNum(n)+'</span>'
       +'<button class="btn" '+(L.page<pp-1?'':'disabled')+' onclick="stListPage(1)">다음 100 ▶</button></div>':'';
-  return '<div class="sec stl"><div class="stlh"><button class="ghost sm" onclick="stListClose()">← 드릴</button><b>📋 목록 암기</b>'
+  return '<div class="sec stl"><div class="stlh">'+(stToolsOn()?'<button class="ghost sm" onclick="stListClose()">← 드릴</button>':'')+'<b>📋 목록 암기</b>'
     +'<span class="mut">줄을 누르면 뜻 · 다른 줄을 누르면 앞 줄은 다시 가려진다 · ✓ = 뺀다(분류를 다 하면 처음부터) · ✗ = 내일 카드에 다시</span><span class="mut stlhid">'+stLHidTxt(cat)+'</span></div>'
     +chips+tog+list+pg+'</div>';
 }
@@ -10412,8 +10444,51 @@ function stDiagBtn(){
   return '<button class="ghost sm" disabled title="학습방이 진단 세트를 올리면 켜진다">🩺 진단</button>';
 }
 
+function stRetroMonths(r){
+  var per=r.period||{}, a=String(per.start||'').slice(0,7), b=String(per.exam||'').slice(0,7), out=[], t=todayStr();
+  if(!/^\d{4}-\d{2}$/.test(a)||!/^\d{4}-\d{2}$/.test(b)||a>b)return out;
+  var y=+a.slice(0,4), mo=+a.slice(5);
+  for(var g=0;g<24;g++){
+    var m=y+'-'+String(mo).padStart(2,'0'); if(m>b)break;
+    var ny=mo===12?y+1:y, nm=mo===12?1:mo+1, f=m+'-01', e=addDays(ny+'-'+String(nm).padStart(2,'0')+'-01',-1);
+    if(e>t)e=t;
+    out.push({m:m,mins:f<=e?stMinsRange(f,e):0});
+    y=ny; mo=nm;
+  }
+  return out;
+}
+function stPaneRetro(){
+  var r=stRetro()||{}, per=r.period||{};
+  function arr(k){return (Array.isArray(r[k])?r[k]:[]).filter(function(x){return x!=null&&x!=='';});}
+  function li(k){var a=arr(k);return a.length?'<ul class="rtli">'+a.map(function(x){return '<li>'+mdEsc(String(x))+'</li>';}).join('')+'</ul>':'<div class="mut">아직 없다 — 학습방이 넣는다.</div>';}
+  var nums=arr('numbers').map(function(x){return '<div><i>'+mdEsc(x.k||'')+'</i><b>'+mdEsc(x.v==null?'':String(x.v))+'</b>'+(x.detail?'<small>'+mdEsc(x.detail)+'</small>':'')+'</div>';}).join('');
+  var ms=arr('measures').map(function(x){return '<tr><td>'+mdEsc(x.k||'')+'</td><td>'+mdEsc(x.v==null?'':String(x.v))+'</td><td>'+mdEsc(x.detail||'')+'</td></tr>';}).join('');
+  var mo=stRetroMonths(r), mx=Math.max.apply(null,mo.map(function(x){return x.mins;}).concat([1]));
+  var bars=mo.length?'<div class="rtbars"><div class="mut" style="font-size:12px;margin-bottom:4px">월별 학습시간 — 타임로그·뽀모에서 센다(저장하지 않는다)</div>'
+    +mo.map(function(x){return '<div class="rtbar"><span>'+(+x.m.slice(5))+'월</span><em><i style="width:'+Math.round(x.mins/mx*100)+'%"></i></em><b>'+Math.round(x.mins/6)/10+'h</b></div>';}).join('')+'</div>':'';
+  return '<div class="rtg">'
+    +'<div class="sec rtw"><div class="rtt">'+mdEsc(r.title||'')+'</div>'+(r.status?'<div class="mut">'+mdEsc(r.status)+'</div>':'')+'</div>'
+    +'<div class="sec rtw"><h4>🗓 공부 기간</h4><div class="rtper">'+mdEsc(per.start||'?')+' ~ '+mdEsc(per.exam||'?')
+      +(per.days!=null?'<small>'+mdEsc(String(per.days))+'일</small>':'')+'</div>'+(per.note?'<div class="mut" style="font-size:13px;margin-top:4px">'+mdEsc(per.note)+'</div>':'')+'</div>'
+    +'<div class="sec rtw"><h4>📊 기록</h4>'+(nums?'<div class="rtnum">'+nums+'</div>':'<div class="mut">아직 없다.</div>')+'</div>'
+    +'<div class="sec rtw"><h4>🎯 성과</h4>'+(ms?'<table class="rtms">'+ms+'</table>':'<div class="mut">아직 없다.</div>')+bars+'</div>'
+    +'<div class="sec"><h4>✅ 잘된 것</h4>'+li('worked')+'</div>'
+    +'<div class="sec"><h4>⚠️ 안 된 것</h4>'+li('didnt')+'</div>'
+    +'<div class="sec rtw"><h4>➡️ 다음 시험에 가져갈 것</h4>'+li('forNext')+'</div>'
+    +'</div>';
+}
 function renderStudy(){
   var t=stTab();
+  if(!stToolsOn()){
+    var lp=null; if(t==='list'&&!ST_LIST)lp=stListInit(); if(t!=='list'&&ST_LIST){stLFlush();ST_LIST=null;} ST_DRILL=null;
+    var rr=stRetro();
+    document.getElementById('v-study').innerHTML=pf('study',{status:'<span class="sthead">'+mdEsc(rr.status||rr.title||'')+'</span>',
+        actions:'<button class="ghost sm" onclick="stToolsTog()" title="숨긴 캘린더·전략·드릴·오답·진단을 다시 보인다">🧰 N4 학습 도구</button>',
+        l1:uiTabs([{k:'retro',label:'📜 N4 결산'},{k:'list',label:'📋 목록 암기'}],t,"setStTab('%')",'logtabs')})
+      +(t==='list'?stListHtml():stPaneRetro());
+    if(lp){stLScrollTo(+lp.scroll||0);stLBeat();}
+    return;
+  }
   /* 🔒 탭은 4개다. 400px 에서 5개는 글자가 잘린다 —
      뽀모는 탭이 아니라 캘린더 안의 버튼에서 전체화면으로 띄운다(로한 지시). */
   /* 🧭 v4.52 — 순서도 로한이 정했다: 캘린더 / 전략 / 드릴 / 오답 */
@@ -10428,7 +10503,8 @@ function renderStudy(){
      2025년 시험장 앞에서 돌아온 이력 때문에 '입실까지'가 목표에 포함된다 — 어느 화면에서도 보여야 한다.
      🧭 v4.81 — 그래서 페이지 헤더 자체가 됐다(탭 아래 따로 있던 sthead 줄 → 헤더 상태 줄) */
   document.getElementById('v-study').innerHTML=pf('study',{status:stHead(),
-      actions:'<button class="btn sm" onclick="stPomoOpen()">⏱ 뽀모 시작</button>',l1:tabs})
+      actions:'<button class="btn sm" onclick="stPomoOpen()">⏱ 뽀모 시작</button>'
+        +(stRetro()?' <button class="ghost sm" onclick="stToolsTog()" title="결산·목록 암기 화면으로">📜 결산으로</button>':''),l1:tabs})
     /* 🩺 v4.90 — 진단이 열려 있으면 탭 내용 대신 진단 화면. 탭을 누르면 닫힌다(진행은 남는다) */
     +((DB.ui&&DB.ui.diagView&&stDiagById(DB.ui.diagView))?'<div class="dgpane">'+stPaneDiag()+'</div>'
      :(t==='err'?stPaneErr():t==='plan'?stPanePlan():t==='word'?stPaneWord():t==='diag'?stPaneDiagTab():stPaneCal()));
@@ -14815,9 +14891,10 @@ function tlDel(ds,i){
 /* 🏠 v4.74 데일리 바로가기 — 탭을 열고 그 안의 자리까지 간다 */
 function dailyGo(k){
   if(k==='drill'){DB.ui=DB.ui||{};DB.ui.studyTab='word';save();return gotoTab('study');}
+  if(k==='list'){DB.ui=DB.ui||{};DB.ui.studyTab='list';save();return gotoTab('study');}
 }
 function gotoTab(v){var m=document.querySelector('.side .m[data-v="'+v+'"]');if(m)m.click();}
-function dailyTab(){var t=(DB.ui&&DB.ui.dailyTab);return (t==='log'||t==='meal'||t==='study'||t==='work')?t:'routine';}
+function dailyTab(){var t=(DB.ui&&DB.ui.dailyTab);if(t==='study'&&!stToolsOn())t='';return (t==='log'||t==='meal'||t==='study'||t==='work')?t:'routine';}
 /* ══ 📅 v4.97 서랍 — 달력이 주인, 그 날 표는 날짜를 누르면 나온다(work-design.md §4-0 · 수정 1) ══
    로한: 「오른쪽 할일표를 일자를 클릭하면 오른쪽에서 나오고 다시 누르면 사라지게 해서 캘린더 중점으로」
    🔒 날짜 상태는 curDate() 하나 그대로 — 새로 느는 것은 「열림」 하나(DB.ui.dayOpen · 기기 것 · 부팅 때 닫힘) */
@@ -15278,7 +15355,8 @@ function renderDaily(){
   var tr=dayRate(t), tfull=isFullDay(t), used=tlUsed(t);
   /* 🏠 데일리는 로한북의 홈 — 자주 가는 곳을 바로 연다(로한: 드릴 · 뽀모도로) */
   var quick='<span class="dquick">'
-   +'<button class="ghost sm" onclick="dailyGo(\'drill\')" title="학습 → 드릴">🈶 드릴</button>'
+   +(stToolsOn()?'<button class="ghost sm" onclick="dailyGo(\'drill\')" title="학습 → 드릴">🈶 드릴</button>'
+     :'<button class="ghost sm" onclick="dailyGo(\'list\')" title="학습 → 목록 암기">📋 목록 암기</button>')
    +'<button class="ghost sm" onclick="stPomoOpen()" title="뽀모도로 타이머">⏱ 뽀모도로</button></span>';
   /* 🧭 v4.81 — 헤더 = 오늘(날짜·달성·기록) + 빠른 이동 · L2 = 목표 칩. 달력·날짜 이동은 각 카드 안(그 카드만 바뀐다) */
   var topbar=pf('daily',{
@@ -15333,9 +15411,9 @@ function renderDaily(){
    +'<span class="dtab'+(tab==='meal'?' on':'')+'" data-dtab="meal">🍚 식사'
    +(mealHas(d,'a')?' <em>●</em>':(mealHas(d,'p')?' <em>🍽</em>':''))+'</span>'
    /* v3.1 — 실행은 데일리에서 일어난다 */
-   +(function(){var _u=stUnitsOn(d),_dn=_u.filter(function(x){return x.status==='done';}).length;
+   +(!stToolsOn()?'':function(){var _u=stUnitsOn(d),_dn=_u.filter(function(x){return x.status==='done';}).length;
       return '<span class="dtab'+(tab==='study'?' on':'')+'" data-dtab="study">🎓 학습'
-        +(_u.length?' <em>'+_dn+'/'+_u.length+'</em>':'')+'</span>';})()
+        +(_u.length?' <em>'+_dn+'/'+_u.length+'</em>':'')+'</span>';}())
    +'</div>'
    +(tab==='routine'?routinePane:tab==='work'?wkDayPane(d):tab==='meal'?mealPanel(d):tab==='study'?stDailyPane(d)
      :(fut?'<div class="dfutnote">⏳ 아직 오지 않은 날 — 로그는 그 날이 되면 적는다.</div>'
@@ -16593,7 +16671,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.30';
+var APP_VERSION='5.31';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -16607,6 +16685,7 @@ function footWho(){
    예: 기능 추가 v1.0 → v1.1, 그 뒤 세부 수정 v1.1 → v1.11 → v1.12.
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 var CHANGELOG=[
+  {v:'5.31',date:'2026-12-07',note:'<b>📜 학습 — JLPT N4 결산 · 목록 암기만 남김.</b> 학습사 id 8 · 로한: 「JLPT는 끝났으니 상단에 탭 만들어서 공부기간·기록·성과·반성 정리 · 다른 건 다 정리하고 목록 암기만」 · 학습 페이지 = 「📜 N4 결산」(기본) / 「📋 목록 암기」 · 결산 = 제목·상태 · 공부 기간 · 기록 카드 · 성과 표 + 월별 학습시간 막대(타임로그 파생) · 잘된 것/안 된 것 · 다음 시험에 가져갈 것 · 캘린더·전략·드릴·오답·진단·데일리 학습 칸은 숨김(데이터 그대로) — 헤더 「🧰 N4 학습 도구」로 되살린다(기기 설정) · 데일리 바로가기 🈶 드릴 → 📋 목록 암기'},
   {v:'5.30',date:'2026-12-01',note:'<b>📜 현황판 「로버트의 정리」를 걷고 아고라 「옛 정리」로.</b> 로한(id 77): 「안 쓸 거면 없애라 · 어차피 아고라가 대신한다 · 그런 기록들은 아고라로 넘기든지 하자」 · 옛 글 5건(2026-08-13 ~ 10-15)을 agora_posts 새 종류 <code>kind=archive</code> 로 옮겼다 — 원문 그대로 · 원래 작성일(orig_date)·원래 id(orig_id) 보존 · 학습 글은 학습사, 나머지는 생활사 · 🔒 평가·대댓글이 아니다 — 차례·미제출·답할것·잠김 셈에 안 들어간다 · 아고라 머리 「📜 옛 정리 N」 → 목록(최신순) → 원문 · posts 칸은 rb_call 로 더 못 쓴다(원본 행은 남김) · 테스트 t112'},
   {v:'5.29',date:'2026-12-01',note:'<b>📋 목록 암기 — 연관성순.</b> 로한: 「틀린순, 가나다순 말고 연관성순 — 빌리다 빌려주다 사다 팔다 가다 오다 이런 느낌」 · 정렬 단추 셋째 「연관성순」 · 묶는 순서: ① 짝·무리 표(반대말·자타동사·주고받기·같은 장면 — 동사 41 · い형용사 21 · な형용사 10 · 부사 10 · 접속사 6 · 명사 14 무리) ② 표에 없는 것은 같은 첫 한자끼리 ③ 그 밖은 가나순 · 묶음마다 이름 줄(「사고팔기」「열고 닫기」…) · 같은 소리는 한자로 가른다(買う=사고팔기 · 飼う=기르기) · 표는 분류별로 찾는다(夜 가 寄る 무리로 안 간다) · ✓ 로 묶음이 비면 이름 줄도 빠진다 · 고른 정렬은 기기에 기억 · 테스트 t110 L14'},
   {v:'5.28',date:'2026-11-30',note:'<b>🔴 데일리 달력 — 날짜를 누르면 달력이 번쩍 다시 깔리던 것(v5.20 이 덜 고쳤다).</b> 로한: 「캘린더 누르면 아주 빠르게 캘린더를 새로고침 하는 이유가 뭐야 · 오른쪽 로그 화면은 자연스럽게 열리는데 캘린더만 날리냐」 · 원인: 그린 뒤 넘치는 칸에 「+N개 더」 줄을 붙이는데(dvFitLines), 그 줄 때문에 옛 달력과 새 글의 칸 수가 달라 「모양이 다르다」며 통째로 갈았다 · 갈아 낀 달력엔 비교 표식도 없어 그 뒤로는 <b>누를 때마다</b> 갈았다 · 테스트 가짜 자료는 칸이 안 넘쳐 못 잡았다 · 🔒 그린 뒤 붙인 줄은 비교에서 뺀다 · 🔒 갈아 끼울 때도 표식을 단다 · 이제 날짜를 누르면 고른 칸 테두리만 바뀌고 달력은 그대로다 · 테스트 t108 에 넘치는 칸'},

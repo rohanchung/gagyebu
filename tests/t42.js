@@ -15,7 +15,7 @@ let pass=0,fail=0;const bad=[];
 const ok=(n,c,x)=>{if(c)pass++;else{fail++;bad.push(n+(x!==undefined?'  → '+x:''));}};
 const T=async p=>await p.evaluate(()=>todayStr());
 
-const EXAM={name:'JLPT N4',date:'2026-12-06',enterBy:'13:40',pass:90,
+const EXAM={name:'JLPT N4',date:new Date(Date.now()+60*864e5).toISOString().slice(0,10),enterBy:'13:40',pass:90,
   parts:[{k:'lang',label:'언어지식·독해',max:120,cut:38,goal:60},
          {k:'listen',label:'청해',max:60,cut:19,goal:40}]};
 const BASE=(st)=>Object.assign({schemaVersion:7,ui:{month:'2026-09'},
