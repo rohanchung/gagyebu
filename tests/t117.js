@@ -72,8 +72,8 @@ const FAKE=()=>{
   ok('A5 여기서 업무를 끝낸다',await p.evaluate(()=>DB.work.tasks.find(x=>x.id==='w2').status==='done'));
   await p.evaluate(()=>[...document.querySelectorAll('#tdcard .tdq button')].find(b=>/지출/.test(b.textContent)).click());
   ok('A6 지출 적기 = 오늘 날짜 거래 창',await p.evaluate(()=>ov.classList.contains('on')&&/2027-01-05/.test(modal.innerHTML)));await p.evaluate(()=>closeModal());
-  await p.evaluate(()=>[...document.querySelectorAll('#tdcard .tdq button')].find(b=>/식사/.test(b.textContent)).click());await p.waitForTimeout(200);
-  ok('A7 식사 → 오늘 서랍 식사 칸',await p.evaluate(()=>dayOpen()&&dailyTab()==='meal'&&curDate()===todayStr()));await p.evaluate(()=>dayOpenSet(false));
+  await p.fill('#tdm_l','가짜 비빔밥');await p.locator('#tdm_l').blur();await p.waitForTimeout(200);
+  ok('A7 식사를 이 자리에서 적는다(v5.37)',await p.evaluate(()=>mealCell(todayStr(),'l').a==='가짜 비빔밥'&&!dayOpen()));await p.evaluate(()=>dayOpenSet(false));
   const N=()=>p.evaluate(()=>{const b=document.getElementById('bnav').getBoundingClientRect(),v=x=>getComputedStyle(document.querySelector(x)).display;return {h:b.height,bot:Math.round(innerHeight-b.bottom),side:v('.sidewrap'),nav:v('#bnav'),on:(document.querySelector('#bnav .on')||{}).textContent||'',cur:navCur()};});
   let n=await N();
   ok('B1 폰: 아래 다섯 칸 · 위 메뉴 줄은 없다',n.nav==='flex'&&n.side==='none'&&n.bot===0&&n.h>=56&&/오늘/.test(n.on),JSON.stringify(n));

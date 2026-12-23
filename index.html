@@ -2497,6 +2497,34 @@ html.tch .wkfloat{right:auto;left:max(10px,env(safe-area-inset-left));bottom:cal
   .stw .calside{display:block}
 }
 @media(max-width:600px){#v-cal .dhdr{flex-wrap:wrap;row-gap:0}#v-cal .dhdr .dsum{width:100%;text-align:right;font-size:11px;font-weight:600;border:0}.kpis{gap:4px 16px}.kpi{padding:0}.pl2{gap:8px 16px}.main .ccs,.main .ccb,.main .ccm,.main .ccl{min-height:44px}.ccs{min-width:32px}.ph-n button{min-height:44px;padding:5px 9px}}
+/* ☀️ v5.37 오늘 칸 */
+.tdside{flex:0 0 330px;width:330px;position:sticky;top:calc(var(--pfh,0px) + 8px);max-height:calc(100vh - var(--pfh,0px) - 16px);overflow:auto;scrollbar-width:thin}
+.tdside .tdc,.tdc{display:block}.tdside .tdc{margin:0;padding:12px 14px}
+.tdh{margin:0 0 6px;font-size:15px;font-weight:700}
+.tdc .tdl{display:block}.tdc .tdi{padding:3px 0}.tdc .tdm{padding:6px 0 0}.tdm .tde{width:100%;color:var(--ink);font-size:13px}
+.tds{border-top:1px solid var(--line);margin-top:9px;padding-top:8px}.tds h5{margin:0 0 5px;font-size:12px;font-weight:600;color:var(--muted);display:flex;justify-content:space-between}.tds h5 span{font-weight:400;font-variant-numeric:tabular-nums}
+.tdml{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:3px}.tdml>span{flex:0 0 34px;color:var(--muted);font-size:12px}
+.tdml input{flex:1;min-width:0;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:var(--ink);padding:4px 2px;border-radius:0}.tdml input:focus{outline:0;border-color:var(--accent)}.tdml input::placeholder{color:#a9b1bf}
+.tdml button,.tdgap button{border:0;background:none;color:var(--accent);font:inherit;font-size:12px;cursor:pointer;padding:2px 4px}.tdgap{font-size:12px;color:var(--muted);margin-top:4px}
+.tdrs{display:flex;flex-wrap:wrap;gap:5px}.tdr{border:1px solid var(--line);background:var(--card);border-radius:999px;font:inherit;font-size:12.5px;padding:4px 10px;cursor:pointer;color:var(--ink)}.tdr.on{background:var(--accent-bg);border-color:#c9dafd;color:var(--accent)}
+.tdtx{display:flex;width:100%;justify-content:space-between;gap:8px;border:0;background:none;font:inherit;font-size:13px;padding:3px 0;cursor:pointer;color:var(--ink);text-align:left}.tdtx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tdtx b{font-weight:500;font-variant-numeric:tabular-nums}
+.tdc .tdq{margin-top:10px}.tdside .tdq button{flex:1}
+.dwg-ml .dwi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.dwg-mn .dwi{cursor:pointer}.dwg-mn .dwi b{font-weight:500}
+@media(min-width:601px) and (max-width:1199px){#v-daily>.tdc{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-items:start}#v-daily>.tdc>.tdh{grid-column:1/-1}}
+@media(max-width:600px){.tdml input{min-height:44px;font-size:16px}.tdr{min-height:44px}}
+/* 🔮 v5.38 사주 — 고르는 자리와 읽는 자리를 나란히 */
+.sjtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}.sjtop h4{margin:0}.sjps,.sjdn{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}.sjpl small,.sjd small{font-size:12px;color:var(--muted);margin-right:4px}.sjpl b{font-size:18px}.sjdn{font-size:13px;gap:4px 8px}.sjd{padding:2px 7px;border-radius:8px}.sjd b{font-weight:600}.sjd.on{background:var(--accent-bg);color:var(--accent)}
+@media(min-width:1200px){.sjsplit .sjrow{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));overflow:visible}.sjsplit .sjrow:has(.day){grid-template-columns:repeat(16,minmax(0,1fr))}.sjsplit .sjc{min-width:0;padding-left:2px;padding-right:2px;overflow:hidden}.sjsplit{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:start}}
+/* 🩸 v5.38 피검사 한눈에 */
+.lnr{display:grid;grid-template-columns:minmax(110px,1.1fr) 84px minmax(56px,auto) minmax(0,1.3fr);gap:10px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:13px;color:var(--ink);padding:6px 2px;text-align:left;cursor:pointer}
+.lnr:hover{background:var(--soft)}.lnn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lnn small{font-size:12px;color:var(--muted)}
+.lnv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}.lng{font-size:12px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;min-width:0}
+.lnr.mini{grid-template-columns:minmax(0,1fr) auto minmax(64px,auto);gap:8px;padding:3px 0;border:0;font-size:12.5px}.lnr.mini .lnv{font-weight:500}
+.lnk{width:84px;height:22px;display:block}.lnk rect{fill:#e6f1ea}.lnk polyline{fill:none;stroke:#8a97ad;stroke-width:1.4}.lnk circle{fill:#5d6b82}.lnk circle.hi,.lnk circle.lo{fill:var(--neg)}
+.lnhint{font-size:12px;margin:-2px 0 8px}.lncols{columns:2 270px;column-gap:24px}.lnc{break-inside:avoid;margin-bottom:10px}.lnc>b{display:block;font-size:12px;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);padding-bottom:3px;margin-bottom:2px}
+@media(min-width:1101px){.insov{display:flex;gap:12px;align-items:flex-start}.insov.pfoff{display:none}.insov .insfam{flex:0 1 auto}.insov .insfam .instbl{width:auto}.insov .insfam .instbl th,.insov .insfam .instbl td{padding:8px 14px}.insov>.sec:last-child:not(.insfam){flex:1;min-width:260px}}
+@media(min-width:901px){#v-insu .sec[data-l1="pol"]:has(>.row){columns:2 480px;column-gap:32px}#v-insu .sec[data-l1="pol"]>h4{column-span:all}#v-insu .sec[data-l1="pol"]>.row{break-inside:avoid}}
+@media(max-width:600px){.lnr{grid-template-columns:minmax(0,1fr) 84px auto;row-gap:0}.lnr:not(.mini) .lng{grid-column:1/-1;text-align:left}}
 </style>
 </head>
 <body>
@@ -11670,6 +11698,44 @@ function labFlag(m,v){
 function labResort(){var H=HP();var o=H.labDates.map(function(d,i){return i;}).sort(function(a,b){return H.labDates[a]<H.labDates[b]?-1:1;});H.labDates=o.map(function(i){return H.labDates[i];});H.labTypes=o.map(function(i){return H.labTypes[i];});H.labMeds=o.map(function(i){return H.labMeds[i];});
   /* 🔒 진료일도 같이 따라가야 한다 — 안 옮기면 다른 검사의 진료일이 붙는다 */
   if(H.labVisits)H.labVisits=o.map(function(i){return H.labVisits[i]||'';});Object.keys(H.labValues).forEach(function(k){var a=H.labValues[k];H.labValues[k]=o.map(function(i){return a[i];});});}
+/* ══ 🩸 v5.38 피검사 「한눈에」 — 83지표 × 22회 표에서 찾던 것을 먼저 말한다 ══
+   🔒 판정은 표와 같은 labFlag 하나(정상범위 밖이냐). 뜻풀이도 권고도 하지 않는다 — 그건 내과부장과 의사 몫
+   🔒 지표마다 「마지막으로 잰 값」이 다른 날이다. 최근 검사 날이 아니면 날짜를 꼭 붙인다 */
+function labNow(){
+  var H=HP()||{},N=(H.labDates||[]).length,has=function(v){return v!=null&&v!=='';};
+  return (H.metrics||[]).map(function(m){
+    var a=(H.labValues||{})[m.name]||[],i=N-1,p; while(i>=0&&!has(a[i]))i--; p=i-1; while(p>=0&&!has(a[p]))p--;
+    return i<0?null:{m:m,i:i,v:a[i],f:labFlag(m,a[i]),p:p,pv:p>=0?a[p]:null,pf:p>=0?labFlag(m,a[p]):'',old:i<N-1,date:H.labDates[i],
+      s:a.slice(0,i+1).filter(function(x){return typeof x==='number';}).slice(-8)};}).filter(Boolean);
+}
+function labSpark(x){
+  if(x.s.length<2)return '<svg class="lnk" viewBox="0 0 84 22"></svg>';
+  var lo=Math.min.apply(null,x.s),hi=Math.max.apply(null,x.s),m=x.m; if(m.low!=null)lo=Math.min(lo,m.low); if(m.high!=null)hi=Math.max(hi,m.high);
+  var r=(hi-lo)||1,Y=function(v){return +(19-(v-lo)/r*16).toFixed(1);},st=76/(x.s.length-1);
+  var t=m.high!=null?Y(m.high):0,b=m.low!=null?Y(m.low):22;
+  return '<svg class="lnk" viewBox="0 0 84 22" aria-hidden="true">'+(m.high!=null||m.low!=null?'<rect x="0" width="84" y="'+t+'" height="'+Math.max(1,b-t)+'"/>':'')
+    +'<polyline points="'+x.s.map(function(v,k){return (4+k*st).toFixed(1)+','+Y(v);}).join(' ')+'"/><circle r="2.6" cx="80" cy="'+Y(x.s[x.s.length-1])+'"'+(x.f?' class="'+x.f+'"':'')+'/></svg>';
+}
+function labRowNow(x,mini){
+  var n=sajuEsc(x.m.name),d=(typeof x.v==='number'&&typeof x.pv==='number')?+(x.v-x.pv).toFixed(2):null;
+  return '<button class="lnr'+(mini?' mini':'')+'" data-lab="'+n.replace(/"/g,'&quot;')+'" data-i="'+x.i+'" onclick="labCell(this.dataset.lab,+this.dataset.i)" title="'+sajuEsc((x.m.func||'')+(x.m.range?' · 정상 '+x.m.range:'')).replace(/"/g,'&quot;')+'">'
+    +'<span class="lnn">'+n+(x.old?' <small>'+x.date.slice(2).replace(/-/g,'.')+'</small>':'')+'</span>'+(mini?'':labSpark(x))
+    +'<span class="lnv'+(x.f?' lab-'+x.f:'')+'">'+sajuEsc(String(x.v))+(x.f==='hi'?'↑':x.f==='lo'?'↓':'')+'</span>'
+    +'<span class="lng">'+(mini?sajuEsc(x.m.range||''):(x.pv==null?'처음':'전 '+sajuEsc(String(x.pv))+(d?' ('+(d>0?'+':'')+d+')':''))+(x.m.range?' · 정상 '+sajuEsc(x.m.range):''))+'</span></button>';
+}
+function labNowHtml(on){
+  var H=HP()||{},A=labNow(),N=(H.labDates||[]).length,off=on?'':' pfoff';
+  if(!N||!A.length)return '<div class="sec'+off+'" data-l1="now"><div class="mut">아직 검사 기록이 없다. 「+ 검사일」로 넣는다.</div></div>';
+  var out=A.filter(function(x){return x.f&&!x.old;}),st=A.filter(function(x){return x.f&&x.old;}).sort(function(a,b){return b.i-a.i;}),bk=A.filter(function(x){return !x.f&&x.pf&&!x.old;}),ok=A.filter(function(x){return !x.f&&bk.indexOf(x)<0;});
+  var jd=ok.filter(function(x){return typeof x.v==='number'&&(x.m.low!=null||x.m.high!=null);});   /* 범위가 없거나 글자 값이면 「범위 안」이라 하지 않는다 */
+  var box=function(t,s,L){return L.length?'<div class="sec"><h4>'+t+' <span class="mut">'+L.length+'개'+(s?' · '+s:'')+'</span></h4>'+L.map(function(x){return labRowNow(x);}).join('')+'</div>':'';};
+  var order=(H.catOrder||[]).slice(),by={}; ok.forEach(function(x){(by[x.m.cat]=by[x.m.cat]||[]).push(x);}); Object.keys(by).forEach(function(c){if(order.indexOf(c)<0)order.push(c);});
+  return '<div class="cols2'+off+'" data-l1="now"><div>'
+    +(out.length?box('정상범위를 벗어난 것','최근 검사 '+H.labDates[N-1],out):'<div class="sec"><h4>정상범위를 벗어난 것</h4><div class="mut">최근 검사('+H.labDates[N-1]+')에서는 없다.</div></div>')
+    +box('돌아온 것','지난번엔 벗어났다',bk)+box('벗어난 뒤 다시 재지 않은 것','마지막으로 잰 날',st)
+    +'</div><div class="sec"><h4>나머지 <span class="mut">범위 안 '+jd.length+'개'+(ok.length>jd.length?' · 판정할 범위 없음 '+(ok.length-jd.length)+'개':'')+'</span></h4><div class="mut lnhint">날짜가 붙은 것은 최근 검사에서 재지 않았다</div><div class="lncols">'
+    +order.filter(function(c){return by[c];}).map(function(c){return '<div class="lnc"><b>'+sajuEsc(c)+'</b>'+by[c].map(function(x){return labRowNow(x,true);}).join('')+'</div>';}).join('')+'</div></div></div>';
+}
 function renderLabs(){
   var H=HP()||{};var dates=H.labDates||[],N=dates.length;
   /* v2.2 — 검사일과 진료일이 다를 수 있다. 다를 때만 아래에 작게 붙인다. */
@@ -11712,11 +11778,14 @@ function renderLabs(){
   });
   /* 🧭 v4.81 — 사람·용량 표시는 「누구를·어떻게」 = L2 · 검사일 추가는 페이지 행동 */
   var _ld=(H.labDates||[]), _last=_ld.length?_ld[_ld.length-1]:'';
+  var _lt=pfL1Get('labs','now');
   document.getElementById('v-labs').innerHTML=pf('labs',{
+      l1:uiTabs([{k:'now',label:'한눈에'},{k:'tbl',label:'전체 표'}],_lt,"pfL1Set('labs','%')"),
       status:hPersonOf().ko+' · '+N+'회 · 지표 '+(H.metrics||[]).length+'개'+(_last?' · 최근 검사 '+_last:''),
       actions:'<button class="ghost sm" id="labAddMetric">+ 지표</button><button class="btn sm" id="labAddBtn">+ 검사일</button>',
-      cond:hTabsHtml()+uiSeg([{k:'true',label:'💊 용량 표시'},{k:'false',label:'숨김'}],String(medDoseOn()),'setMedDose(%)','meddose','약 용량을 표에 표시할지 — 끄면 마우스를 올렸을 때만 보인다')})
-   +'<div class="sec"><h4>🩸 검사표</h4>'
+      cond:hTabsHtml()+(_lt==='now'?'':uiSeg([{k:'true',label:'💊 용량 표시'},{k:'false',label:'숨김'}],String(medDoseOn()),'setMedDose(%)','meddose','약 용량을 표에 표시할지 — 끄면 마우스를 올렸을 때만 보인다'))})
+   +labNowHtml(_lt==='now')
+   +'<div class="sec'+(_lt==='tbl'?'':' pfoff')+'" data-l1="tbl"><h4>🩸 검사표</h4>'
    +'<div class="mut" style="font-size:12px;margin-bottom:8px">정상범위 벗어나면 <span class="lab-hi">↑높음</span>/<span class="lab-lo">↓낮음</span> · 셀 클릭 → 값 편집·추세 · 지표명 ✎ → 이름·정상범위 수정 · 날짜 클릭 → 검사일·진료일·약 수정 · 체중 셀도 눌러서 기록한다</div>'
    +'<div class="labwrap"><table class="labtbl"><thead><tr><th class="cM">지표</th>'+dcols+'</tr></thead><tbody>'+body+'</tbody></table></div></div>';
   var lw=document.querySelector('#v-labs .labwrap');if(lw)lw.scrollLeft=lw.scrollWidth;
@@ -11961,7 +12030,7 @@ function renderInsu(){
   var famRows=INS_PEOPLE.map(function(P){
     var tds=INS_RISK.map(function(rk){
       var a=insRisk(P.k,rk).amt;
-      return '<td class="v"'+(a?'':' style="color:#c0392b;font-weight:800"')+'>'+(a?insShort(a):'없음')+'</td>';
+      return '<td class="v"'+(a?'':' style="color:var(--neg)"')+'>'+(a?insShort(a):'없음')+'</td>';
     }).join('');
     var m=insMonthly(P.k), n=insPols(P.k).length;
     return '<tr'+(P.k===me?' style="background:var(--accent-bg)"':'')+'>'
@@ -11970,10 +12039,9 @@ function renderInsu(){
   }).join('');
   var known=0,unk=0;
   INS_PEOPLE.forEach(function(P){insPols(P.k).forEach(function(x){if(+x.premium)known+=(+x.premium);else unk++;});});
-  var top='<div class="sec"><h4>🛡️ 가족 보장 한눈에 <span class="mut">사고가 나면 얼마가 나오는가</span></h4>'
+  var top='<div class="sec insfam"><h4>🛡️ 가족 보장 한눈에 <span class="mut">사고가 나면 얼마가 나오는가</span></h4>'
    +'<div class="labwrap" style="max-height:none"><table class="labtbl instbl"><thead><tr><th class="cM">대상</th><th class="v">월 보험료</th>'+famHead+'</tr></thead><tbody>'+famRows+'</tbody></table></div>'
-   +'<div class="mut" style="margin-top:7px;line-height:1.6">확인된 월 보험료 <b>'+won(known)+'</b>'+(unk?' · 보험료 미확인 계약 <b>'+unk+'건</b>':'')
-   +'<br>⚠️ 한 사고에 여러 특약이 <b>동시 지급</b>되는지는 약관을 봐야 안다. 여기 숫자는 <b>가입금액의 합(또는 최대)</b>이지 실제 수령액이 아니다.</div></div>';
+   +'<div class="mut" style="margin-top:7px;line-height:1.6">⚠️ 한 사고에 여러 특약이 <b>동시 지급</b>되는지는 약관을 봐야 안다. 여기 숫자는 <b>가입금액의 합(또는 최대)</b>이지 실제 수령액이 아니다.</div></div>';
 
   /* ── 사람 탭 + 계약 목록 ── */
   var tabs=INS_PEOPLE.map(function(P){return '<span class="wtab'+(P.k===me?' on':'')+'" onclick="setInsPerson(\''+P.k+'\')">'+P.label+'</span>';}).join('');
@@ -12072,13 +12140,13 @@ function renderInsu(){
   var _tag=function(html,k){return html?html.split('<div class="sec">').join('<div class="sec'+(_it===k?'':' pfoff')+'" data-l1="'+k+'">'):'';};
   var _npol=0; INS_PEOPLE.forEach(function(P){_npol+=insPols(P.k).length;});
   document.getElementById('v-insu').innerHTML=pf('insu',{
-      status:'사고가 나면 얼마가 나오는가 · 가족 확인된 월 보험료 <b>'+won(known)+'</b>'+(unk?' · 보험료 미확인 '+unk+'건':'')+(gaps.length?' · <b class="warnx">보장 공백 '+gaps.length+'개</b>':''),
+      status:unk?'보험료 미확인 '+unk+'건':'',
       actions:'<button class="btn sm" id="addInsPolBtn">+ 계약 추가</button>',
       l1:uiTabs([{k:'all',label:'📋 한눈에'},{k:'pol',label:'📑 계약',n:_npol},{k:'mtx',label:'📊 보장 매트릭스'}],_it,"pfL1Set('insu','%')"),
       cond:_it==='all'?'':'<div class="wtabs">'+tabs+'</div>',
       kpi:[{l:'가족 월 보험료',v:won(known)},{l:'계약',v:_npol+'건'},{l:'보장 공백',v:gaps.length+'개',cls:(gaps.length?'warn':'')},
            (_it!=='all'?{l:'선택한 사람 월',v:(insMonthly(me)?won(insMonthly(me)):'미상')}:null)]})
-   +_tag(top,'all')+_tag(gapBox,'all')
+   +'<div class="insov'+(_it==='all'?'':' pfoff')+'" data-l1="all">'+top+gapBox+'</div>'
    +'<div class="sec'+(_it==='pol'?'':' pfoff')+'" data-l1="pol"><h4>계약 <span class="mut">'+pols.length+'건 · 월 '+(insMonthly(me)?won(insMonthly(me)):'미상')+'</span></h4>'
    +(plist||'<div class="mut" style="padding:6px 0">계약 없음 — 위 <b>+ 계약 추가</b></div>')+'</div>'
    +_tag(rid,'pol')
@@ -12290,7 +12358,7 @@ function sjCascade(){
   var ig=DB.saju.ilgan, t=todayStr(), P=sjYMD(), v=sjSel();
   var curY=+t.slice(0,4);
   var out='<div class="sec sjcas"><div class="bkhd"><span class="subhd2">🗓 명리 시간축</span>'
-    +'<span class="mut" style="font-size:12px">칸을 고르면 아래 「예측과 검증」이 그 기간으로 바뀐다 · 기본값은 오늘</span></div>';
+    +'<span class="mut" style="font-size:12px">칸을 고르면 「예측과 검증」이 그 기간으로 바뀐다 · 기본값은 오늘</span></div>';
 
   /* 연 — 올해 기준 앞뒤 */
   var ys='';
@@ -14212,20 +14280,18 @@ function renderSaju(){
   if(sjTab()==='summit'){document.getElementById('v-saju').innerHTML=tabs+renderSummit();return;}
   if(sjTab()==='tojeong'){document.getElementById('v-saju').innerHTML=tabs+renderTojeong();return;}
   if(sjTab()==='tarot'){document.getElementById('v-saju').innerHTML=tabs+renderTarot();return;}
+  var _pil=function(l,g){return '<span class="sjpl"><small>'+l+'</small><b>'+g+'</b></span>';};
   document.getElementById('v-saju').innerHTML=tabs
-   +'<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px">'
-   +'<div class="sec" style="flex:2;min-width:340px;margin-bottom:0"><h4>🔮 총운 <span class="mut">'+S.birth.solar+' · 일간 '+ig+'('+SAJU_OH[ig]+') · '+S.gyeok+' · 공망 '+S.gongmang.join('')+'</span>'+bub('natal','🔮 총운 · 인생 총운')+'</h4>'+wonguk
-   +'<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12px"><b>현재 대운</b> '+cd.gz+' <span class="mut">('+cd.from+'~'+(cd.from+9)+'세, 만 '+cd.age+'세) · '+sipsin(ig,cd.gz[0])+'·'+jiSipsin(ig,cd.gz[1])+'</span></div></div>'
-   +'<div class="sec" style="flex:1.5;min-width:300px;margin-bottom:0"><h4>대운 흐름</h4><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">'+daeun+'</div></div>'
-   +'</div>'
+   +'<div class="sec sjtop"><h4>🔮 총운'+bub('natal','🔮 총운 · 인생 총운')+'</h4><div class="sjps">'+_pil('연주',N.year)+_pil('월주',N.month)+_pil('일주 (나)',N.day)+_pil('시주',N.hour)+'</div>'
+   +'<div class="sjdn"><span class="mut">대운 흐름</span>'+S.daeun.list.map(function(x){var on=cd.from===x[0];
+      return '<span class="sjd'+(on?' on':'')+'" title="'+sipsin(ig,x[1][0])+'·'+jiSipsin(ig,x[1][1])+'"><small>'+x[0]+'~</small><b>'+x[1]+'</b>'+bub('daeun:'+x[0],x[0]+'세 대운 '+x[1])+'</span>';}).join('')
+   +'<span class="mut">현재 대운 '+cd.gz+' · 만 '+cd.age+'세 · '+sipsin(ig,cd.gz[0])+'·'+jiSipsin(ig,cd.gz[1])+'</span></div></div>'
    /* 🔒 v4.29 — 읽는 순서대로 쌓는다(로한 지시).
       ① 총운·대운(평생 안 바뀌는 기준)  ② 🗓 시간축에서 **고르고**  ③ 그 기간의 예측·검증.
       전엔 예측·검증이 시간축보다 위에 있어 **고르고 나서 위로 올라가 봐야** 했다.
       🔒 「🧭 인생 총운」 긴 섹션은 지웠다 — 총운 말머리 💬 안으로 들어갔다.
          평생 한 번 쓰는 글이 매번 화면 끝을 차지할 이유가 없다. */
-   +sjCascade()
-   +sjBox()
-   +sjWeekBox();
+   +'<div class="sjsplit"><div>'+sjCascade()+'</div><div>'+sjBox()+sjWeekBox()+'</div></div>';
 }
 
 /* ====== 목표·루틴 엔진 (v6.0) ======
@@ -15983,6 +16049,7 @@ function dvDayList(ds){
   if(rs.length){
     if(fut)rh='<div class="dwi mut">'+rs.length+'개 예정</div>';
     else if(ds===t)rh=rs.map(function(rr){return dvRow(ds,'rt',rr.code,checkGet(ds,rr.code),mdEsc(rr.title),'');}).join('');
+    else if(!doneOf(ds).length&&!missRows(ds).some(function(m){return m.tag;}))rh='<div class="dwi mut" onclick="dayOpenTab(\''+ds+'\',\'routine\')">기록 없음</div>';   /* v5.37 — 하나도 안 적은 날을 ✗ 일곱 줄로 채우지 않는다 */
     else{var mr=missRows(ds), dn=doneOf(ds);
       rh=mr.map(function(m){return '<div class="dwi dwmiss" onclick="dayOpenTab(\''+ds+'\',\'routine\')">✗ '+mdEsc(m.title)+(m.tag?' <b>'+mdEsc(m.tag)+'</b>':'')+'</div>';}).join('')
         +(dn.length?'<div class="dwi dwdone">✓ '+(mr.length?dn.length+'개 완료':'완전달성')+'</div>':'');}
@@ -15990,6 +16057,9 @@ function dvDayList(ds){
   h+=dvGrp('rt','루틴',rh);
   var sl=fut?'':dvStudyLine(ds);
   h+=dvGrp('st','학습',sl?'<div class="dwi" onclick="dayOpenTab(\''+ds+'\',\'study\')">'+sl+'</div>':'');
+  /* v5.37 — 매일 적는 것 둘을 기둥에 세운다 */
+  h+=dvGrp('ml','식사',MEAL_SLOTS.map(function(s){var c=mealCell(ds,s.k),v=c.a||(ds>=t?c.p:'');return v?'<div class="dwi'+(c.a?'':' mut')+'" title="'+mdEsc(v).replace(/"/g,'&quot;')+'" onclick="dayOpenTab(\''+ds+'\',\'meal\')">'+mdEsc(v)+'</div>':'';}).join(''));
+  if(!fut){var sp=daySpend(ds);h+=dvGrp('mn','쓴 돈',sp.length?'<div class="dwi" onclick="event.stopPropagation();calGoDay(\''+ds+'\')"><b>'+comma(sp.reduce(function(n,x){return n+x.amt;},0))+'</b> <span class="mut">'+sp.length+'건</span></div>':'');}
   return h||'<div class="dwi mut dwnone">—</div>';
 }
 function dvWeekCol(ds){
@@ -16049,22 +16119,48 @@ function tdItems(t){
   var W=w.map(function(x){return {k:'work',t:x.title,s:(x.day&&x.day<t?wkMD(x.day)+'부터 밀림':x.at||(x.due===t?'오늘 마감':'업무')),go:"tdOpen('work')",id:x.id};});
   var P=[]; planList().forEach(function(p){planOcc(p,t,t).forEach(function(q){if(!planDone(q))P.push({k:'money',t:p.title+' '+comma(p.amt),s:p.dir==='in'?'들어올 돈':p.dir==='move'?'옮길 돈':'나갈 돈',go:"DB.ui.cfTab='plan';gotoTab('cashflow')"});});});
   var H=[]; if(hjOn()){var n1=HJ.ok?hjNext('1').due+hjNext('2').due:0;H.push({k:'study',t:'행정사 드릴',s:n1?'복습 차례 '+n1+'개':'',go:"dailyGo('hj')"});}
-  var r=dayRate(t), left=r?r.total-r.done:0, R=left>0?[{k:'rt',t:'루틴 '+left+'개 남음',s:r.done+'/'+r.total,go:"tdOpen('routine')"}]:[];
+  /* v5.37 — 루틴은 바로 아래 칸에서 누른다. 여기 또 적지 않는다 */
   /* 종류마다 하나씩 먼저, 자리가 남으면 업무로 채운다 */
-  [P,W,H,R].forEach(function(a){if(a.length&&pick.length<3)pick.push(a.shift());else rest+=a.length?1:0;});
+  [P,W,H].forEach(function(a){if(a.length&&pick.length<3)pick.push(a.shift());else rest+=a.length?1:0;});
   P.concat(W).forEach(function(x){if(pick.length<3)pick.push(x);else rest++;});
   return {pick:pick,rest:rest};
 }
 function tdOpen(tab){DB.ui=DB.ui||{};DB.ui.dailyTab=tab;var t=todayStr();DB.ui.goalDate=t;dayOpenSet(true);}
 function tdSaju(t){try{var f=dayFlags(+t.slice(0,4),+t.slice(5,7),+t.slice(8)),v=dayVerdict(f);
   return '<button class="tdx" onclick="gotoTab(\'saju\')">일진 '+sajuEsc(f.gz)+' <i class="gmk fv '+v.k+'">'+v.mark+'</i> '+sajuEsc((f.flags[0]&&f.flags[0].d)||'걸린 것 없음')+'</button>';}catch(e){return '';}}
+/* ══ ☀️ v5.37 「오늘」 칸에서 바로 적는다 ══
+   28일 실사용: 식사·지출은 거의 매일, 루틴 체크는 3일 — 매일 적는 것이 서랍 두 번 안에 숨어 있었다.
+   🔒 저장 자리는 옛 것 그대로(meals · checks · transactions). 여기는 적는 자리일 뿐이다 */
+function tdMeals(t){
+  var gap=[],i,ds; for(i=1;i<=7;i++){ds=addDays(t,-i);if(!mealHas(ds,'a'))gap.push(ds);}
+  return '<section class="tds"><h5>먹은 것</h5>'+MEAL_SLOTS.map(function(s){var c=mealCell(t,s.k),q=function(x){return mdEsc(x).replace(/"/g,'&quot;');};
+      return '<label class="tdml"><span>'+s.label+'</span><input id="tdm_'+s.k+'" value="'+q(c.a)+'" placeholder="'+(c.p?'제안 '+q(c.p):'')+'" onchange="tdMealSet(\''+s.k+'\',this.value)">'
+        +(c.p&&!c.a?'<button onclick="tdMealSet(\''+s.k+'\',mealCell(todayStr(),\''+s.k+'\').p)" title="제안대로 먹었다">그대로</button>':'')+'</label>';}).join('')
+    +(gap.length?'<div class="tdgap">안 적은 날 '+gap.slice(0,3).map(function(d){return '<button onclick="dayOpenTab(\''+d+'\',\'meal\')">'+(+d.slice(8))+'일</button>';}).join('')+(gap.length>3?'<span>외 '+(gap.length-3)+'일</span>':'')+'</div>':'')+'</section>';
+}
+function tdMealSet(k,v){var t=todayStr();mealSet(t,k,'a',v);logAct('식사 기록 · '+t);save();setTimeout(renderDaily,0);}
+function tdRoutines(t){
+  var L=routinesForDay(t); if(!L.length)return '';
+  return '<section class="tds"><h5>루틴 <span>'+doneOf(t).length+'/'+L.length+'</span></h5><div class="tdrs">'+L.map(function(r){var on=checkGet(t,r.code);
+    return '<button class="tdr'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="checkToggle(\''+t+'\',\''+r.code+'\')">'+(on?'✓ ':'')+mdEsc(r.title)+'</button>';}).join('')+'</div></section>';
+}
+function daySpend(ds){return DB.transactions.filter(function(x){return x.date===ds&&x.type==='expense';});}
+function tdMoney(t){
+  var L=daySpend(t),sum=function(a){return a.reduce(function(n,x){return n+x.amt;},0);},wk=0; for(var d=weekStart(t);d<=t;d=addDays(d,1))wk+=sum(daySpend(d));
+  return '<section class="tds"><h5>쓴 돈 <span>오늘 '+comma(sum(L))+' · 이번 주 '+comma(wk)+'</span></h5>'
+    +L.slice(-4).map(function(x){return '<button class="tdtx" data-edit="'+x.id+'"><span>'+sajuEsc(x.cat)+(x.memo?' <small>'+sajuEsc(x.memo)+'</small>':'')+'</span><b>'+comma(x.amt)+'</b></button>';}).join('')+'</section>';
+}
+/* 오른쪽 칸 = 평소엔 「오늘」, 날짜를 누르면 그 날 표. 폭이 같아서 달력이 흔들리지 않는다 */
+function tdSide(){return dvW()==='l';}
+function calGoDay(ds){DB.ui.calView='money';CAL_CAT='';DB.ui.month=ds.slice(0,7);selDate=ds;gotoTab('cal');}
 function tdCard(t){
   var a=tdItems(t), ev=calOn(t).filter(function(e){return e.all_day;}).map(function(e){return calLabel(e);}).concat(calTimed(t).map(function(g){return (g.hm?g.hm+' ':'')+g.label+(g.n>1?' ×'+g.n:'');}));
-  return '<div class="tdc" id="tdcard"><div class="tdl">'+(a.pick.length?a.pick.map(function(x){
+  return '<div class="tdc" id="tdcard"><h4 class="tdh">'+(+t.slice(5,7))+'월 '+(+t.slice(8))+'일 '+DOW_KO[dowOf(t)]+'요일</h4><div class="tdl">'+(a.pick.length?a.pick.map(function(x){
       return '<div class="tdi">'+(x.id?'<button class="tdck" aria-label="'+mdEsc(x.t).replace(/"/g,'&quot;')+' 끝냄" onclick="wkToggle(\''+x.id+'\')"></button>':'')+'<button class="tdt" onclick="'+x.go+'"><b>'+mdEsc(x.t)+'</b>'+(x.s?' <small>'+mdEsc(x.s)+'</small>':'')+'</button></div>';}).join('')
       :'<div class="tdi mut">오늘 걸린 것이 없다.</div>')+(a.rest?'<button class="tdx" onclick="tdOpen(\'work\')">그 밖에 '+a.rest+'개</button>':'')+'</div>'
     +'<div class="tdm">'+(ev.length?'<span class="tde">'+mdEsc(ev.slice(0,3).join(' · '))+(ev.length>3?' 외 '+(ev.length-3):'')+'</span>':'')+tdSaju(t)+'</div>'
-    +'<div class="tdq"><button class="ghost sm" onclick="selDate=todayStr();txnModal()">지출 적기</button><button class="ghost sm" onclick="tdOpen(\'meal\')">식사</button><button class="ghost sm" onclick="tdOpen(\'work\')">할 일</button></div></div>';
+    +tdMeals(t)+tdRoutines(t)+tdMoney(t)
+    +'<div class="tdq"><button class="ghost sm" onclick="selDate=todayStr();txnModal()">지출 적기</button><button class="ghost sm" onclick="tdOpen(\'work\')">할 일</button></div></div>';
 }
 /* ══ 📱 v5.35 폰 아래 메뉴 (U1) — 다섯 칸. 나머지는 「더보기」에 묶음째 ══
    🔒 메뉴의 주인은 여전히 .side 다(여기는 누르는 자리일 뿐) · 문제를 푸는 동안은 숨는다 */
@@ -16164,8 +16260,12 @@ function renderDaily(){
      🔒 내용이 달라지면(체크·기록·주 이동·캘린더 새 일정) 예전처럼 새로 깐다 */
   var vd=document.getElementById('v-daily'), oldCal=vd.querySelector('.dcalp'), calKey=calPane.replace(/ sel(?=[ "])/g,'');
   var keep=!!(oldCal&&oldCal.__key===calKey);
-  vd.innerHTML=topbar+(window.innerWidth<=600&&dview()==='month'?'':tdCard(t))+'<div class="dlay'+(open?' open':'')+'">'+(keep?'<div class="dcalp-slot"></div>':calPane)
-    +(open?'<aside class="ddraw" aria-label="'+d+' 그 날 표">'+dayPane+'</aside><div class="ddrawbg" onclick="dayOpenSet(false)"></div>':'')+'</div>';
+  /* 적던 글자를 지킨다 — 다른 저장이나 동기화로 다시 그려도 커서와 글이 남는다 */
+  var ae=document.activeElement, typing=ae&&/^tdm_/.test(ae.id||'')?{id:ae.id,v:ae.value,a:ae.selectionStart,z:ae.selectionEnd}:null;
+  var side=tdSide();
+  vd.innerHTML=topbar+(side||(window.innerWidth<=600&&dview()==='month')?'':tdCard(t))+'<div class="dlay'+(open?' open':'')+'">'+(keep?'<div class="dcalp-slot"></div>':calPane)
+    +(open?'<aside class="ddraw" aria-label="'+d+' 그 날 표">'+dayPane+'</aside><div class="ddrawbg" onclick="dayOpenSet(false)"></div>':side?'<aside class="tdside">'+tdCard(t)+'</aside>':'')+'</div>';
+  if(typing){var te=document.getElementById(typing.id);if(te){te.value=typing.v;te.focus({preventScroll:true});try{te.setSelectionRange(typing.a,typing.z);}catch(e){}}}
   if(keep){
     var tmp=document.createElement('div'); tmp.innerHTML=calPane;
     /* 🔴 v5.28 — 로한(11/30): 「캘린더 누르면 아주 빠르게 캘린더를 새로고침 · 오른쪽 로그는 자연스럽게 열리는데 캘린더만 날리냐」
@@ -17405,7 +17505,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.36';
+var APP_VERSION='5.38';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -17419,6 +17519,8 @@ function footWho(){
    예: 기능 추가 v1.0 → v1.1, 그 뒤 세부 수정 v1.1 → v1.11 → v1.12.
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 var CHANGELOG=[
+  {v:'5.38',date:'2026-12-23',note:'<b>🩸 피검사 「한눈에」.</b> 표에서 찾던 것을 먼저 보여 준다 — 지금 벗어난 것 · 돌아온 것 · 벗어난 뒤 다시 재지 않은 것, 지표마다 최근 흐름 그림과 지난 값. 전체 표는 옆 탭 그대로. 보험 계약은 넓은 화면에서 두 단, 머리말에서 같은 숫자를 되풀이하던 것을 걷었다. <b>🔮 사주</b> 는 원국·대운을 한 줄로 줄이고 시간축과 예측을 나란히 놓았다 — 고르면 옆에서 바로 읽는다.'},
+  {v:'5.37',date:'2026-12-23',note:'<b>☀️ 데일리 — 「오늘」 칸을 늘 오른쪽에.</b> 식사와 루틴을 서랍을 열지 않고 그 자리에서 적는다. 쓴 돈과 안 적은 날도 거기 있다. 날짜를 누르면 같은 자리가 그 날 표로 바뀐다. 주간 기둥에는 식사와 쓴 돈이 들어갔고, 하나도 체크하지 않은 날의 ✗ 줄은 「기록 없음」 한 줄로 접었다.'},
   {v:'5.36',date:'2026-12-23',note:'<b>🧭 화면 뼈대를 다시 짰다.</b> 로한: <i>「페이지가 다 똑같잖아 · 식비 칸이 이렇게 넓을 필요가 있냐」</i> — 옆 메뉴 22줄을 9개로 묶고 같은 묶음은 제목 줄에서 오간다. 숫자는 상자를 벗고 글자만큼만 자리를 쓴다. 가계부 과목 세 칸은 「어디에 썼나」 목록이 됐다 — 누르면 달력에 그 과목만 남는다. 현황판·목표·계좌·세무·체성분·업무는 넓은 화면에서 두세 단.'},
   {v:'5.35',date:'2026-12-23',note:'<b>🌊 흐름도 · 숫자 카드.</b> 흐름도는 같은 길을 한 줄로 합치고 큰 과목 12개만 보인다(나머지는 펼치기). 수입·지출 같은 숫자 카드는 한 줄로 줄이고 굵은 글씨를 뺐다. <b>☀️ 오늘</b>(2027 기획 2판 · U1·U2·F-5) · 데일리 맨 위에 오늘 할 것 셋까지 · 일정 · 일진 한 줄 · 지출/식사/할 일 바로 적기 — 업무·예정·행정사·루틴에서 그때그때 뽑고 새로 저장하지 않는다 · 폰: 옆으로 밀던 메뉴 22개를 아래 다섯 칸(오늘·학습·가계부·건강·더보기)으로 · 문제를 푸는 동안은 숨는다'},
   {v:'5.34',date:'2026-12-23',note:'<b>🔭 앞으로 90일</b>(2027 기획 2판 · 생활 A-3·A-4·B-1·E-1·E-7) · 현금흐름 첫 탭: 예정 · 카드 청구 · 은행 상환표를 날짜순으로 세워 그날 잔액과 가장 낮은 날을 보인다 · 매달 나가는 것 목록 · 부채: 금리가 바뀐 날을 적으면 회차 이자를 날마다 그날 금리로 셈하고, 지난 회차는 낸 돈을 보인다 · 부채 「빌림」: 통장과 빚이 같이 는다(수입 아님) · 수기 자산 「팔아서 통장으로」 · 예산: 분류 목록에 없는 이름도 보이고 합계에 든다'},
