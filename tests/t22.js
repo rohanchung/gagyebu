@@ -13,7 +13,7 @@ async function walk(b,st,label){
  await p.route('**/*supabase*',r=>r.abort());await p.goto('file://'+file);await p.waitForTimeout(1200);
  const tabs=await p.$$eval('.m[data-v]',n=>n.map(x=>x.dataset.v));
  const bad={};let empty=[];
- for(const t of tabs){const n0=errs.length;await p.click(`.m[data-v="${t}"]`);await p.waitForTimeout(140);
+ for(const t of tabs){const n0=errs.length;await p.evaluate(v=>gotoTab(v),t);await p.waitForTimeout(140);
    const L=await p.evaluate(x=>{const e=document.getElementById('v-'+x);return e?e.innerHTML.length:-1;},t);
    if(L<50)empty.push(t); if(errs.length>n0)bad[t]=errs.slice(n0)[0];}
  console.log(('  '+label).padEnd(34),'탭',tabs.length,'| 빈탭:',empty.join(',')||'없음','| 에러:',errs.length);

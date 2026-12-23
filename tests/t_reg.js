@@ -14,7 +14,7 @@ await p.route('**/*supabase*',r=>r.abort());
 await p.goto('file://'+file);await p.waitForTimeout(1300);
 const tabs=await p.$$eval('.m[data-v]',ns=>ns.map(n=>n.dataset.v));
 let empty=[];
-for(const tb of tabs){await p.click(`.m[data-v="${tb}"]`);await p.waitForTimeout(150);
+for(const tb of tabs){await p.evaluate(v=>gotoTab(v),tb);await p.waitForTimeout(150);
   const n=await p.evaluate(x=>{var e=document.getElementById('v-'+x);return e?e.innerHTML.length:-1;},tb);
   if(n<50)empty.push(tb);}
 console.log(file.split('/').pop(),'| 탭',tabs.length,'| 빈탭:',empty.join(',')||'없음','| 에러:',errs.length,'|',errs.slice(0,2).join(' / '));

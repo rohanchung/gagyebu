@@ -71,5 +71,5 @@ const SEED=()=>{const y=todayStr().slice(0,4);DB.accounts=[{id:'a1',name:'가짜
     await p.evaluate(()=>gotoTab('cal'));await p.waitForTimeout(400);
     const e=await p.evaluate(()=>[...document.querySelectorAll('#v-cal .kpi')].map(k=>({h:Math.round(k.getBoundingClientRect().height),w:getComputedStyle(k.querySelector('.kv')).fontWeight,cut:k.querySelector('.kv').scrollWidth>k.querySelector('.kv').clientWidth+1})));
     if(shot)await p.screenshot({path:shot+'/cal_'+w+'.png'});
-    ok(w+' E 숫자 카드',e.length===6&&e.every(x=>x.h<=(w<600?64:42)&&+x.w<=500&&!x.cut),JSON.stringify(e));await c.close();}));
+    ok(w+' E 숫자 카드',e.length===3&&e.every(x=>x.h<=24&&+x.w<=500&&!x.cut),JSON.stringify(e));await c.close();}));
   ok('Z 에러 없음',!errs.length,errs.join('|'));await b.close();console.log('t119 '+(n-bad)+'/'+n);process.exit(bad?1:0);})();

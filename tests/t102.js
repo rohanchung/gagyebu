@@ -54,7 +54,7 @@ const FAKE=()=>{
     add({date:'2024',title:'가상 드라마',genre:'드라마',goty:{year:2024,won:true,board:'contents'}});
     add({date:'2024-05-01',title:'메모 있는 책',genre:'책',grade:'A',note:'지어낸 메모 한 줄이다. 아주 길게 써서 두 줄에서 잘리는지 본다. '.repeat(6)});
     DB.ui.lfGenre='';});
-  await p.click('.side .m[data-v="life"]');await p.waitForTimeout(300);
+  await p.evaluate(()=>gotoTab('life'));await p.waitForTimeout(300);
   await p.evaluate(()=>pfL1Set('life','seen'));await p.waitForTimeout(200);
   const G1=await p.evaluate(()=>[...document.querySelectorAll('#v-life .pl2 .chp')].map(x=>x.textContent));
   ok('G1 L2 장르 칩 앞에 「🏆 복고티」 「🏆 올해의 작품」',/복고티/.test(G1[0])&&/올해의 작품/.test(G1[1])&&/전체/.test(G1[2]),JSON.stringify(G1));

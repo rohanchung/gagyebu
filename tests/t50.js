@@ -109,7 +109,7 @@ const OUTACT=417060+256060+177040+116000+101070+50060+35010+34050+18040+12000;  
 
  /* ── C) 레이아웃 — 한 줄 나열이 아니다 ── */
  const cols=()=>p.$eval('#v-budget .bgrid',e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);
- ok('C1 데스크톱은 3열',(await cols())===3,String(await cols()));
+ ok('C1 데스크톱은 4열 이상(v5.36)',(await cols())>=4,String(await cols()));
  /* 🔴 [결함·2026-09-23] 모바일 규칙을 기본 정의 **앞**에 뒀더니 400px 에서도 3열이 나와
       입력칸이 잘렸다. 미디어쿼리는 구체성을 안 올린다 — 같은 구체성이면 뒤가 이긴다. */
  await p.setViewportSize({width:400,height:900});await p.waitForTimeout(400);

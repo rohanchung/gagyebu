@@ -84,7 +84,7 @@ async function boot(st){
   const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
   await p.route('**/*supabase*',r=>r.abort());
   await p.goto('file://'+file);await p.waitForTimeout(1300);
-  await p.click('.m[data-v="tax"]');await p.waitForTimeout(400);
+  await p.evaluate(()=>gotoTab('tax'));await p.waitForTimeout(400);
   return {b,p,errs};
 }
 

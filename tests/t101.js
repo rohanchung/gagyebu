@@ -51,7 +51,7 @@ const FAKE=()=>{
       {by:'Gemini',title:'셋째 판 제목',body:b2,months:{1:'일월 다른 글',12:'십이월 글'}}]};
     R['tojeong:'+(cy-1)]={v:1,year:cy-1,madeAt:(cy-1)+'-01-15',src:'test',versions:[{by:'GPT',title:'지난해 판',body:'지난해 본문',months:null}]};
     DB.ui.sajuTab='tojeong';},[cy,L(14),L(3)]);
-  await p.click('.side .m[data-v="saju"]');await p.waitForTimeout(300);
+  await p.evaluate(()=>gotoTab('saju'));await p.waitForTimeout(300);
   const T1=await p.evaluate(()=>({tab:sjTab(),tabs:[...document.querySelectorAll('#v-saju .pl1 .tab')].map(x=>x.textContent),on:(document.querySelector('#v-saju .pl1 .tab.on')||{}).textContent,card:document.querySelectorAll('#v-saju .tjcard').length}));
   ok('T1 L1 세 번째 탭 「📜 토정비결」 · 눌러도 사주로 안 돌아간다',T1.tab==='tojeong'&&T1.tabs.length===4&&/토정비결/.test(T1.tabs[2])&&/타로/.test(T1.tabs[3])&&/토정비결/.test(T1.on)&&T1.card===3,JSON.stringify(T1));
   const T2=await p.evaluate(()=>{const t=document.getElementById('v-saju').textContent;return {ys:[...document.querySelectorAll('#v-saju .tjys .sg')].map(x=>x.textContent),on:(document.querySelector('#v-saju .tjys .sg.on')||{}).textContent,ref:/참고 · \d{4}-01-20 작성 · 채점하지 않는다/.test(t)};});

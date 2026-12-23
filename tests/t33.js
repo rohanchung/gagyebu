@@ -37,7 +37,7 @@ async function boot(st){
   const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
   await p.route('**/*supabase*',r=>r.abort());
   await p.goto('file://'+file);await p.waitForTimeout(1300);
-  await p.click('.m[data-v="labs"]');await p.waitForTimeout(400);
+  await p.evaluate(()=>gotoTab('labs'));await p.waitForTimeout(400);
   return {b,p,errs};
 }
 /* 🔒 길이 정합 — 이게 깨지면 값이 다른 날짜로 읽힌다 */

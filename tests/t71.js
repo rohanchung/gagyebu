@@ -26,7 +26,7 @@ const ok=(n,c,x)=>{if(c)pass++;else{fail++;bad.push(n+(x!==undefined?'  → '+x:
   const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
   await p.route('**/*supabase*',r=>r.abort());
   await p.goto('file://'+file);await p.waitForTimeout(1500);
-  await p.click('.m[data-v="log"]');await p.waitForTimeout(200);
+  await p.evaluate(()=>gotoTab('log'));await p.waitForTimeout(200);
   ok('E1 「🧾 이력」 탭',await p.evaluate(()=>/🧾 이력/.test(document.querySelector('#v-log .logtabs').innerText)));
   await p.evaluate(()=>setLogTab('ev'));await p.waitForTimeout(400);
   const T=await p.evaluate(()=>document.getElementById('v-log').innerText);

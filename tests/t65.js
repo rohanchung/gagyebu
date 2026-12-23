@@ -43,7 +43,7 @@ const ok=(n,c,x)=>{if(c)pass++;else{fail++;bad.push(n+(x!==undefined?'  → '+x:
     DB.transactions.push({id:'q3',type:'expense',cat:'식비',method:'테스트카드',amt:9000,date:'2026-11-03',card:false,memo:'자료에없음'});
   });
   ok('A0 기타 메뉴에 증빙함',await p.evaluate(()=>!!document.querySelector('.side .m[data-v="src"]')));
-  await p.click('.m[data-v="src"]');await p.waitForTimeout(400);
+  await p.evaluate(()=>gotoTab('src'));await p.waitForTimeout(400);
   const A=await p.evaluate(()=>({n:document.querySelectorAll('#v-src .hocard').length,t:document.getElementById('v-src').innerText}));
   ok('A1 slug 별 한 장 (2장)',A.n===2,A.n);
   ok('A2 최신 판이 보인다',/삼성 11\/25 결제 예정/.test(A.t)&&!/삼성 옛판/.test(A.t),A.t.slice(0,300));

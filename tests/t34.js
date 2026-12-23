@@ -73,7 +73,7 @@ async function boot(st,opt){
      안 뜨면 더 기다려도 어차피 실패한다. */
   await p.goto('file://'+file);
   await p.waitForFunction(()=>typeof DB!=='undefined'&&DB,null,{timeout:15000});
-  await p.click('.m[data-v="log"]');await p.waitForTimeout(600);
+  await p.evaluate(()=>gotoTab('log'));await p.waitForTimeout(600);
   return {b:c,p,errs};
 }
 

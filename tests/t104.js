@@ -60,7 +60,7 @@ const MK=(y,n,withSynth)=>{
     R['tojeong:'+(cy+1)]=MK(cy+1,5,true);
     R['tojeong:'+(cy-1)]={v:1,year:cy-1,madeAt:(cy-1)+'-01-20',src:'test',versions:[{by:'GPT',title:'옛 1판 제목',body:'옛 본문',months:null}]};
     DB.ui.sajuTab='tojeong';delete DB.ui.tjYear;},[cy,MKs]);
-  await p.click('.side .m[data-v="saju"]');await p.waitForTimeout(300);
+  await p.evaluate(()=>gotoTab('saju'));await p.waitForTimeout(300);
   const measure=()=>p.evaluate(()=>{const box=document.getElementById('v-saju');
     const small=[...box.querySelectorAll('*')].filter(e=>{if(!e.offsetParent)return false;if(e.closest('svg,rt'))return false;
       const own=[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());return own&&parseFloat(getComputedStyle(e).fontSize)<10.5;})

@@ -84,7 +84,7 @@ async function boot(st){
  /* ── B. 🔒 파생 계좌는 평가액을 손으로 못 고친다 ── */
  {
   const {b,p}=await boot(BASE());
-  await p.click('.m[data-v="acct"]');await p.waitForTimeout(500);
+  await p.evaluate(()=>gotoTab('acct'));await p.waitForTimeout(500);
   await p.evaluate(()=>accModal('aw'));await p.waitForTimeout(300);
   ok('B1 평가액 읽기전용',(await p.$eval('#ac_amt',e=>e.readOnly))===true);
   ok('B2 왜 그런지 설명',(await p.$eval('.modal',e=>e.textContent)).indexOf('거래에서 파생')>=0);
@@ -101,7 +101,7 @@ async function boot(st){
  /* ── C. ③ 입력순 정렬 ── */
  {
   const {b,p,errs}=await boot(BASE());
-  await p.click('.m[data-v="cal"]');await p.waitForTimeout(600);
+  await p.evaluate(()=>gotoTab('cal'));await p.waitForTimeout(600);
   await p.evaluate(d=>renderDay(d),D);await p.waitForTimeout(300);
   const order=await p.$$eval('#dayPanel .txr .txr-t',es=>es.map(e=>e.textContent.trim()));
   /* 입력순: 생활용품(1,000) → 식비(50,000) → 가상학원(20,000)
@@ -118,7 +118,7 @@ async function boot(st){
  /* ── D. ④ 캘린더 툴팁 ── */
  {
   const {b,p}=await boot(BASE());
-  await p.click('.m[data-v="cal"]');await p.waitForTimeout(600);
+  await p.evaluate(()=>gotoTab('cal'));await p.waitForTimeout(600);
   const tips=await p.$$eval('.cell[data-date="'+D+'"] .cl',es=>es.map(e=>e.getAttribute('data-tip')));
   ok('D1 모든 줄에 툴팁',tips.every(t=>!!t),JSON.stringify(tips));
   ok('D2 적요가 들어간다',tips.some(t=>t.indexOf('다이소 정리함')>=0),JSON.stringify(tips));
@@ -131,7 +131,7 @@ async function boot(st){
  /* ── E. ② 사업 → 카페 + 카카오 ── */
  {
   const {b,p,errs}=await boot(BASE());
-  await p.click('.m[data-v="cal"]');await p.waitForTimeout(500);
+  await p.evaluate(()=>gotoTab('cal'));await p.waitForTimeout(500);
   await p.evaluate(()=>txnModal(null));await p.waitForTimeout(300);
   await p.evaluate(()=>{const bs=document.querySelectorAll('.seg button');
     for(const x of bs)if(x.textContent==='사업')x.click();});
@@ -153,7 +153,7 @@ async function boot(st){
  /* ── F. ⑤ 수입 → 우리 SUPER ── */
  {
   const {b,p}=await boot(BASE());
-  await p.click('.m[data-v="cal"]');await p.waitForTimeout(500);
+  await p.evaluate(()=>gotoTab('cal'));await p.waitForTimeout(500);
   await p.evaluate(()=>txnModal(null));await p.waitForTimeout(300);
   await p.evaluate(()=>{const bs=document.querySelectorAll('.seg button');
     for(const x of bs)if(x.textContent==='수입')x.click();});
@@ -170,7 +170,7 @@ async function boot(st){
  /* ── G. ① 식비 → 끼니 슬롯 ── */
  {
   const {b,p,errs}=await boot(BASE());
-  await p.click('.m[data-v="cal"]');await p.waitForTimeout(500);
+  await p.evaluate(()=>gotoTab('cal'));await p.waitForTimeout(500);
   await p.evaluate(()=>txnModal(null));await p.waitForTimeout(300);
   ok('G1 음식 계정과목이면 칩이 뜬다',await p.evaluate(()=>{
      selOpt(document.getElementById('fCat'),'식비');foodFieldSync();

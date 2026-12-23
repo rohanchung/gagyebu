@@ -102,7 +102,7 @@ const TM=p=>p.evaluate(()=>todayStr().slice(0,7));
  {
   const past=[];for(let i=1;i<=14;i++)past.push({m:'2025-'+String(i).padStart(2,'0'),a:1000000*i,l:2000000});
   const {b,p,errs}=await boot(BASE(past.slice(0,12)));
-  await p.click('.m[data-v="dash"]');await p.waitForTimeout(400);
+  await p.evaluate(()=>gotoTab('dash'));await p.waitForTimeout(400);
   await p.evaluate(()=>metricModal('net'));await p.waitForTimeout(300);
   const txt=await p.$eval('.modal',e=>e.textContent);
   ok('D1 모달 열림',txt.indexOf('순자산')>=0);
@@ -119,7 +119,7 @@ const TM=p=>p.evaluate(()=>todayStr().slice(0,7));
   const st=BASE([]);
   const {b,p,errs}=await boot(st);
   await p.evaluate(()=>{DB.netSnapshots=[];});
-  await p.click('.m[data-v="dash"]');await p.waitForTimeout(300);
+  await p.evaluate(()=>gotoTab('dash'));await p.waitForTimeout(300);
   await p.evaluate(()=>metricModal('assets'));await p.waitForTimeout(300);
   const txt=await p.$eval('.modal',e=>e.textContent);
   ok('E1 죽지 않고 안내를 띄운다',txt.indexOf('아직 기록이 없다')>=0,txt.slice(0,100));

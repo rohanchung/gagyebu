@@ -2446,6 +2446,57 @@ html.tch .wkfloat{right:auto;left:max(10px,env(safe-area-inset-left));bottom:cal
   .main .pn-b{min-width:44px}.modal .x{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;margin:-10px -10px -10px 0}
   .modal input:not([type=checkbox]):not([type=radio]),.modal select{min-height:44px;font-size:16px}
 }
+/* ══ 🧭 v5.36 뼈대 — 숫자는 글자만큼 · 메뉴 9줄 · 긴 페이지는 두세 단 ══
+   🔒 숫자 줄(.kpis)은 상자가 아니다. 이름과 값이 붙어 있어야 읽힌다 — 화면 폭으로 늘리지 않는다 */
+.kpis{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:baseline}
+.kpi,.watchbar .kpi{background:none;border:0;border-radius:0;padding:0;display:inline-flex;flex-wrap:nowrap;align-items:baseline;justify-content:flex-start;column-gap:7px}
+.ks{flex:0 1 auto;margin:0}
+.kpi[data-metric]:hover .kv,.kpi[onclick]:hover .kv{text-decoration:underline;text-underline-offset:3px}
+.pl2{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}.pl2c{margin-bottom:0}
+.hub{display:none}
+.ph-n{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;min-width:0}.ph-n::-webkit-scrollbar{display:none}
+.ph-n button{flex:0 0 auto;border:0;background:none;font:inherit;font-size:14px;color:var(--muted);padding:5px 10px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.ph-n button:hover{background:var(--soft);color:var(--ink)}.ph-n button.on{color:var(--ink);font-weight:700;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.phead.hubbed h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.cols2,.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,540px),1fr));gap:0 12px;align-items:start}
+.cols3{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}.cols2>*,.cols3>*{min-width:0}
+.cols3 .kpis{margin-bottom:10px;gap:4px 16px}
+.ccp{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}.sec>.ccp{border:0;padding:0;margin:0}
+.cch{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;margin-bottom:4px}
+.ccr{display:flex;align-items:center;border-radius:7px}.ccr:hover{background:var(--soft)}.ccr.on{background:var(--accent-bg)}
+.ccs{border:0;background:none;color:#d5dae3;font-size:12px;padding:0 4px 0 0;cursor:pointer;line-height:1}.ccs.on{color:var(--gold)}
+.ccb{flex:1;min-width:0;display:grid;grid-template-columns:minmax(64px,96px) 1fr auto 38px;gap:8px;align-items:center;border:0;background:none;font:inherit;font-size:12.5px;color:var(--ink);padding:4px 0;text-align:left;cursor:pointer}
+.ccn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.cca{font-variant-numeric:tabular-nums;text-align:right}
+.ccg{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.ccg i{display:block;height:100%;border-radius:3px;background:#9db4dc}.ccg i.over{background:#e39b95}
+.ccp1{font-size:12px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}.ccp1.over{color:var(--neg)}.ccp1.warn{color:var(--warn)}
+.ccm{width:100%;border:0;background:none;color:var(--accent);font:inherit;font-size:12px;padding:6px 0 0;cursor:pointer}.ccf{font-size:12px;color:var(--muted);text-align:right;margin-top:2px}
+.ccl{display:grid;grid-template-columns:34px 1fr auto;gap:8px;width:100%;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:12.5px;padding:7px 0;text-align:left;cursor:pointer;color:var(--ink)}
+.cell.off{opacity:.45}
+@media(min-width:601px){.side .m[data-hub]{display:none}.side .sub{display:none}.hub{display:flex}}
+@media(min-width:601px) and (max-width:900px){.hub{flex:0 0 auto;gap:6px;padding:7px 11px;font-size:12.5px;border-radius:999px;background:var(--soft);border:1px solid transparent;white-space:nowrap;cursor:pointer;color:#5a5240;font-weight:600}.hub.on{background:#f3ead2;border-color:#e3d3a0;color:var(--gold)}}
+@media(min-width:901px){
+  .side{width:78px;padding:10px 7px 16px}
+  .side .m:not([data-hub]),.side .hub{flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:9px 2px 8px;margin-bottom:3px;border-radius:10px;font-size:12px;font-weight:600;color:#5a5240;cursor:pointer;text-align:center;line-height:1.2}
+  .side .mi{font-size:19px;line-height:1.1}.side .hub:hover{background:#f6f1e3}
+  .side .m.on,.side .hub.on{background:#f3ead2;color:var(--gold);box-shadow:none}
+  .side .brand{font-size:0;gap:0;padding:0 0 9px}
+  .side.mini{width:50px;padding-left:5px;padding-right:5px}.side.mini .mi{font-size:17px}
+  .main{padding:14px 18px}
+  .phead{margin-top:-14px;padding:10px 0 8px}.ph-t{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px}.ph-s{margin-top:0}
+  .pl1 .tabs .tab{padding:7px 12px 7px}
+  .cal .cell{min-height:max(84px,calc((100vh - var(--pfh,90px) - 96px)/var(--rows,5) - 5px))}
+  .calside{width:350px}
+  .bgrid{grid-template-columns:repeat(auto-fill,minmax(215px,1fr))}
+  .flow2{columns:2 520px;column-gap:12px}.flow2>*,#v-acct .grp,#v-acct .sec>div{break-inside:avoid}
+  #v-acct .sec{columns:2 480px;column-gap:32px}#v-acct .sec>h4{column-span:all}
+  .wkcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:0 28px;align-items:start}
+}
+@media(min-width:1280px){#v-cal .cell .cl{font-size:11px}#v-cal .cell .dsum{font-size:11.5px;font-weight:600}}
+@media(max-width:900px){
+  .calside{display:contents}.calwrap:not(.stw) .calside>#dayPanel{width:100%;order:3}.calwrap:not(.stw) .calmain{order:2;width:100%}.calwrap:not(.stw) .ccp{order:1;width:100%;box-sizing:border-box}
+  .stw .calside{display:block}
+}
+@media(max-width:600px){#v-cal .dhdr{flex-wrap:wrap;row-gap:0}#v-cal .dhdr .dsum{width:100%;text-align:right;font-size:11px;font-weight:600;border:0}.kpis{gap:4px 16px}.kpi{padding:0}.pl2{gap:8px 16px}.main .ccs,.main .ccb,.main .ccm,.main .ccl{min-height:44px}.ccs{min-width:32px}.ph-n button{min-height:44px;padding:5px 9px}}
 </style>
 </head>
 <body>
@@ -2474,10 +2525,12 @@ html.tch .wkfloat{right:auto;left:max(10px,env(safe-area-inset-left));bottom:cal
     <div class="sub">🎯 실행</div>
     <div class="m on" data-v="daily">📅 데일리</div>
     <div class="m" data-v="work">💼 업무</div>
+    <div class="hub" data-h="goal" role="button" tabindex="0"></div>
     <div class="m" data-v="goal">🎯 목표·루틴</div>
     <div class="m" data-v="study">🎓 학습</div>
     <div class="m" data-v="reward">🎁 보상</div>
     <div class="sub">⚜ 재정</div>
+    <div class="hub" data-h="money" role="button" tabindex="0"></div>
     <div class="m" data-v="dash">🏰 현황판</div>
     <div class="m" data-v="cal">📜 가계부</div>
     <div class="m" data-v="cashflow">🌊 현금흐름</div>
@@ -2485,6 +2538,7 @@ html.tch .wkfloat{right:auto;left:max(10px,env(safe-area-inset-left));bottom:cal
     <div class="m" data-v="tax">⚖️ 세무</div>
     <div class="m" data-v="budget">🗝️ 예산</div>
     <div class="sub">⚕ 건강</div>
+    <div class="hub" data-h="health" role="button" tabindex="0"></div>
     <div class="m" data-v="emr">🩺 EMR</div>
     <div class="m" data-v="weight">🩹 체성분·사고</div>
     <div class="m" data-v="labs">🧪 피검사</div>
@@ -2492,10 +2546,12 @@ html.tch .wkfloat{right:auto;left:max(10px,env(safe-area-inset-left));bottom:cal
     <div class="sub">🔮 명리</div>
     <div class="m" data-v="saju">🕯️ 사주</div>
     <div class="sub">🖋 성찰</div>
+    <div class="hub" data-h="note" role="button" tabindex="0"></div>
     <div class="m" data-v="journal">📖 일지</div>
     <div class="m" data-v="agora">🏛 아고라</div>
     <div class="m" data-v="life">🏵️ 연대기</div>
     <div class="sub">🛡 기타</div>
+    <div class="hub" data-h="store" role="button" tabindex="0"></div>
     <div class="m" data-v="items">🗡️ 재물관리</div>
     <div class="m" data-v="src">📂 증빙함</div>
     <div class="m" data-v="log">🪶 로그</div>
@@ -3888,6 +3944,19 @@ function topupNeed(bal,amt){
    🔒 판정: 「누르면 무엇이 바뀌나」 — 다른 화면=L1 · 같은 화면의 범위/대상/숫자=L2 · 카드 하나=그 카드 안.
    🔒 틀은 각 화면(.view) **안의 맨 위**에 그린다 — 렌더 한 번에 틀과 본문이 같이 새로 그려져 엇갈릴 수 없다.
    🔒 부품은 하나씩: uiTabs · uiSeg · uiChips · uiPnav · uiKpi. 같은 역할에 다른 모양을 만들지 않는다. */
+var HUBS={goal:{i:'🎯',t:'목표',v:['goal','reward']},money:{i:'📜',t:'재정',v:['cal','dash','cashflow','budget','acct','tax']},
+  health:{i:'🩺',t:'건강',v:['emr','labs','weight','insu']},note:{i:'📖',t:'기록',v:['journal','agora','life']},store:{i:'📂',t:'보관',v:['items','src','log']}};
+var HUB_LAST={};
+function hubOf(v){for(var k in HUBS)if(HUBS[k].v.indexOf(v)>=0)return k;return '';}
+function hubNav(v){
+  var h=hubOf(v); if(!h)return '';
+  return '<nav class="ph-n" aria-label="'+HUBS[h].t+'">'+HUBS[h].v.map(function(x){var n=pfName(x);
+    return '<button'+(x===v?' class="on" aria-current="page"':'')+' onclick="gotoTab(\''+x+'\')">'+n.t+'</button>';}).join('')+'</nav>';
+}
+function hubSync(){
+  var v=navCur(),h=hubOf(v); if(h)HUB_LAST[h]=v;
+  document.querySelectorAll('.side .hub').forEach(function(b){b.classList.toggle('on',b.dataset.h===h);});
+}
 function pfName(v){
   var m=document.querySelector('.side .m[data-v="'+v+'"]');
   if(!m)return {i:'',t:v};
@@ -3899,7 +3968,8 @@ function pfName(v){
 /* o = {status, actions, l1, cond, kpi:[…], l1cls} — l1/cond 는 이미 그린 html */
 function pf(v,o){
   o=o||{}; var n=pfName(v);
-  var h='<header class="phead"><div class="ph-t"><h1><span class="ph-i">'+n.i+'</span>'+n.t+'</h1>'
+  var hn=hubNav(v);
+  var h='<header class="phead'+(hn?' hubbed':'')+'"><div class="ph-t">'+hn+'<h1><span class="ph-i">'+n.i+'</span>'+n.t+'</h1>'
     +(o.status?'<div class="ph-s">'+o.status+'</div>':'')+'</div>'
     +(o.actions?'<div class="ph-a">'+o.actions+'</div>':'')+'</header>';
   if(o.l1)h+='<nav class="pl1">'+o.l1+'</nav>';
@@ -3915,6 +3985,7 @@ function pfMeasure(){
     document.documentElement.style.setProperty('--navh',nav+'px');
     var v=document.querySelector('.view.on'), ph=v&&v.querySelector('.phead');
     var l1=v&&v.querySelector('.pl1'), wide=window.innerWidth>900;
+    var hn=v&&v.querySelector('.ph-n'), ho=hn&&hn.querySelector('.on'); if(ho&&hn.scrollWidth>hn.clientWidth)hn.scrollLeft=ho.offsetLeft-hn.offsetLeft-24;
     if(v){v.style.setProperty('--phh',(ph&&wide?ph.offsetHeight:0)+'px');
       /* 본문 안의 고정 요소(가계부 옆칸 등)가 틀 밑으로 숨지 않게 — 고정된 틀 전체 높이 */
       v.style.setProperty('--pfh',((ph&&wide?ph.offsetHeight:0)+(l1?l1.offsetHeight:0)+(wide?0:nav))+'px');}
@@ -3999,13 +4070,19 @@ function renderDash(){
            {l:'총부채',v:won(td),attr:'data-metric="debt"'},
            {l:'순자산',v:signWon(net),cls:(net<0?'neg':'pos'),attr:'data-metric="net"'},
            {l:'💳 카드 미결제',v:won(_pend),cls:(_pend?'warn':'')}]})
-   +'<div class="sec"><h4>자산</h4>'+gh
+   +'<div class="cols3"><div class="sec"><h4>자산</h4>'+gh
    +'</div>'
    /* 🔔 v4.47 — 띠는 종으로 옮겼다. 본문에 눌러앉지 않는다 */
-   +'<div class="sec"><h4>부채</h4>'+DB.debts.map(function(d){return '<div class="row"><span>'+d.name+' <span class="mut">'+(d.rate!=null?d.rate+'%':'')+(d.schedule?' · '+d.schedule.start+'부터 상환':' · 상환일정 없음')+'</span></span><span>'+won(debtBalance(d))+'</span></div>'}).join('')+'</div>'
+   +'<div><div class="sec"><h4>부채</h4>'+DB.debts.map(function(d){return '<div class="row"><span>'+d.name+' <span class="mut">'+(d.rate!=null?d.rate+'%':'')+(d.schedule?' · '+d.schedule.start+'부터 상환':' · 상환일정 없음')+'</span></span><span>'+won(debtBalance(d))+'</span></div>'}).join('')+'</div>'
    +'<div class="sec cardbox"><h4>💳 카드 미결제</h4>'
      +(cardRows||'<div class="mut">미결제 없음</div>')
-          +'</div>';
+          +'</div></div>'
+   +'<div class="sec">'+dashMonth()+'</div></div>';
+}
+/* v5.36 이 달 한눈에 — 가계부와 같은 숫자(monthPL · catMonth). 과목을 누르면 가계부로 간다 */
+function dashMonth(){
+  var m=todayStr().slice(0,7),pl=monthPL(m);
+  return '<h4>이 달 <span class="mut">'+(+m.slice(5))+'월</span></h4>'+uiKpi([{l:'수입',v:signWon(pl.inc),cls:'pos'},{l:'지출',v:signWon(-pl.exp),cls:'neg'},{l:'손익',v:signWon(pl.net),cls:pl.net<0?'neg':'pos'}])+calCatPanel(m,true);
 }
 
 /* 좁은 칸용 금액 축약 — 77,500 → 7.8만 · 3,000 → 3천 */
@@ -4067,11 +4144,12 @@ function renderCal(){
   /* ⚠️ 모바일 칸 폭은 55px 안팎이다. '-3,039,761' 은 어떤 폰트로도 안 들어간다.
      → 개별 거래 줄은 접고 그날 합계만 만/천 단위로 보여준다. 상세는 날짜를 눌러서 본다. */
   var _lim=_narrow?0:10;
+  var _pick=(calView()==='money')?CAL_CAT:'';
   var first=new Date(y,mo-1,1).getDay(),dim=new Date(y,mo,0).getDate(),today=todayStr(),cells='';
   ['일','월','화','수','목','금','토'].forEach(function(d,i){cells+='<div class="dow s'+i+'">'+d+'</div>'});
   for(var i=0;i<first;i++)cells+='<div class="cell empty"></div>';
   for(var d=1;d<=dim;d++){
-    var ds=m+'-'+String(d).padStart(2,'0'),tx=DB.transactions.filter(function(t){return t.date===ds}),card=false,lines='',daysum=0;
+    var ds=m+'-'+String(d).padStart(2,'0'),tx=DB.transactions.filter(function(t){return t.date===ds&&(!_pick||(t.type==='expense'&&t.cat===_pick))}),card=false,lines='',daysum=0;
     tx.forEach(function(t){if(t.type==='expense')daysum+=t.amt;if(t.card)card=true;});
     var inc=tx.filter(function(t){return t.type==='income';}),exp=tx.filter(function(t){return t.type==='expense';}),trs=tx.filter(function(t){return t.type==='transfer';});
     /* v2.6 — 캘린더 칸도 입력순. 타입별로 묶으면 통장 내역과 순서가 어긋난다. */
@@ -4081,7 +4159,7 @@ function renderCal(){
       var _tip=txnTip(t);
       if(t.type==='income'){lines+='<div class="cl in" data-tip="'+_tip+'"><span class="c">'+t.cat+'</span><span class="a">+'+comma(t.amt)+'</span></div>';}
       else if(t.type==='transfer'){lines+='<div class="cl tr" data-tip="'+_tip+'"><span class="c">'+acctFrom(t).slice(0,3)+'→'+acctName(t.to).slice(0,3)+'</span><span class="a">'+comma(t.amt)+'</span></div>';}
-      else{var b=t.scope==='business';lines+='<div class="cl ex" data-tip="'+_tip+'"><span class="c"><span class="sc '+(b?'b':'p')+'">'+(b?'사':'개')+'</span>'+t.cat+'</span><span class="a">-'+comma(t.amt)+'</span></div>';}
+      else{var b=t.scope==='business';lines+='<div class="cl ex" data-tip="'+_tip+'"><span class="c">'+(b?'<span class="sc b">사</span>':'')+t.cat+'</span><span class="a">-'+comma(t.amt)+'</span></div>';}
     });
     if(!_narrow&&tx.length>_lim)lines+='<div class="mut" style="font-size:9px">+'+(tx.length-_lim)+'건 더</div>';
     if(_narrow&&tx.length)lines='<div class="ccnt">'+tx.length+'건</div>';
@@ -4098,15 +4176,8 @@ function renderCal(){
       +'<span class="mkw">'+mk+'</span>'
       +((daysum&&calView()==='money')?'<span class="dsum">-'+(_narrow?shortWon(daysum):comma(daysum))+'</span>':'')+'</div>';
     if(calView()==='life')lines=calLifeBody(ds);
-    cells+='<div class="cell'+(ds===today?' today':'')+(ds===selDate?' sel':'')+(calView()==='life'?' life':'')+'" data-date="'+ds+'">'+hdr+lines+'</div>';
+    cells+='<div class="cell'+(_pick&&!tx.length?' off':'')+(ds===today?' today':'')+(ds===selDate?' sel':'')+(calView()==='life'?' life':'')+'" data-date="'+ds+'">'+hdr+lines+'</div>';
   }
-  var WATCH=(DB.ui.watchCats&&DB.ui.watchCats.length)?DB.ui.watchCats:['식비','카페','간식/편의점'];
-  var catSum={};monthTxns(m).forEach(function(t){if(t.type==='expense')catSum[t.cat]=(catSum[t.cat]||0)+t.amt;});
-  var expCatNames=DB.categories.filter(function(c){return c.type==='expense';}).map(function(c){return c.name;});
-  var watchStats=WATCH.map(function(cat,i){
-    var opts=expCatNames.map(function(n){return '<option'+(n===cat?' selected':'')+'>'+n+'</option>';}).join('');
-    return '<div class="kpi watch"><select data-watch="'+i+'" title="지켜볼 과목 바꾸기">'+opts+'</select><div class="kv neg">'+won(catSum[cat]||0)+'</div></div>';
-  }).join('');
   var _cash=monthCashPL(m), _md=plMode(), _show=(_md==='cash')?_cash:pl;
   var _alt=(_md==='cash')?pl.exp:_cash.exp;
   /* 🧭 v4.81 — 💰가계부/🩺생활은 **본문이 다른 화면**이라 L1 · 월·기준은 L2 · 손익은 KPI */
@@ -4127,11 +4198,42 @@ function renderCal(){
            {l:'지출'+(_md==='cash'?' · 결제 기준':''),v:signWon(-_show.exp),cls:'neg'},
            {l:'월 손익',v:signWon(_show.net),cls:(_show.net<0?'neg':'pos')}]:[]})
    +'<div class="calwrap"><div class="calmain">'
-   +(calView()==='money'?'<div class="kpis watchbar" data-n="3" title="👀 지켜보는 과목 — 이름을 눌러 바꾼다">'+watchStats+'</div>':'')
-   +'<div class="cal">'+cells+'</div></div>'
-   +'<div class="calside" id="dayPanel"></div></div>';
+   +'<div class="cal" style="--rows:'+Math.ceil((first+dim)/7)+'">'+cells+'</div></div>'
+   +'<div class="calside">'+(calView()==='money'?calCatPanel(m):'')+'<div id="dayPanel"></div></div></div>';
   var def=(selDate&&selDate.slice(0,7)===m)?selDate:(today.slice(0,7)===m?today:m+'-01');
-  renderDay(def);
+  if(_pick)calCatList(m); else renderDay(def);
+}
+/* 📊 v5.36 어디에 썼나 — 화면 폭을 다 먹던 과목 세 칸 대신, 이 달에 쓴 과목을 많이 쓴 순서로 한 줄씩.
+   🔒 전부 파생이다(이 달 지출 거래 합). ★ = 지켜볼 과목(DB.ui.watchCats) → 늘 맨 위.
+   과목을 누르면 달력에는 그 과목만 남고 아래 칸에 이 달 내역이 선다. */
+var CAL_CAT='',CAL_CATALL=false;
+function calWatch(){return (DB.ui.watchCats&&DB.ui.watchCats.length)?DB.ui.watchCats:['식비','카페','간식/편의점'];}
+function catMonth(m){var s={};monthTxns(m).forEach(function(t){if(t.type==='expense')s[t.cat]=(s[t.cat]||0)+t.amt;});return s;}
+function calCatPanel(m,ro){
+  var s=catMonth(m),W=ro?[]:calWatch(),known={};DB.categories.forEach(function(c){known[c.name]=1;});
+  var ns=Object.keys(s).filter(function(n){return s[n]>0||W.indexOf(n)>=0;});
+  W.forEach(function(n){if(ns.indexOf(n)<0&&known[n])ns.push(n);});
+  var mx=Math.max.apply(null,ns.map(function(n){return s[n]||0;}).concat([1])), tot=ns.reduce(function(a,n){return a+(s[n]||0);},0);
+  ns.sort(function(a,b){var wa=W.indexOf(a)>=0,wb=W.indexOf(b)>=0;return wa!==wb?(wa?-1:1):(s[b]||0)-(s[a]||0);});
+  var N=8,cut=ns.length>N+1&&!CAL_CATALL;
+  if(!ns.length)return '<div class="ccp"><div class="cch"><b>어디에 썼나</b></div><div class="mut">이 달 지출이 없다.</div></div>';
+  return '<div class="ccp"><div class="cch"><b>어디에 썼나</b><span class="mut">'+won(tot)+'</span></div>'
+    +(cut?ns.slice(0,N):ns).map(function(n){
+      var v=s[n]||0,bd=budHas(m,n)?budVal(m,n):0,p=bd?Math.round(v/bd*100):0,e=sajuEsc(n);
+      return '<div class="ccr'+(CAL_CAT===n&&!ro?' on':'')+'">'
+        +(ro?'':'<button class="ccs'+(W.indexOf(n)>=0?' on':'')+'" data-cat="'+e+'" onclick="calPin(this.dataset.cat)" title="지켜볼 과목 — 맨 위에 둔다" aria-label="'+e+' 지켜보기">★</button>')
+        +'<button class="ccb" data-cat="'+e+'" onclick="'+(ro?'CAL_CAT=\'\';DB.ui.calView=\'money\';DB.ui.month=todayStr().slice(0,7);gotoTab(\'cal\');':'')+'calCatPick(this.dataset.cat)">'
+        +'<span class="ccn">'+e+'</span><span class="ccg"><i style="width:'+Math.max(v?2:0,Math.round(v/mx*100))+'%"'+(p>100?' class="over"':'')+'></i></span>'
+        +'<span class="cca">'+comma(v)+'</span><span class="ccp1'+(p>100?' over':p>=80?' warn':'')+'"'+(bd?' title="예산 '+comma(bd)+'"':'')+'>'+(bd?p+'%':'')+'</span></button></div>';}).join('')
+    +(ns.length>N+1?'<button class="ccm" onclick="CAL_CATALL=!CAL_CATALL;'+(ro?'renderDash()':'renderCal()')+'">'+(cut?'나머지 '+(ns.length-N)+'개 더 보기':'접기')+'</button>':'')
+    +(ns.some(function(n){return budHas(m,n)&&budVal(m,n);})?'<div class="ccf">% = 예산 가운데 쓴 만큼</div>':'')+'</div>';
+}
+function calCatPick(n){CAL_CAT=(CAL_CAT===n)?'':n;renderCal();}
+function calPin(n){var W=calWatch().slice(),i=W.indexOf(n);if(i>=0)W.splice(i,1);else W.push(n);DB.ui.watchCats=W;save();renderCal();}
+function calCatList(m){
+  var L=monthTxns(m).filter(function(t){return t.type==='expense'&&t.cat===CAL_CAT;}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;});
+  document.getElementById('dayPanel').innerHTML='<div class="detail"><div class="dhd"><h4>'+sajuEsc(CAL_CAT)+' <span class="mut">'+L.length+'건 · '+won(L.reduce(function(a,t){return a+t.amt;},0))+'</span></h4><button class="ghost sm" onclick="calCatPick(CAL_CAT)">닫기</button></div>'
+    +(L.map(function(t){return '<button class="ccl" data-edit="'+t.id+'"><span class="mut">'+(+t.date.slice(8))+'일</span><span class="ccn">'+sajuEsc(t.memo||t.food||t.method||'')+'</span><span class="cca">'+comma(t.amt)+'</span></button>';}).join('')||'<div class="mut">이 달에는 없다.</div>')+'</div>';
 }
 function renderDay(ds){
   selDate=ds;
@@ -4436,7 +4538,7 @@ function renderTax(){
         +(_due?' · '+cur+' 귀속 종소세 기한 '+_due.due+' · <b>D-'+taxDaysTo(_due.due)+'</b>':''),
       l1:uiTabs([{k:'file',label:'🧾 신고'},{k:'cfg',label:'⚙ 설정'}],v==='cfg'?'cfg':'file',"setTaxView('%'==='cfg'?'cfg':"+cur+")",'wtabs'),
       cond:v==='cfg'?'':uiSeg(yrs,v,'setTaxView(%)','taxyrs')})
-   +body;
+   +'<div class="flow2">'+body+'</div>';
 }
 
 /* ── 진행 연도 — 내년 신고서를 미리 채워 두는 화면 ──
@@ -5703,10 +5805,10 @@ function renderWeight(){
       actions:_wt==='body'?'<button class="btn sm" id="addWeightBtn">+ 기록</button>':'<button class="btn sm" id="addEventBtn">+ 추가</button>',
       l1:uiTabs([{k:'body',label:'⚖️ 체성분'},{k:'event',label:'🤕 사고·질병',n:ev.length||null}],_wt,"pfL1Set('weight','%')"),
       kpi:_wt==='body'?[_kp('kg','체중','kg'),_kp('fatPct','체지방률','%'),_kp('muscle','근육량','kg'),_kp('bmi','BMI','')]:[]})
-   +'<div class="sec'+(_wt==='body'?'':' pfoff')+'" data-l1="body"><h4>⚖️ 체성분 추세</h4><div class="wtabs">'+tabs+'</div>'+metricChart(mkey)+dietStrip(mkey)+'</div>'
+   +'<div class="cols2"><div class="sec'+(_wt==='body'?'':' pfoff')+'" data-l1="body"><h4>⚖️ 체성분 추세</h4><div class="wtabs">'+tabs+'</div>'+metricChart(mkey)+dietStrip(mkey)+'</div>'
    +'<div class="sec'+(_wt==='body'?'':' pfoff')+'" data-l1="body"><h4>기록 <span class="mut">'+ws.length+'건 · <span style="opacity:.7">·계=자동계산</span></span></h4>'+(_wl||'<div class="mut">기록 없음</div>')
      +(_rows.length>10?'<div style="text-align:center;margin-top:8px"><button class="ghost sm" onclick="DB.ui.wtAll='+(!_all)+';save();renderWeight()">'+(_all?'최근 10건만 ▴':'전체 '+_rows.length+'건 보기 ▾')+'</button></div>':'')+'</div>'
-   +'<div class="sec'+(_wt==='event'?'':' pfoff')+'" data-l1="event"><h4>🤕 사고·질병 이력</h4>'+(evlist||'<div class="mut">기록 없음</div>')+'</div>';
+   +'<div class="sec'+(_wt==='event'?'':' pfoff')+'" data-l1="event"><h4>🤕 사고·질병 이력</h4>'+(evlist||'<div class="mut">기록 없음</div>')+'</div></div>';
 }
 function weightModal(date){
   var H=DB.health;H.weights=H.weights||[];
@@ -15968,6 +16070,7 @@ function tdCard(t){
    🔒 메뉴의 주인은 여전히 .side 다(여기는 누르는 자리일 뿐) · 문제를 푸는 동안은 숨는다 */
 var BNAV={daily:'daily',study:'study',cal:'cal',emr:'emr'};
 function bnavSync(){
+  hubSync();
   var v=navCur(), open=document.body.classList.contains('navopen');
   document.body.classList.toggle('drilling',v==='study'&&hjOn()&&hjTab()==='drill'&&!!HJ.cur);
   document.querySelectorAll('#bnav button').forEach(function(b){var k=b.dataset.b,on=open?k==='more':(BNAV[k]?k===v:!BNAV[v]);b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
@@ -16358,7 +16461,7 @@ function renderGoal(){
      :'<div class="mut" style="padding:5px 0;font-size:12px">이 달 과제가 없다.</div>')
    +'</div>';
 
-  document.getElementById('v-goal').innerHTML=yearPane+monthPane+routineMatrix();
+  document.getElementById('v-goal').innerHTML=yearPane+'<div class="cols2">'+monthPane+routineMatrix()+'</div>';
 }
 
 /* ── 루틴 설계 — 요일 매트릭스 ──
@@ -16998,7 +17101,7 @@ function renderWork(){
         kpi:[{l:'오늘 남은',v:String(on.left)},{l:'밀린',v:String(late.length),cls:late.length?'neg':''},
              {l:'이번 주 마감',v:String(dueW.length),cls:dueW.length?'warn':''},{l:'이번 주 끝낸',v:String(doneW.length),cls:doneW.length?'pos':''}]})
       +'<div class="sec wkpage">'+wkQuickHtml()
-      +(body||'<div class="wkempty">할 일이 없다. 위 칸에 적고 엔터 — 예정일 기본은 <b>오늘</b>이다.<br><span class="mut">시각을 넣으면 「일정」, 마감을 넣으면 ⚑ 가 붙는다(줄을 누르면 상세).</span></div>')
+      +(body&&'<div class="wkcols">'+body+'</div>'||'<div class="wkempty">할 일이 없다. 위 칸에 적고 엔터 — 예정일 기본은 <b>오늘</b>이다.<br><span class="mut">시각을 넣으면 「일정」, 마감을 넣으면 ⚑ 가 붙는다(줄을 누르면 상세).</span></div>')
       +doneToday+'</div>';
   }else if(tab==='proj'){
     html=pf('work',{status:status,actions:actions+'<button class="ghost sm" onclick="wkPjNew()">+ 묶음</button>',l1:l1})+'<div class="sec wkpage">'+wkProjPage()+'</div>';
@@ -17302,7 +17405,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.35';
+var APP_VERSION='5.36';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -17316,6 +17419,7 @@ function footWho(){
    예: 기능 추가 v1.0 → v1.1, 그 뒤 세부 수정 v1.1 → v1.11 → v1.12.
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 var CHANGELOG=[
+  {v:'5.36',date:'2026-12-23',note:'<b>🧭 화면 뼈대를 다시 짰다.</b> 로한: <i>「페이지가 다 똑같잖아 · 식비 칸이 이렇게 넓을 필요가 있냐」</i> — 옆 메뉴 22줄을 9개로 묶고 같은 묶음은 제목 줄에서 오간다. 숫자는 상자를 벗고 글자만큼만 자리를 쓴다. 가계부 과목 세 칸은 「어디에 썼나」 목록이 됐다 — 누르면 달력에 그 과목만 남는다. 현황판·목표·계좌·세무·체성분·업무는 넓은 화면에서 두세 단.'},
   {v:'5.35',date:'2026-12-23',note:'<b>🌊 흐름도 · 숫자 카드.</b> 흐름도는 같은 길을 한 줄로 합치고 큰 과목 12개만 보인다(나머지는 펼치기). 수입·지출 같은 숫자 카드는 한 줄로 줄이고 굵은 글씨를 뺐다. <b>☀️ 오늘</b>(2027 기획 2판 · U1·U2·F-5) · 데일리 맨 위에 오늘 할 것 셋까지 · 일정 · 일진 한 줄 · 지출/식사/할 일 바로 적기 — 업무·예정·행정사·루틴에서 그때그때 뽑고 새로 저장하지 않는다 · 폰: 옆으로 밀던 메뉴 22개를 아래 다섯 칸(오늘·학습·가계부·건강·더보기)으로 · 문제를 푸는 동안은 숨는다'},
   {v:'5.34',date:'2026-12-23',note:'<b>🔭 앞으로 90일</b>(2027 기획 2판 · 생활 A-3·A-4·B-1·E-1·E-7) · 현금흐름 첫 탭: 예정 · 카드 청구 · 은행 상환표를 날짜순으로 세워 그날 잔액과 가장 낮은 날을 보인다 · 매달 나가는 것 목록 · 부채: 금리가 바뀐 날을 적으면 회차 이자를 날마다 그날 금리로 셈하고, 지난 회차는 낸 돈을 보인다 · 부채 「빌림」: 통장과 빚이 같이 는다(수입 아님) · 수기 자산 「팔아서 통장으로」 · 예산: 분류 목록에 없는 이름도 보이고 합계에 든다'},
   {v:'5.33',date:'2026-12-23',note:'<b>📘 행정사</b>(지시서 id 103 · 2027 기획 1판) · 학습 첫 화면이 행정사다 — 📊 상황 / ✍️ 드릴 / 📕 책 오답 · 책 오답: 단원과 푼 범위를 적고 틀린 번호만 누른다(한 번 더 누르면 애매) · 1차 드릴: 복습 → 최근 오답 → 기출 빈도순 · 2차 빈칸 사다리: 백지부터 묻고 막히면 내려간다 · 풀이는 기기에 먼저 담겨 연결이 끊겨도 남는다 · JLPT 는 📦 N4 보관으로'},
@@ -20089,6 +20193,14 @@ function sideToggle(){
   if(v&&VIEW_RENDER[v])try{VIEW_RENDER[v]();}catch(e){}
 }
 sideWrapLabels();
+/* 🧭 v5.36 — 옆 메뉴 22줄 → 9줄. 같은 묶음 안의 이동은 제목 줄(pf 의 .ph-n)에서 한다.
+   🔒 .m 22개는 그대로 남는다 — 화면 이동의 주인은 여전히 .m 이고, 묶음 단추는 그것을 눌러 줄 뿐이다. 폰 「더보기」는 22개를 그대로 편다 */
+document.querySelectorAll('.side .hub').forEach(function(b){
+  var h=HUBS[b.dataset.h]; b.innerHTML='<span class="mi">'+h.i+'</span><span class="mt">'+h.t+'</span>';
+  h.v.forEach(function(v){var m=document.querySelector('.side .m[data-v="'+v+'"]');if(m)m.dataset.hub=b.dataset.h;});
+  var go=function(){gotoTab(HUB_LAST[b.dataset.h]||h.v[0]);};
+  b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
+});
 document.getElementById('sideTog').addEventListener('click',sideToggle);
 var navs=document.querySelectorAll('.side .m[data-v]');
 /* ◀ v4.75 — 로한: 「뒤로가기 누르면 아예 페이지 이탈」. 로한북은 한 페이지라 탭을 바꿔도 브라우저 기록이 안 남았다.

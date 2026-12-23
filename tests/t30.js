@@ -61,7 +61,7 @@ const dailyCodes = p => p.evaluate(()=>[].map.call(
   ok('A2 코드순 1..6 부여',a.sorted.join(',')==='B.8A,B1,C.8A,D3,E.8A,E.8B',a.sorted.join(','));
   ok('A3 번호가 촘촘하다',a.ords.join('|')==='B.8A:1|B1:2|C.8A:3|D3:4|E.8A:5|E.8B:6',a.ords.join('|'));
 
-  await p.click('.m[data-v="goal"]');await p.waitForTimeout(400);
+  await p.evaluate(()=>gotoTab('goal'));await p.waitForTimeout(400);
   const m0=await matrixCodes(p);
   ok('A4 루틴 설계 화면이 그 순서로 뜬다',m0.join(',')==='B.8A,B1,C.8A,D3,E.8A,E.8B',m0.join(','));
 
@@ -115,7 +115,7 @@ const dailyCodes = p => p.evaluate(()=>[].map.call(
     for(let i=1;i<firsts.length;i++)if(firsts[i]<firsts[i-1])return '그룹 순서 어긋남: '+seq.join('>');
     return '';
   }
-  await p.click('.m[data-v="daily"]');await p.evaluate(()=>dayOpenSet(true));await p.waitForTimeout(400);   /* v4.97 — 그 날 표는 서랍이다. 쓰기 전에 연다 */
+  await p.evaluate(()=>gotoTab('daily'));await p.evaluate(()=>dayOpenSet(true));await p.waitForTimeout(400);   /* v4.97 — 그 날 표는 서랍이다. 쓰기 전에 연다 */
   const d1=await dailyCodes(p);
   const gk=await gkeyMap(p);
   const mode=await p.evaluate(()=>rtGroupMode());
@@ -129,13 +129,13 @@ const dailyCodes = p => p.evaluate(()=>[].map.call(
   ok('D2c 정렬 토글이 보인다',await p.evaluate(()=>document.querySelectorAll('#v-daily .rsort').length===2));
 
   /* 맨 아래를 맨 위로 5번 올린다 → 데일리 그룹 순서까지 뒤집히는가 */
-  await p.click('.m[data-v="goal"]');await p.waitForTimeout(300);
+  await p.evaluate(()=>gotoTab('goal'));await p.waitForTimeout(300);
   for(let i=0;i<5;i++){
     await p.evaluate(()=>rtMove('r6',-1));await p.waitForTimeout(120);
   }
   const m2=await matrixCodes(p);
   ok('D3 E.8B 가 맨 위로 올라온다',m2[0]==='E.8B',m2.join(','));
-  await p.click('.m[data-v="daily"]');await p.evaluate(()=>dayOpenSet(true));await p.waitForTimeout(400);   /* v4.97 — 그 날 표는 서랍이다. 쓰기 전에 연다 */
+  await p.evaluate(()=>gotoTab('daily'));await p.evaluate(()=>dayOpenSet(true));await p.waitForTimeout(400);   /* v4.97 — 그 날 표는 서랍이다. 쓰기 전에 연다 */
   const d2=await dailyCodes(p);
   ok('D4 데일리도 E.8B 가 맨 위',d2[0]==='E.8B',d2.join(','));
   const dueOrder2=await p.evaluate(()=>routinesForDay(curDate()).map(r=>r.code));
@@ -153,7 +153,7 @@ const dailyCodes = p => p.evaluate(()=>[].map.call(
   ok('D9 되돌리면 다시 일렬',d4.join(',')===dueOrder2.join(','),d4.join(','));
 
   /* ── E. 전체 루틴 목록도 같은 순서 ── */
-  await p.click('.m[data-v="goal"]');await p.waitForTimeout(300);
+  await p.evaluate(()=>gotoTab('goal'));await p.waitForTimeout(300);
   await p.click('#routineListBtn');await p.waitForTimeout(300);
   const li=await p.evaluate(()=>[].map.call(document.querySelectorAll('#modal .row .gcode'),n=>n.textContent.trim()));
   ok('E1 전체 목록이 뜬다',li.length===6,li.join(','));
@@ -251,7 +251,7 @@ const dailyCodes = p => p.evaluate(()=>[].map.call(
   ok('J6 표기가 凶/吉/平',v.marks.join(',')==='凶,吉,平',v.marks.join(','));
 
   /* 화면 */
-  await p.click('.m[data-v="daily"]');await p.evaluate(()=>{DB.ui.dview='month';dayOpenSet(true);});   /* v4.98 — 달력 칸(월간)을 본다 */
+  await p.evaluate(()=>gotoTab('daily'));await p.evaluate(()=>{DB.ui.dview='month';dayOpenSet(true);});   /* v4.98 — 달력 칸(월간)을 본다 */
  await p.waitForTimeout(400);   /* v4.97 — 그 날 표는 서랍이다. 쓰기 전에 연다 */
   /* 🔮 v4.74 — 일진은 상단 한 칸이 아니라 **달력 칸 머리**에 날마다 있다(로한: 「캘린더 날짜별로 · 오른쪽 상단」) */
   const ui=await p.evaluate((sel)=>{

@@ -58,7 +58,7 @@ async function boot(st){
   /* 📅 v4.74 — 앱은 열 때 데일리를 **오늘**로 돌린다. 픽스처가 고른 날(st.ui.goalDate)로 다시 옮긴다 */
   if(st.ui&&st.ui.goalDate)await p.evaluate(d=>{DB.ui.dayOpen=true;setGoalDate(d);},st.ui.goalDate);   /* v4.97 — 그 날 표는 서랍이다. 쓰기 전에 연다 */
   else await p.evaluate(()=>{DB.ui.dayOpen=true;});
-  await p.click('.m[data-v="study"]');await p.waitForTimeout(500);
+  await p.evaluate(()=>gotoTab('study'));await p.waitForTimeout(500);
   return {b:c,p,errs,dlg};
 }
 
@@ -251,7 +251,7 @@ async function boot(st){
    U('u6','home','백로그',20,null,true,'todo')];
   st.ui.goalDate='2026-09-09'; st.ui.dailyTab='study';
   const {b,p,errs}=await boot(st);
-  await p.click('.m[data-v="daily"]');await p.waitForTimeout(600);
+  await p.evaluate(()=>gotoTab('daily'));await p.waitForTimeout(600);
   /* 🔒 day(실행 예정일)로 거른다 — due(마감)가 아니다 */
   ok('I1 오늘 것만 2건',(await p.evaluate(()=>stUnitsOn('2026-09-09').length))===2,
      JSON.stringify(await p.evaluate(()=>stUnitsOn('2026-09-09').map(u=>u.id))));
@@ -397,7 +397,7 @@ async function boot(st){
      (await p.evaluate(()=>{stDrillStart('k2r',10);return ST_DRILL===null;}))===true);
   /* 데일리에도 입구가 안 생긴다 */
   await p.evaluate(()=>{DB.ui.dailyTab='study';DB.ui.goalDate=todayStr();renderDaily();});
-  await p.click('.m[data-v="daily"]');await p.waitForTimeout(500);
+  await p.evaluate(()=>gotoTab('daily'));await p.waitForTimeout(500);
   ok('L5 데일리에 드릴 버튼 없음',(await p.$eval('#v-daily',e=>e.textContent)).indexOf('단어 드릴')<0);
   ok('L6 에러 0',errs.length===0,errs.join('|'));
   await b.close();
@@ -562,7 +562,7 @@ async function boot(st){
   ok('O5 시작 버튼이 그 모드를 쓴다',
      (await p.$eval('#v-study',e=>e.textContent)).indexOf('한자 보고 뜻')>=0);
   /* 데일리 진입점도 기억된 모드로 */
-  await p.click('.m[data-v="daily"]');await p.waitForTimeout(600);
+  await p.evaluate(()=>gotoTab('daily'));await p.waitForTimeout(600);
   ok('O6 데일리 버튼이 기억된 모드 표시',
      (await p.$eval('#v-daily',e=>e.textContent)).indexOf('한자 보고 뜻')>=0);
   /* 쓰레기 값이 저장돼 있어도 폴백 */

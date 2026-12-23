@@ -69,7 +69,7 @@ console.log('C) 로그 탭 목록 렌더');
   {id:1,user_id:'u1',day:DAYS(-3),kind:'auto',bytes:250000,taken_at:DAYS(-3)+'T09:00:00.000Z',data:{}},
   {id:2,user_id:'u1',day:DAYS(-2),kind:'manual',note:'9월 재설계 직전',bytes:251000,taken_at:DAYS(-2)+'T10:00:00.000Z',data:{}}];
  const {p,c,errs}=await boot(b,seed);
- await p.click('.m[data-v="log"]');await p.waitForTimeout(500);
+ await p.evaluate(()=>gotoTab('log'));await p.waitForTimeout(500);
   /* v2.3 — 백업·스냅샷은 🛠 탭 안으로 들어갔다. 로그 페이지를 열었다고 바로 보이지 않는다. */
   await p.evaluate(()=>setLogTab('bak'));await p.waitForTimeout(400);
  const r=await p.evaluate(()=>{const e=document.getElementById('snaplist');
@@ -85,7 +85,7 @@ console.log('D) 되돌리기 → 복원 직전 자동 보관이 먼저');
 {const seed=[{id:77,user_id:'u1',day:DAYS(-6),kind:'auto',bytes:9,taken_at:DAYS(-6)+'T09:00:00.000Z',
    data:{schemaVersion:7,transactions:[{id:'old1'},{id:'old2'},{id:'old3'}],goals:[],routines:[],journal:[]}}];
  const {p,c,errs,dlg}=await boot(b,seed,d=>d.accept());
- await p.click('.m[data-v="log"]');await p.waitForTimeout(500);
+ await p.evaluate(()=>gotoTab('log'));await p.waitForTimeout(500);
   /* v2.3 — 백업·스냅샷은 🛠 탭 안으로 들어갔다. 로그 페이지를 열었다고 바로 보이지 않는다. */
   await p.evaluate(()=>setLogTab('bak'));await p.waitForTimeout(400);
  await p.evaluate(()=>{window.alert=function(){window.__cap=JSON.stringify(window.__db);throw new Error('__stop_reload__');};});

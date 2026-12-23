@@ -113,7 +113,7 @@ let fail=0;const ok=(n,c,x)=>{console.log((c?'  ✓':'  ✗')+' '+n+(x?'  → '+
 
 // E) 백업 UI + 로컬 복원지점
 {const {p,errs}=await boot(b,FULL,'2026-08-20T00:00:00.000Z',false);
- await p.click('.m[data-v="log"]');await p.waitForTimeout(300);
+ await p.evaluate(()=>gotoTab('log'));await p.waitForTimeout(300);
   /* v2.3 — 백업·스냅샷은 🛠 탭 안으로 들어갔다. 로그 페이지를 열었다고 바로 보이지 않는다. */
   await p.evaluate(()=>setLogTab('bak'));await p.waitForTimeout(400);
  const r=await p.evaluate(()=>{

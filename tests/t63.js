@@ -27,9 +27,9 @@ const ok=(n,c,x)=>{if(c)pass++;else{fail++;bad.push(n+(x!==undefined?'  → '+x:
   const cur=()=>p.evaluate(()=>document.querySelector('.view.on').id.slice(2));
   const back=async()=>{await p.evaluate(()=>history.back());await p.waitForTimeout(250);};
 
-  await p.click('.m[data-v="goal"]');await p.waitForTimeout(150);
-  await p.click('.m[data-v="cal"]');await p.waitForTimeout(150);
-  await p.click('.m[data-v="cal"]');await p.waitForTimeout(150);
+  await p.evaluate(()=>gotoTab('goal'));await p.waitForTimeout(150);
+  await p.evaluate(()=>gotoTab('cal'));await p.waitForTimeout(150);
+  await p.evaluate(()=>gotoTab('cal'));await p.waitForTimeout(150);
   await back();
   ok('A1 🔴 뒤로가기 = 직전 탭(가계부 → 목표)',(await cur())==='goal',await cur());
   ok('E1 같은 탭을 다시 눌러도 기록이 안 쌓인다(한 번에 목표로)',(await cur())==='goal');

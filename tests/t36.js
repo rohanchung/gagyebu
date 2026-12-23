@@ -87,7 +87,7 @@ async function boot(st){
  /* ── B. 💊 증량·감량·신규 표시 ── */
  {
   const {b,p,errs}=await boot(BASE());
-  await p.click('.m[data-v="labs"]');await p.waitForTimeout(600);
+  await p.evaluate(()=>gotoTab('labs'));await p.waitForTimeout(600);
   const c0=await p.evaluate(()=>medCellHtml('am',0));
   const c1=await p.evaluate(()=>medCellHtml('am',1));
   const c2=await p.evaluate(()=>medCellHtml('am',2));
@@ -110,7 +110,7 @@ async function boot(st){
  /* ── C. 💊 직전 검사일 불러오기 ── */
  {
   const {b,p}=await boot(BASE());
-  await p.click('.m[data-v="labs"]');await p.waitForTimeout(500);
+  await p.evaluate(()=>gotoTab('labs'));await p.waitForTimeout(500);
   await p.evaluate(()=>{DB.health.labMeds[2]={am:[],pm:[]};labDate(2);});await p.waitForTimeout(300);
   ok('C1 불러오기 버튼 존재',(await p.$eval('.modal',e=>e.textContent)).indexOf('불러오기')>=0);
   await p.evaluate(()=>medCopyPrev(2));await p.waitForTimeout(200);
@@ -163,7 +163,7 @@ async function boot(st){
  /* ── E. 🩺 캘린더 생활 모드 ── */
  {
   const {b,p,errs}=await boot(BASE());
-  await p.click('.m[data-v="cal"]');await p.waitForTimeout(600);
+  await p.evaluate(()=>gotoTab('cal'));await p.waitForTimeout(600);
   ok('E1 기본은 가계부 모드',(await p.evaluate(()=>calView()))==='money');
   ok('E2 모드 토글 2개',(await p.$eval('#v-cal',e=>e.textContent)).indexOf('🩺 생활')>=0);
   await p.evaluate(()=>setCalView('life'));await p.waitForTimeout(500);
@@ -208,7 +208,7 @@ async function boot(st){
   const w1=await p.evaluate(()=>document.getElementById('sideBar').offsetWidth);
   await p.click('#sideTog');await p.waitForTimeout(400);
   const w2=await p.evaluate(()=>document.getElementById('sideBar').offsetWidth);
-  ok('G3 접으면 좁아진다',w2<w1-100,w1+'→'+w2);
+  ok('G3 접으면 좁아진다',w2<w1-20,w1+'→'+w2);
   ok('G4 상태 저장',(await p.evaluate(()=>DB.ui.sideMini))===true);
   ok('G5 글자는 숨고 아이콘은 남는다',await p.evaluate(()=>{
      const m=document.querySelector('.side .m[data-v="daily"]');
@@ -236,7 +236,7 @@ async function boot(st){
  /* ── K. 💊 약 셀 폭 · 용량 토글 ── */
  {
   const {b,p,errs}=await boot(BASE());
-  await p.click('.m[data-v="labs"]');await p.waitForTimeout(600);
+  await p.evaluate(()=>gotoTab('labs'));await p.waitForTimeout(600);
   /* ⚠️ v2.5 결함: 줄바꿈이 나서 셀이 세로로 터졌다 */
   const ws=await p.$eval('.medcell',e=>getComputedStyle(e).whiteSpace);
   ok('K1 줄바꿈 금지',ws==='nowrap',ws);

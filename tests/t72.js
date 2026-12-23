@@ -78,7 +78,7 @@ const FAKE=()=>{
   await p.waitForTimeout(3500);   /* 기기 사본 저장(2.5초 뒤) + 접속 직후 저장 마무리 */
 
   /* S3 — 다른 곳(생활사)이 거래를 넣는다 → 열린 탭이 받아 온다 */
-  await p.click('.m[data-v="cal"]');await p.waitForTimeout(300);
+  await p.evaluate(()=>gotoTab('cal'));await p.waitForTimeout(300);
   await p.evaluate(()=>window.__other('transactions',d=>{d.push({id:'t9',type:'expense',amt:7000,date:'2026-11-02',cat:'카페',method:'현금',memo:'다른곳'});return d;}));
   const n3=await p.evaluate(async()=>{window.__S.fetch=[];return await kvPull('시험');});
   const S3=await p.evaluate(()=>({has:DB.transactions.some(t=>t.id==='t9'),fetch:window.__S.fetch,badge:(document.getElementById('savebadge')||{}).textContent}));

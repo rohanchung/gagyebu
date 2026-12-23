@@ -45,7 +45,7 @@ function FAKE_INS(){
 /* ── A. 빈 상태에서 부팅 → 🔒 실데이터 씨앗이 없다 — 아무 계약도 심기지 않는다 ── */
 {
   const {b,p,errs}=await boot(JSON.parse(JSON.stringify(BASE)));
-  await p.click('.m[data-v="insu"]');await p.waitForTimeout(300);
+  await p.evaluate(()=>gotoTab('insu'));await p.waitForTimeout(300);
   const r=await p.evaluate(()=>({pol:DB.insurance.policies.length,cov:DB.insurance.covers.length,seeded:DB.meta.insSeeded,html:document.getElementById('v-insu').innerHTML.length}));
   ok('A1 🔒 빈 계정엔 계약이 심기지 않는다(씨앗이 비었다)',r.pol===0&&r.cov===0,r.pol+'/'+r.cov);
   ok('A4 insSeeded 플래그',r.seeded===2,r.seeded);
@@ -57,7 +57,7 @@ function FAKE_INS(){
 {
   const st=JSON.parse(JSON.stringify(BASE)); st.meta={insSeeded:2}; st.insurance=FAKE_INS();
   const {b,p,errs}=await boot(st);
-  await p.click('.m[data-v="insu"]');await p.waitForTimeout(300);
+  await p.evaluate(()=>gotoTab('insu'));await p.waitForTimeout(300);
   const r=await p.evaluate(()=>({pol:DB.insurance.policies.length,cov:DB.insurance.covers.length,
     self:insPols('self').length,dad:insPols('father').length,mom:insPols('mother').length,html:document.getElementById('v-insu').innerHTML.length}));
   ok('A2 픽스처 계약 9 · 보장 14',r.pol===9&&r.cov===14,r.pol+'/'+r.cov);
@@ -146,7 +146,7 @@ function FAKE_INS(){
   st.meta={insSeeded:2};
   st.insurance={policies:[{id:'ipX',person:'self',insurer:'남은것',product:'P',premium:1000,status:'active',riders:[]}],covers:[]};
   const {b,p,errs}=await boot(st);
-  await p.click('.m[data-v="insu"]');await p.waitForTimeout(300);
+  await p.evaluate(()=>gotoTab('insu'));await p.waitForTimeout(300);
   const r=await p.evaluate(()=>({pol:DB.insurance.policies.length,cov:DB.insurance.covers.length}));
   ok('F1 시드 재삽입 없음',r.pol===1,r.pol);
   ok('F2 보장도 안 늘어남',r.cov===0,r.cov);
@@ -160,7 +160,7 @@ function FAKE_INS(){
   st.meta={insSeeded:2};
   st.insurance={policies:[],covers:[{id:'zz',pid:'없는계약',cat:'진단',name:'암 진단비',amt:1000}]};
   const {b,p,errs}=await boot(st);
-  await p.click('.m[data-v="insu"]');await p.waitForTimeout(300);
+  await p.evaluate(()=>gotoTab('insu'));await p.waitForTimeout(300);
   const r=await p.evaluate(()=>({cov:DB.insurance.covers.length,h:document.getElementById('v-insu').innerHTML.length}));
   ok('G1 고아 보장 제거',r.cov===0,r.cov);
   ok('G2 계약 0건이어도 화면은 뜬다',r.h>500,r.h);
@@ -175,7 +175,7 @@ function FAKE_INS(){
   st.insurance={policies:[{id:'fs1',person:'self',insurer:'가상생명',product:'CI',premium:100000,status:'active',riders:[]}],
                 covers:[{id:'k6',pid:'fs1',cat:'진단',name:'허혈성 심장질환',amt:null,note:'미보유'}]};
   const {b,p,errs}=await boot(st);
-  await p.click('.m[data-v="insu"]');await p.waitForTimeout(300);
+  await p.evaluate(()=>gotoTab('insu'));await p.waitForTimeout(300);
   const r=await p.evaluate(()=>({pol:DB.insurance.policies.length,cov:DB.insurance.covers.length,seeded:DB.meta.insSeeded,kept:insPol('fs1').product}));
   ok('H1 seeded 2로 승격',r.seeded===2,r.seeded);
   ok('H3 🔒 씨앗이 비어 계약이 늘지 않는다',r.pol===1&&r.cov===1,r.pol+'/'+r.cov);
