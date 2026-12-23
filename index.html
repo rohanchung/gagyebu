@@ -2525,6 +2525,27 @@ html.tch .wkfloat{right:auto;left:max(10px,env(safe-area-inset-left));bottom:cal
 @media(min-width:1101px){.insov{display:flex;gap:12px;align-items:flex-start}.insov.pfoff{display:none}.insov .insfam{flex:0 1 auto}.insov .insfam .instbl{width:auto}.insov .insfam .instbl th,.insov .insfam .instbl td{padding:8px 14px}.insov>.sec:last-child:not(.insfam){flex:1;min-width:260px}}
 @media(min-width:901px){#v-insu .sec[data-l1="pol"]:has(>.row){columns:2 480px;column-gap:32px}#v-insu .sec[data-l1="pol"]>h4{column-span:all}#v-insu .sec[data-l1="pol"]>.row{break-inside:avoid}}
 @media(max-width:600px){.lnr{grid-template-columns:minmax(0,1fr) 84px auto;row-gap:0}.lnr:not(.mini) .lng{grid-column:1/-1;text-align:left}}
+/* 📖 v5.39 사주 읽는 자리 */
+.sjread{white-space:normal;border:0;padding:4px 0 0;background:none}.sjread.none{border:1px dashed var(--line);padding:10px 12px;background:var(--soft)}.sjmd{white-space:normal}.sjsv{font-size:12px;margin-top:8px}
+.sjdt{font-size:18px;font-weight:700;line-height:1.4;color:var(--ink);margin:6px 0 2px;text-wrap:balance}.sjdh{font-size:12px;color:var(--muted);line-height:1.5}.sjdl{font-size:13px;line-height:1.75;white-space:pre-wrap;color:#33425e;margin-top:8px}
+.sjdk{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:10px 0}.sjdk>div{border-radius:9px;padding:9px 12px;background:var(--soft);font-size:13px;line-height:1.7;color:#33425e}.sjdk>div>div{white-space:pre-wrap}.sjdk b{font-size:12px}.sjdk .care{background:#fdf1ef}.sjdk .care>b{color:var(--neg)}.sjdk .todo{background:#edf6f0}.sjdk .todo>b{color:#2f7a4f}
+.sjds{border-top:1px solid var(--line)}.sjds>summary{display:flex;gap:10px;align-items:baseline;padding:8px 0;cursor:pointer;list-style:none;font-size:13px}.sjds>summary::-webkit-details-marker,.sjal>summary::-webkit-details-marker{display:none}.sjds>summary b{flex:0 1 auto;font-weight:600}.sjds>summary span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:12px}
+.sjds>summary::after,.sjal>summary::after{content:'＋';color:var(--muted);margin-left:auto}.sjds[open]>summary::after,.sjal[open]>summary::after{content:'－'}.sjds[open]>summary span{visibility:hidden}.sjds>div{white-space:pre-wrap;font-size:13px;line-height:1.75;color:#33425e;padding:0 0 10px}
+.sjrd{margin-bottom:8px}.sjal{padding:0 14px;margin-bottom:8px}.sjal>summary{display:flex;gap:12px;align-items:baseline;padding:11px 0;cursor:pointer;list-style:none}.sjal>summary>span{flex:0 0 58px;font-size:12px;color:var(--muted)}.sjal>summary>b{font-size:13.5px;font-weight:600;min-width:0}.sjal[open]{padding-bottom:10px}.sjal .sjdt{display:none}
+.sjwd,.sjrow.sjcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;overflow:visible}.sjwd{font-size:12px;color:var(--muted);text-align:center}
+.sjcal .sjc.day{min-width:0;display:grid;grid-template-columns:auto 1fr auto;gap:0 5px;align-content:start;align-items:baseline;text-align:left;min-height:64px;padding:5px 6px}.sjcal .sjc.day.on{padding:4px 5px}.sjcal .cn{font-size:12px}.sjcal .cg{font-size:12px;font-weight:500;color:var(--muted)}.sjcal .cf{font-size:12px}
+.sjcal .ct{grid-column:1/-1;font-size:12px;line-height:1.35;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;word-break:keep-all}
+.sjq{width:100%;box-sizing:border-box;margin:2px 0 8px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;background:var(--card);color:var(--ink)}.sjhits{max-height:260px;overflow:auto;font-size:12.5px}.sjhits:not(:empty){margin-bottom:10px;border-bottom:1px solid var(--line);padding-bottom:6px}.sjhits button{display:block;width:100%;border:0;background:none;font:inherit;text-align:left;padding:5px 2px;cursor:pointer;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sjhits button:hover{background:var(--soft)}.sjhits mark{background:#fbeeb8;color:inherit}
+.sjcl{display:grid;gap:0;margin-bottom:6px}.sjcl>div{border-top:1px solid var(--line);padding:8px 0}.sjcl>div:first-child{border-top:0}.sjch{display:flex;gap:10px;align-items:baseline;font-size:13px}.sjch .mut{font-size:12px}.sjcl .sjav{font-size:13px;line-height:1.7}.sjcl summary{font-size:12px;color:var(--accent);cursor:pointer;padding:3px 0}.sjvd{margin-left:auto;font-weight:600;font-size:12px}.sjvd.pos{color:var(--pos)}.sjvd.neg{color:var(--neg)}.sjvd.warn{color:#a56a00}.sjvd.mut{color:var(--muted)}
+@media(min-width:1200px){.sjsplit .sjrow.sjcal:has(.day){grid-template-columns:repeat(7,minmax(0,1fr))}}
+@media(max-width:600px){.sjcal .sjc.day{display:block;text-align:center;min-height:46px;padding:4px 1px}.sjcal .ct{display:none}.sjds>summary,.sjcl summary,.sjhits button{min-height:44px;align-items:center;box-sizing:border-box}.sjq{min-height:44px;font-size:16px}}
+.sjc .cs{font-size:11px;white-space:normal}.sjc .cn{font-size:11.5px;font-weight:600}.sjc .cg{font-weight:600}.sjsj{font-size:11px;font-weight:600}.sjsplit .sjrow:not(.sjcal){grid-template-columns:repeat(auto-fit,minmax(54px,1fr))}
+/* 🧭 v5.39 사주 하위 탭 */
+.sjsplit .sjc{position:relative}.sjsplit .sjsj{position:absolute;right:4px;bottom:3px}.sjpane.pfoff{display:none}.sjper{padding-bottom:8px}.sjper button{display:grid;grid-template-columns:1fr auto;gap:0 8px;width:100%;border:0;border-top:1px solid var(--line);background:none;font:inherit;text-align:left;padding:8px 6px;cursor:pointer;color:var(--ink)}.sjper button:hover{background:var(--soft)}.sjper .on{background:var(--accent-bg)}.sjper b{font-size:13.5px;font-weight:600}.sjper small,.sjper span{font-size:12px;color:var(--muted)}.sjper span{grid-column:1/-1;line-height:1.45}
+.sjpil{display:grid;grid-template-columns:repeat(4,minmax(0,84px));gap:8px;margin:4px 0 12px}.sjpil>div{text-align:center;border:1px solid var(--line);border-radius:10px;padding:8px 4px}.sjpil .me{border-color:var(--accent);background:var(--accent-bg)}.sjpil b{display:block;font-size:24px;line-height:1.25;font-family:var(--serif)}.sjpil small{font-size:12px;color:var(--muted)}
+.sjmore{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;font-size:13px}
+@media(min-width:900px){.sjsplit.fc{display:grid;grid-template-columns:250px minmax(0,1fr);gap:12px;align-items:start}.sjsplit.fc>div:last-child{max-width:860px}}
+@media(max-width:600px){.sjper button{min-height:44px}}
 </style>
 </head>
 <body>
@@ -12272,13 +12293,13 @@ function sajuRead(key,title){var r=(DB.saju.readings||{})[key];
   setTimeout(function(){sjDayCheck(key,r&&r.text);},0);
   openModal('<div class="mtop"><h3>'+title+'</h3><span class="x" onclick="closeModal()">×</span></div>'
    +(/^day:/.test(String(key))?'<div id="sjGzChk" class="sjgz"></div>':'')
-   +(r?'<div style="font-size:13px;line-height:1.7;white-space:pre-wrap">'+sajuEsc(r.text)+'</div><div class="mut" style="margin-top:10px;font-size:12px">Claude 해석 · 저장 '+(r.savedAt||'')+'</div>'
+   +(r?''+sjDoc(r.text)+'<div class="mut" style="margin-top:10px;font-size:12px">Claude 해석 · 저장 '+(r.savedAt||'')+'</div>'
       :'<div class="mut" style="padding:10px 0;line-height:1.6">아직 저장된 해석이 없습니다.<br>Claude에게 <b>"'+title+' 평가해줘"</b>라고 요청하면, 해석 후 여기에 저장할 수 있습니다.</div>')
    +'</div>');}
 function sajuNatalModal(title,r){
   var S=DB.saju, life=(S.readings||{})['life-overview'];
   var seg=function(h,txt,when){return '<div class="sjmseg"><div class="sjmh">'+h+'</div>'
-    +'<div class="sjmb">'+sajuEsc(txt)+'</div>'
+    +'<div class="sjmb sjmd">'+sjDoc(txt)+'</div>'
     +(when?'<div class="mut" style="font-size:12px;margin-top:6px">저장 '+mdEsc(when)+'</div>':'')+'</div>';};
   var body='';
   if(r)body+=seg('원국 해석',r.text,r.savedAt);
@@ -12354,15 +12375,58 @@ function sjRange(v){
   return [v, v];
 }
 /* ── 🔮 가로 캐스케이드: 연 → 월 → 일. 칸 안에 간지·십신이 들어간다 ── */
+/* ══ 📖 v5.39 사주를 읽는 자리 ══
+   글이 140편을 넘었는데 통글로 쏟아져 있었다. 주간 점괘(week:)는 **어느 화면에도 없었다**.
+   🔒 글은 한 글자도 버리지 않는다 — 「■ 마디」로 나눠 순서만 바꾼다. 조심할 것·할 일이 먼저, 풀이는 접어 둔다
+   🔒 요약하지 않는다. 제목은 점술부장이 단 「…」 그대로다 */
+function sjTitle(t){var m=/「([^」]+)」/.exec(String(t||'').trim().split('\n')[0]);return m?m[1]:'';}
+function sjParse(t){
+  var L=String(t||'').split('\n').filter(function(x){return !/^\s*[━─=]{4,}\s*$/.test(x);}),o={head:'',title:'',lead:[],sec:[]},cur=null;
+  while(L.length&&!L[0].trim())L.shift();
+  if(L.length&&!/^\s*■/.test(L[0])){o.head=L.shift().trim();o.title=sjTitle(o.head);if(o.title)o.head=o.head.replace('「'+o.title+'」','').replace(/[\s—·]+$/,'').replace(/—\s*—/,'—');}
+  L.forEach(function(x){var m=/^\s*■\s*(.*)$/.exec(x);
+    if(m){var c=/^([^:：]{1,16})[:：]\s*(.+)$/.exec(m[1]);cur={h:c?c[1].trim():m[1].trim(),b:c?[c[2]]:[]};o.sec.push(cur);}
+    else (cur?cur.b:o.lead).push(x);});
+  o.sec.forEach(function(x){x.b=x.b.join('\n').trim();x.k=/^(조심|주의(?!일)|최대 리스크|함정)/.test(x.h)?'care':/(점술 조언|할 일|하면 좋은 것)/.test(x.h)?'todo':'';});
+  o.lead=o.lead.join('\n').trim(); return o;
+}
+function sjBody(t){return sajuEsc(t).replace(/^【([^】]+)】/gm,'<b>$1</b>');}
+function sjDoc(t,all){
+  var o=sjParse(t),top=o.sec.filter(function(x){return x.k&&x.b;}),rest=o.sec.filter(function(x){return top.indexOf(x)<0;});
+  return '<div class="sjdoc">'+(o.title?'<div class="sjdt">'+sajuEsc(o.title)+'</div>':'')+(o.head?'<div class="sjdh">'+sajuEsc(o.head)+'</div>':'')
+    +(o.lead?'<div class="sjdl">'+sjBody(o.lead)+'</div>':'')
+    +(top.length?'<div class="sjdk">'+top.map(function(x){return '<div class="'+x.k+'"><b>'+sajuEsc(x.h)+'</b><div>'+sjBody(x.b)+'</div></div>';}).join('')+'</div>':'')
+    +rest.map(function(x){return x.b?'<details class="sjds"'+(all?' open':'')+'><summary><b>'+sajuEsc(x.h)+'</b><span>'+sajuEsc(x.b.replace(/\s+/g,' ').slice(0,90))+'</span></summary><div>'+sjBody(x.b)+'</div></details>':'<div class="sjdl">'+sajuEsc(x.h)+'</div>';}).join('')+'</div>';
+}
+function sjMon(ds){return addDays(ds,-((dowOf(ds)+6)%7));}   /* 주간 점괘는 월요일부터 */
+/* 고른 날이 든 주·달·해의 글 — 같은 날을 넓혀 가며 읽는다 */
+function sjAlso(){
+  var v=sjSel(),R=DB.saju.readings||{},K=[],r=sjRange(v);
+  if(SJ.unit==='day')K=['week:'+sjMon(v),'month:'+v.slice(0,7),'year:'+v.slice(0,4)];
+  else if(SJ.unit==='month')K=Object.keys(R).filter(function(k){return /^week:/.test(k)&&addDays(k.slice(5),6)>=r[0]&&k.slice(5)<=r[1];}).sort().concat('year:'+v.slice(0,4));
+  else K=Object.keys(R).filter(function(k){return k.indexOf('month:'+v)===0;}).sort();
+  return K.filter(function(k){return R[k]&&R[k].text;}).map(function(k){var d=k.split(':')[1],t=R[k].text;
+    var lab=/^week/.test(k)?(+d.slice(5,7))+'/'+(+d.slice(8))+' 주':/^month/.test(k)?(+d.slice(5,7))+'월':d+'년';
+    return '<details class="sec sjal" data-sjk="'+k+'"'+(SJ.open[k]?' open':'')+' ontoggle="SJ.open[this.dataset.sjk]=this.open"><summary><span>'+lab+'</span><b>'+sajuEsc(sjTitle(t)||sjParse(t).head)+'</b></summary>'+sjDoc(t)+'</details>';}).join('');
+}
+/* 글 찾기 — 날짜를 몰라도 낱말로. 넘겨짚지 않고 글자가 그대로 있는 것만 */
+function sjFind(q){
+  SJ.q=q; var el=document.getElementById('sjhits'); if(!el)return; q=String(q||'').trim();
+  if(q.length<1){el.innerHTML='';return;}
+  var R=DB.saju.readings||{},H=Object.keys(R).filter(function(k){return /^(day|week|month|year):/.test(k)&&R[k]&&String(R[k].text||'').indexOf(q)>=0;}).sort(function(a,b){return a.split(':')[1]<b.split(':')[1]?1:-1;});
+  el.innerHTML='<div class="mut">'+H.length+'편</div>'+H.slice(0,30).map(function(k){var t=String(R[k].text).replace(/\s+/g,' '),i=t.indexOf(q),d=k.split(':')[1];
+    return '<button data-k="'+k+'" onclick="sjHit(this.dataset.k)"><b>'+d+(/^week/.test(k)?' 주':'')+'</b> '+sajuEsc(t.slice(Math.max(0,i-24),i))+'<mark>'+sajuEsc(q)+'</mark>'+sajuEsc(t.slice(i+q.length,i+q.length+44))+'</button>';}).join('')+(H.length>30?'<div class="mut">최근 30편만 보인다</div>':'');
+}
+function sjHit(k){var d=k.split(':')[1];if(/^week/.test(k))SJ.open[k]=true;sjPick(d);var e=/^week/.test(k)?document.querySelector('[data-sjk="'+k+'"]'):document.querySelector('.sjread');if(e)e.scrollIntoView({block:'nearest'});}
 function sjCascade(){
   var ig=DB.saju.ilgan, t=todayStr(), P=sjYMD(), v=sjSel();
   var curY=+t.slice(0,4);
-  var out='<div class="sec sjcas"><div class="bkhd"><span class="subhd2">🗓 명리 시간축</span>'
-    +'<span class="mut" style="font-size:12px">칸을 고르면 「예측과 검증」이 그 기간으로 바뀐다 · 기본값은 오늘</span></div>';
+  var out='<div class="sec sjcas">'
+    +'<input id="sjq" class="sjq" type="search" placeholder="글 찾기 — 예: 甲庚충, 설명회, 돈" value="'+sajuEsc(SJ.q||'').replace(/"/g,'&quot;')+'" oninput="sjFind(this.value)"><div id="sjhits" class="sjhits"></div>';
 
   /* 연 — 올해 기준 앞뒤 */
   var ys='';
-  for(var y=curY-6;y<=curY+6;y++){
+  for(var y=curY-4;y<=curY+5;y++){
     var gz=seunGZ(y), st=sjState(''+y);
     ys+='<div class="sjc'+(v.slice(0,4)===String(y)&&SJ.unit==='year'?' on':'')+(y===curY?' now':'')
       +'" onclick="sjPick(\''+y+'\')" title="'+mdEsc(y+' 세운 '+gz+' · '+st.lab)+'">'
@@ -12394,15 +12458,16 @@ function sjCascade(){
   for(var d=1;d<=dim;d++){
     var dd=String(d).padStart(2,'0'), dkey=P.y+'-'+String(P.m).padStart(2,'0')+'-'+dd;
     var df=dayFlags(P.y,P.m,d), vd=dayVerdict(df);
-    var isT=(dkey===t);
+    var isT=(dkey===t), rt=((DB.saju.readings||{})['day:'+dkey]||{}).text, ti=sjTitle(rt);
+    if(d===1)for(var bl=0;bl<dowOf(dkey);bl++)ds+='<span class="sjbl"></span>';
     ds+='<div class="sjc day'+(v===dkey&&SJ.unit==='day'?' on':'')+(isT?' now':'')
       +'" onclick="sjPick(\''+dkey+'\')" title="'+mdEsc(dkey+' '+df.gz+' · '+vd.label
-        +(df.flags.length?' · '+df.flags.map(function(f){return f.d;}).join('·'):''))+'">'
+        +(df.flags.length?' · '+df.flags.map(function(f){return f.d;}).join('·'):'')+(ti?' · '+ti:''))+'">'
       +'<div class="cn">'+d+'</div><div class="cg">'+df.gz+'</div>'
-      +'<div class="cf '+vd.k+'">'+vd.mark+'</div></div>';
+      +'<div class="cf '+vd.k+'">'+vd.mark+'</div>'+(ti?'<div class="ct">'+sajuEsc(ti)+'</div>':'')+'</div>';
   }
   out+='<div class="sjlab">일運 <span class="mut" style="font-weight:600">'+P.y+'-'
-     +String(P.m).padStart(2,'0')+'</span></div><div class="sjrow">'+ds+'</div>';
+     +String(P.m).padStart(2,'0')+'</span></div><div class="sjwd">'+DOW_KO.map(function(x){return '<span>'+x+'</span>';}).join('')+'</div><div class="sjrow sjcal">'+ds+'</div>';
 
   /* 🔒 ④ 고른 칸의 해석은 **바로 여기 펼친다**. 💬 를 없앴다.
      로한: 「날짜를 누르면 말풍선 아이콘 없애버리고 그 날짜의 내용과 말풍선 내용이 한번에 뜨게」.
@@ -12411,15 +12476,50 @@ function sjCascade(){
   if(SJ.unit==='year'){key2='year:'+v;gz2=seunGZ(+v);lbl=v+'년 세운';}
   else if(SJ.unit==='month'){key2='month:'+v;gz2=sjPillars(P.y,P.m,15).month;lbl=v+' 월운';}
   else {var dfx=dayFlags(P.y,P.m,P.d||1);gz2=dfx.gz;key2='day:'+v;lbl=v+' 일진';fl2=dfx;}
-  var rd=(DB.saju.readings||{})[key2];
-  out+='<div class="sjnow">고른 기간 <b>'+mdEsc(gz2)+'</b> <span class="mut">'+mdEsc(lbl)
+  /* 📖 v5.39 — 글은 옆 칸(sjReader)에서 읽는다 */
+  SJ.now={lbl:lbl,key:key2,gz:gz2,fl:fl2};
+  return out+'</div>';
+}
+function sjSub(){var k=DB.ui&&DB.ui.sjSub;return ['time','fc','natal','daeun'].indexOf(k)>=0?k:'time';}
+function sjSetSub(k){DB.ui=DB.ui||{};DB.ui.sjSub=k;save();renderSaju();}
+function sjPerLab(v){return v.length===4?v+'년':v.slice(0,4)+'년 '+(+v.slice(5,7))+'월';}
+/* 예측이 있는 기간만 세운다 — 빈 칸 열두 개에서 찾지 않게. 이번 달은 없어도 넣는다 */
+function sjPeriods(){
+  var t=todayStr(),seen={},cur=sjBoxSel(),K=[];
+  (SJ.fc||[]).forEach(function(f){if(f.status==='draft'||(f.period_type!=='month'&&f.period_type!=='year'))return;
+    var k=f.period_type==='year'?f.target_start.slice(0,4):f.target_start.slice(0,7);if(!seen[k]||f.version>seen[k].version)seen[k]=f;});
+  [t.slice(0,7),cur].forEach(function(k){if(!seen[k])seen[k]=null;});
+  K=Object.keys(seen).sort(function(a,b){return a<b?1:-1;});
+  return '<div class="sec sjper"><h4>기간</h4>'+K.map(function(k){var f=seen[k],r=sjRange(k),e=f?(SJ.ev[f.id]||[]):[];
+    var st=!f?'예측 없음':e.length?'채점됨':r[1]<t?'채점 대기':r[0]<=t?'진행 중':'예정';
+    return '<button class="'+(k===cur?'on':'')+'" onclick="sjPick(\''+k+'\')"><b>'+sjPerLab(k)+'</b><small>'+st+'</small>'+(f&&sjTitle(f.content)?'<span>'+sajuEsc(sjTitle(f.content))+'</span>':'')+'</button>';}).join('')+'</div>';
+}
+function sjNoText(what){return '<div class="mut">아직 저장된 글이 없다 — Claude 에게 <b>「'+what+'」</b> 라고 하면 여기 저장된다.</div>';}
+function sjNatalPane(){
+  var S=DB.saju,N=S.natal,ig=S.ilgan,R=S.readings||{},nt=R.natal,life=R['life-overview'];
+  var P=[['연주',N.year],['월주',N.month],['일주 (나)',N.day],['시주',N.hour]];
+  return '<div class="sjsplit nat"><div class="sec"><h4>🔮 총운 <span class="mut">'+mdEsc(S.gyeok||'')+' · 공망 '+mdEsc((S.gongmang||[]).join(''))+'</span></h4>'
+    +'<div class="sjpil">'+P.map(function(x,i){var g=x[1];return '<div'+(i===2?' class="me"':'')+'><small>'+x[0]+'</small><b>'+g[0]+'</b><b>'+g[1]+'</b><small>'+(i===2?'나':sipsin(ig,g[0]))+' · '+jiSipsin(ig,g[1])+'</small></div>';}).join('')+'</div>'
+    +(nt?sjDoc(nt.text,true):sjNoText('원국 해석해줘'))+'</div>'
+    +'<div class="sec"><h4>🧭 인생 총운</h4>'+(S.story?'<div class="sjdl">'+sjBody(S.story)+'</div>':'')+(life?sjDoc(life.text):S.story?'':sjNoText('인생 총운 스토리 써줘'))+'</div></div>';
+}
+function sjDaeunPane(){
+  var S=DB.saju,ig=S.ilgan,R=S.readings||{},cd=sajuCurDaeun(),L=S.daeun.list,sel=+(SJ.dn||cd.from),x=L.filter(function(a){return a[0]===sel;})[0]||L[0];
+  var rd=R['daeun:'+x[0]],life=(R['life-overview']||{}).text,more=life?sjParse(life).sec.filter(function(a){return a.h.indexOf(x[1]+' 대운')>=0;}):[];
+  return '<div class="sjsplit fc"><div class="sec sjper"><h4>대운 흐름</h4>'+L.map(function(a){var now=a[0]===cd.from;
+      return '<button class="'+(a[0]===x[0]?'on':'')+'" onclick="SJ.dn='+a[0]+';renderSaju()"><b>'+a[1]+'</b><small>'+a[0]+'~'+(a[0]+9)+'세'+(now?' · 지금':'')+'</small><span>'+sipsin(ig,a[1][0])+'·'+jiSipsin(ig,a[1][1])+'</span></button>';}).join('')+'</div>'
+    +'<div class="sec"><h4>'+x[1]+' 대운 <span class="mut">'+x[0]+'~'+(x[0]+9)+'세'+(x[0]===cd.from?' · 지금 만 '+cd.age+'세':'')+'</span></h4>'+(rd?sjDoc(rd.text):more.length?'':sjNoText(x[0]+'세 대운 '+x[1]+' 평가해줘'))
+    +more.map(function(a){return '<div class="sjmore"><b>'+sajuEsc(a.h)+'</b><div class="sjdl">'+sjBody(a.b)+'</div></div>';}).join('')+'</div></div>';
+}
+function sjReader(){
+  var n=SJ.now||{},ig=DB.saju.ilgan,rd=(DB.saju.readings||{})[n.key],gz2=n.gz,fl2=n.fl;
+  return '<div class="sec sjrd"><div class="sjnow">고른 기간 <b>'+mdEsc(gz2)+'</b> <span class="mut">'+mdEsc(n.lbl)
      +' · '+sipsin(ig,gz2[0])+'·'+jiSipsin(ig,gz2[1])+'</span>'
      +(fl2&&fl2.flags.length?'<span class="mut">· '+mdEsc(fl2.flags.map(function(f){return f.d;}).join('·'))+'</span>':'')
-     +(fl2?dayVerdictBadge(fl2):'')+'</div>'
-     +(rd?'<div class="sjread">'+sajuEsc(rd.text)
-          +'<div class="mut" style="font-size:12px;margin-top:8px">Claude 해석 · 저장 '+mdEsc(rd.savedAt||'')+'</div></div>'
-        :'<div class="sjread none">이 기간 해석이 아직 없다 — Claude 에게 <b>「'+mdEsc(lbl)+' 평가해줘」</b> 라고 하면 여기 저장된다.</div>');
-  return out+'</div>';
+     +(fl2?dayVerdictBadge(fl2):'')+(sjSel()===todayStr()?'':'<button class="ghost sm" style="margin-left:auto" onclick="sjPick(todayStr())">오늘로</button>')+'</div>'
+     +(rd?'<div class="sjread">'+sjDoc(rd.text)+'<div class="mut sjsv">Claude 해석 · 저장 '+mdEsc(rd.savedAt||'')+'</div></div>'
+        :'<div class="sjread none">이 기간 해석이 아직 없다 — Claude 에게 <b>「'+mdEsc(n.lbl)+' 평가해줘」</b> 라고 하면 여기 저장된다.</div>')
+   +'</div>'+sjAlso();
 }
 function sjLoad(){
   if(!USER||!SB.from||SJ.loading)return;
@@ -12544,7 +12644,14 @@ function sjBox(){
           +(SJ_JUDGED[k]?'':'<span class="mut" title="대조할 기록이 없어 판정하지 않는다"> 관찰</span>')+'</div>'
           +'<div class="sjav">'+mdEsc(String(st[k]))+'</div></div>';}).join('')+'</div>';
     }
-    one+='<div class="sjtext">'+mdEsc(f.content||'')+'</div>';
+    /* 📖 v5.39 — 영역이 목록(areas)으로 들어온 예측. 전엔 이름표(재물·공부…)만 찾아서 「틀리는 조건」이 화면에 안 나왔다 */
+    var ar=st&&Array.isArray(st.areas)?st.areas.filter(function(x){return x&&x.area;}):[];
+    if(ar.length)one+='<div class="sjcl">'+ar.map(function(x){var e=ended?ev.filter(function(y){return y.area===x.area;})[0]:null,V=e?(SJ_VERDICT[e.verdict]||{l:e.verdict,c:'mut'}):null,cal=e&&e.known_overlap==='full';
+        return '<div><div class="sjch"><b>'+mdEsc(x.area)+'</b>'+(x.confidence?'<span class="mut">확신 '+mdEsc(String(x.confidence))+'</span>':'')+(V?'<span class="sjvd '+(cal?'mut':V.c)+'">'+V.l+(cal?' 달력':'')+'</span>':'')+'</div>'
+          +'<div class="sjav">'+mdEsc(String(x.claim||''))+'</div>'+(stNorm2(x.falsify)?'<details><summary>틀리는 조건</summary><div class="sjav">'+mdEsc(String(x.falsify))+'</div></details>':'')
+          +(stNorm2(x['근거요지'])?'<details><summary>근거</summary><div class="sjav">'+mdEsc(String(x['근거요지']))+'</div></details>':'')+'</div>';}).join('')+'</div>'
+      +(Array.isArray(st.excluded)&&st.excluded.length?'<details class="sjds"><summary><b>채점에서 뺀 것</b><span>'+mdEsc(st.excluded.map(function(x){return x.area;}).join(' · '))+'</span></summary><div>'+st.excluded.map(function(x){return '<b>'+mdEsc(x.area)+'</b> '+mdEsc(x.why||'');}).join('\n')+'</div></details>':'');
+    one+=ar.length?'<details class="sjds"><summary><b>예측문 전문</b><span>'+mdEsc(sjTitle(f.content))+'</span></summary><div class="sjtext">'+mdEsc(f.content||'')+'</div></details>':'<div class="sjtext">'+mdEsc(f.content||'')+'</div>';
     if(stNorm2(f.basis))one+='<div class="sjsub"><b>근거로 삼은 기록</b> — '+mdEsc(f.basis)+'</div>';
     /* ⚖ 담당 방과 어긋나는 지점 — 설계 §0: 덮어쓰지 않고 드러낸다. 최종 판단은 로한이 */
     if(stNorm2(f.conflict))one+='<div class="sjconf">⚖ <b>담당 방과 어긋나는 점</b><br>'+mdEsc(f.conflict)
@@ -12619,11 +12726,9 @@ function sjBox(){
   }
 
   return '<div class="sec">'
-   +'<div class="bkhd"><span class="subhd2">🔮 예측과 검증 <span class="mut" style="font-size:12px">'
-     +mdEsc(v)+(SJ.unit==='day'?' <span style="font-size:12px">(고른 날이 속한 달)</span>':'')+'</span></span>'
-     +'<span class="seg sjunit"><button class="'+(SJ.unit==='year'?'on':'')+'" onclick="sjSetUnit(\'year\')">연운</button>'
-     +'<button class="'+(SJ.unit==='month'?'on':'')+'" onclick="sjSetUnit(\'month\')">월운</button>'
-     +'<button class="'+(SJ.unit==='day'?'on':'')+'" onclick="sjSetUnit(\'day\')">일운</button></span></div>'
+   +'<div class="bkhd"><span class="subhd2"><span>'
+     +sjPerLab(v)+(SJ.unit==='day'?' <span style="font-size:12px">(고른 날이 속한 달)</span>':'')+'</span></span>'
+     +'</div>'
    +(SJ.err?'<div class="stnudge" style="margin-bottom:8px">⚠️ '+mdEsc(SJ.err)+'</div>':'')
    +'<div class="sjflow">'
      +'<div class="sjstep one">'+one+'</div>'
@@ -14276,22 +14381,22 @@ function renderSaju(){
   var tabs=pf('saju',{
       status:(S.birth&&S.birth.solar?S.birth.solar+' · ':'')+'일간 '+_ig+(SAJU_OH[_ig]?'('+SAJU_OH[_ig]+')':'')+(S.gyeok?' · '+S.gyeok:'')+(S.gongmang?' · 공망 '+S.gongmang.join(''):'')
         +' · <span class="mut">예언이 아니라 구조적 렌즈</span>',
-      l1:uiTabs(sjTabsDef(),sjTab(),"sjSetTab('%')",'logtabs')});
+      l1:uiTabs(sjTabsDef(),sjTab(),"sjSetTab('%')",'logtabs'),
+      cond:sjTab()==='main'?uiSeg([{k:'time',label:'명리 시간축'},{k:'fc',label:'예측과 검증'},{k:'natal',label:'총운'},{k:'daeun',label:'대운'}],sjSub(),"sjSetSub('%')",'sjsub'):''});
   if(sjTab()==='summit'){document.getElementById('v-saju').innerHTML=tabs+renderSummit();return;}
   if(sjTab()==='tojeong'){document.getElementById('v-saju').innerHTML=tabs+renderTojeong();return;}
   if(sjTab()==='tarot'){document.getElementById('v-saju').innerHTML=tabs+renderTarot();return;}
-  var _pil=function(l,g){return '<span class="sjpl"><small>'+l+'</small><b>'+g+'</b></span>';};
-  document.getElementById('v-saju').innerHTML=tabs
-   +'<div class="sec sjtop"><h4>🔮 총운'+bub('natal','🔮 총운 · 인생 총운')+'</h4><div class="sjps">'+_pil('연주',N.year)+_pil('월주',N.month)+_pil('일주 (나)',N.day)+_pil('시주',N.hour)+'</div>'
-   +'<div class="sjdn"><span class="mut">대운 흐름</span>'+S.daeun.list.map(function(x){var on=cd.from===x[0];
-      return '<span class="sjd'+(on?' on':'')+'" title="'+sipsin(ig,x[1][0])+'·'+jiSipsin(ig,x[1][1])+'"><small>'+x[0]+'~</small><b>'+x[1]+'</b>'+bub('daeun:'+x[0],x[0]+'세 대운 '+x[1])+'</span>';}).join('')
-   +'<span class="mut">현재 대운 '+cd.gz+' · 만 '+cd.age+'세 · '+sipsin(ig,cd.gz[0])+'·'+jiSipsin(ig,cd.gz[1])+'</span></div></div>'
-   /* 🔒 v4.29 — 읽는 순서대로 쌓는다(로한 지시).
-      ① 총운·대운(평생 안 바뀌는 기준)  ② 🗓 시간축에서 **고르고**  ③ 그 기간의 예측·검증.
-      전엔 예측·검증이 시간축보다 위에 있어 **고르고 나서 위로 올라가 봐야** 했다.
-      🔒 「🧭 인생 총운」 긴 섹션은 지웠다 — 총운 말머리 💬 안으로 들어갔다.
-         평생 한 번 쓰는 글이 매번 화면 끝을 차지할 이유가 없다. */
-   +'<div class="sjsplit"><div>'+sjCascade()+'</div><div>'+sjBox()+sjWeekBox()+'</div></div>';
+  /* 🧭 v5.39 — 사주 탭 밑에 가로 하위 탭(로한 12/23). 한 화면에 다 늘어놓지 않는다.
+     🔒 네 칸을 다 그려 두고 고른 것만 보인다 — 고른 기간(sjSel)은 시간축과 예측이 함께 쓴다 */
+  var sub=sjSub(), pane=function(k,h){return '<div class="sjpane'+(sub===k?'':' pfoff')+'" data-p="'+k+'">'+h+'</div>';};
+  var cas=sjCascade();
+  document.getElementById('v-saju').innerHTML=tabs+'<div class="sjbody">'
+    +pane('time','<div class="sjsplit"><div>'+cas+'</div><div>'+sjReader()+'</div></div>')
+    +pane('fc','<div class="sjsplit fc"><div>'+sjPeriods()+'</div><div>'+sjBox()+sjWeekBox()+'</div></div>')
+    +pane('natal',sjNatalPane())+pane('daeun',sjDaeunPane())+'</div>';
+  if(SJ.q)sjFind(SJ.q);
+  /* 가로로 미는 줄(폰)은 고른 칸·지금 칸이 보이게 */
+  document.querySelectorAll('#v-saju .sjrow').forEach(function(r){var c=r.querySelector('.on')||r.querySelector('.now');if(c&&r.scrollWidth>r.clientWidth)r.scrollLeft=c.offsetLeft-r.offsetLeft-r.clientWidth/2+c.offsetWidth/2;});
 }
 
 /* ====== 목표·루틴 엔진 (v6.0) ======
@@ -17505,7 +17610,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.38';
+var APP_VERSION='5.39';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -17519,6 +17624,7 @@ function footWho(){
    예: 기능 추가 v1.0 → v1.1, 그 뒤 세부 수정 v1.1 → v1.11 → v1.12.
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 var CHANGELOG=[
+  {v:'5.39',date:'2026-12-23',note:'<b>📖 사주 — 읽는 자리를 새로.</b> 사주 탭 밑에 가로 하위 탭 넷(명리 시간축 · 예측과 검증 · 총운 · 대운). 날짜 줄을 달력으로 바꾸고 칸마다 그 날 제목을 적었다. 글은 제목 · 조심할 것 · 할 일이 먼저 나오고 풀이는 마디별로 접힌다. 고른 날이 든 주 · 달 · 해의 글이 바로 아래 이어진다(<b>주간 점괘는 그동안 화면에 없었다</b>). 낱말로 글을 찾는다. 예측마다 「틀리는 조건」이 보인다.'},
   {v:'5.38',date:'2026-12-23',note:'<b>🩸 피검사 「한눈에」.</b> 표에서 찾던 것을 먼저 보여 준다 — 지금 벗어난 것 · 돌아온 것 · 벗어난 뒤 다시 재지 않은 것, 지표마다 최근 흐름 그림과 지난 값. 전체 표는 옆 탭 그대로. 보험 계약은 넓은 화면에서 두 단, 머리말에서 같은 숫자를 되풀이하던 것을 걷었다. <b>🔮 사주</b> 는 원국·대운을 한 줄로 줄이고 시간축과 예측을 나란히 놓았다 — 고르면 옆에서 바로 읽는다.'},
   {v:'5.37',date:'2026-12-23',note:'<b>☀️ 데일리 — 「오늘」 칸을 늘 오른쪽에.</b> 식사와 루틴을 서랍을 열지 않고 그 자리에서 적는다. 쓴 돈과 안 적은 날도 거기 있다. 날짜를 누르면 같은 자리가 그 날 표로 바뀐다. 주간 기둥에는 식사와 쓴 돈이 들어갔고, 하나도 체크하지 않은 날의 ✗ 줄은 「기록 없음」 한 줄로 접었다.'},
   {v:'5.36',date:'2026-12-23',note:'<b>🧭 화면 뼈대를 다시 짰다.</b> 로한: <i>「페이지가 다 똑같잖아 · 식비 칸이 이렇게 넓을 필요가 있냐」</i> — 옆 메뉴 22줄을 9개로 묶고 같은 묶음은 제목 줄에서 오간다. 숫자는 상자를 벗고 글자만큼만 자리를 쓴다. 가계부 과목 세 칸은 「어디에 썼나」 목록이 됐다 — 누르면 달력에 그 과목만 남는다. 현황판·목표·계좌·세무·체성분·업무는 넓은 화면에서 두세 단.'},
