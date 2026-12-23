@@ -18,8 +18,9 @@ description: 로한북 데이터(가계부 거래·계좌·예산·학습 단어
 ## actor 와 권한
 | actor | 쓸 수 있는 키 |
 |---|---|
-| 생활사 | transactions · accounts · cards · debts · budgets · tax · taxParams · netSnapshots · categories · items · insurance/* |
-| 순환기 | health/* · healthPeople |
+| 생활사 | transactions · accounts · cards · debts · budgets · budgetsM · budgetNote · tax · taxParams · netSnapshots · categories · items · insurance/* |
+| 내과 (옛 이름 순환기도 된다) | health/* · healthPeople |
+| 외과 | health/rest · healthPeople |
 | 학습 | study/* (words · sents · units · drills · errors · pomos · tests · strategy · rest) |
 | 사주 | saju/* (readings · rest) |
 | 수연 | saju/tarot (타로 리딩 — 핸드오프 id 74) |

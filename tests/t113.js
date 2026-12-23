@@ -48,7 +48,8 @@ const FAKE=()=>{
   const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
   await p.route('**/*supabase*',r=>r.abort());
   await p.goto('file://'+file);await p.waitForTimeout(2500);
-  await p.evaluate(()=>{gotoTab('study');});await p.waitForTimeout(400);
+  await p.evaluate(()=>{hjView('n4');gotoTab('study');});  /* v5.33 — 결산은 「📦 N4 보관」 안에 있다 */
+  await p.waitForTimeout(400);
   const tabs=()=>p.evaluate(()=>[...document.querySelectorAll('#v-study .logtabs > *')].map(e=>e.textContent.trim()).join('|'));
   const R1=await p.evaluate(()=>({tabs:[...document.querySelectorAll('#v-study .logtabs > *')].map(e=>e.textContent.trim()).join('|'),
     rt:!!document.querySelector('#v-study .rtg'),head:(document.querySelector('#v-study .sthead')||{}).textContent||''}));
@@ -72,9 +73,10 @@ const FAKE=()=>{
   const R4=await p.evaluate(async()=>{DB.ui.dailyTab='study';gotoTab('daily');await new Promise(z=>setTimeout(z,400));
     const q=[...document.querySelectorAll('.dquick button')].map(e=>e.textContent).join('|');
     const st=!!document.querySelector('[data-dtab="study"]'), tab=dailyTab();
-    [...document.querySelectorAll('.dquick button')].find(e=>/목록 암기/.test(e.textContent)).click();await new Promise(z=>setTimeout(z,400));
-    return {q,st,tab,go:stTab(),rows:document.querySelectorAll('#v-study .stlr').length};});
-  ok('R4 데일리 — 📋 목록 암기 바로가기 · 학습 칸 숨김',/📋 목록 암기/.test(R4.q)&&!/드릴/.test(R4.q)&&!R4.st&&R4.tab==='routine',JSON.stringify(R4));
+    [...document.querySelectorAll('.dquick button')].find(e=>/행정사 드릴/.test(e.textContent)).click();await new Promise(z=>setTimeout(z,400));
+    const hj=hjOn()&&hjTab()==='drill';dailyGo('list');await new Promise(z=>setTimeout(z,400));
+    return {hj,q,st,tab,go:stTab(),rows:document.querySelectorAll('#v-study .stlr').length};});
+  ok('R4 데일리 — 📘 행정사 드릴 바로가기(v5.33) · 학습 칸 숨김',R4.hj&&/📘 행정사 드릴/.test(R4.q)&&!/🈶/.test(R4.q)&&!R4.st&&R4.tab==='routine',JSON.stringify(R4));
   ok('R4 바로가기 → 목록 탭',R4.go==='list'&&R4.rows===2,JSON.stringify(R4));
   const R5=await p.evaluate(async()=>{window.__S.keys=[];
     [...document.querySelectorAll('#v-study button')].find(e=>/N4 학습 도구/.test(e.textContent)).click();await new Promise(z=>setTimeout(z,300));

@@ -198,8 +198,8 @@ const OUTACT=417060+256060+177040+116000+101070+50060+35010+34050+18040+12000;  
     (await p.evaluate(()=>DB.budgetsM['2026-08']['식비']))===249030);
  /* 🔒 기준을 바꾸면 **굳지 않은 지난 달**은 옛 값으로 자동으로 굳는다 —
     버튼을 누르게 만들면 안 누르고, 그럼 과거가 또 사라진다 */
- ok('G6 굳지 않았던 지난 달(7월)이 옛 값으로 자동 고정된다',
-    (await p.evaluate(()=>DB.budgetsM['2026-07']&&DB.budgetsM['2026-07']['식비']))===249030,
+ ok('G6 2026-09 이전(7월)은 굳히지 않는다 — 이관 이력에 지금 예산이 박히면 거짓이다(v5.32 · 굳는 쪽은 t114)',
+    (await p.evaluate(()=>!!(DB.budgetsM&&DB.budgetsM['2026-07'])))===false,
     JSON.stringify(await p.evaluate(()=>Object.keys(DB.budgetsM||{}))));
  ok('G7 이번 달은 안 굳힌다 — 진행 중이라 기준을 따라가야 한다',
     (await p.evaluate(()=>!!(DB.budgetsM&&DB.budgetsM['2026-09'])))===false);
