@@ -105,6 +105,7 @@ const STATE={schemaVersion:7,goals:[],routines:[],checks:{},rewards:[],rewardCar
  const pick=async(v)=>{await p.evaluate(x=>sjPick(x),v);await p.waitForTimeout(350);};
 
  /* ── A) 세로 시간축 — 🔒 EMR 과 정반대다 ── */
+ await p.evaluate(()=>sjSetSub('fc'));await p.waitForTimeout(200);   /* v5.39 하위 탭 */
  ok('A1 명식·대운은 그대로 있다',/총운/.test(await txt())&&/대운 흐름/.test(await txt()));
  ok('A2 예측과 검증 칸이 있다',/예측과 검증/.test(await txt()));
  /* 🔒 세로여야 한다 — 단계들이 위에서 아래로 쌓인다 */
@@ -252,17 +253,11 @@ const STATE={schemaVersion:7,goals:[],routines:[],checks:{},rewards:[],rewardCar
  ok('L2 날짜를 골라도 예측칸은 그 달을 본다',
     (await p.evaluate(()=>sjBoxSel()))===td.slice(0,7),await p.evaluate(()=>sjBoxSel()));
  ok('L3 어느 기간을 보는지 머리에 적는다',/고른 날이 속한 달/.test(await txt()));
- /* ② 읽는 순서 — 총운·대운 → 시간축 → 예측·검증 */
- const ord=await p.evaluate(()=>{
-   const c=document.querySelector('#v-saju .sjcas'), f=document.querySelector('#v-saju .sjflow');
-   const d=[...document.querySelectorAll('#v-saju .sec')].find(e=>/대운 흐름/.test(e.textContent));
-   if(!c||!f||!d)return null;
-   return {daeun:Math.round(d.getBoundingClientRect().top),
-     cas:Math.round(c.getBoundingClientRect().top),fc:Math.round(f.getBoundingClientRect().top)};});
- ok('L4 대운 → 시간축 → 예측검증 순서다',
-    ord&&ord.daeun<ord.cas&&ord.cas<ord.fc,JSON.stringify(ord));
+ /* ② v5.39 — 하위 탭 넷. 고른 것 하나만 보인다(로한 12/23) */
+ const ord=await p.evaluate(()=>['time','fc','natal','daeun'].map(k=>{sjSetSub(k);return [...document.querySelectorAll('#v-saju .sjpane')].filter(x=>x.offsetParent).map(x=>x.dataset.p).join();}));
+ ok('L4 하위 탭을 고르면 그 칸만 보인다',ord.join('/')==='time/fc/natal/daeun',JSON.stringify(ord));
  /* ① 인생 총운은 맨 아래 섹션이 아니라 총운 💬 모달 안 */
- ok('L5 맨 아래 인생 총운 섹션이 없다',!/🧭 인생 총운/.test(await txt()));
+ ok('L5 인생 총운은 「총운」 탭에만 있다',await p.evaluate(()=>{sjSetSub('time');return [...document.querySelectorAll('#v-saju .sjpane')].filter(x=>/🧭 인생 총운/.test(x.textContent)).map(x=>x.dataset.p).join()==='natal';}));
  await p.evaluate(()=>{DB.saju.story='인생 총운 스토리 본문이다.';
    DB.saju.readings=DB.saju.readings||{};DB.saju.readings['natal']={text:'원국 해석 본문.',savedAt:'2026-08-13'};
    sajuRead('natal','총운');});
