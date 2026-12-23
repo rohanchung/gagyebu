@@ -132,7 +132,7 @@ return {top:document.querySelector('#v-daily .dtd').textContent,
 
   /* ── G 모바일 대조표 ── */
   {const {ctx,p,errs}=await open({width:390,height:844},true);
-   await p.click('.m[data-v="cashflow"]');await p.waitForTimeout(300);
+   await p.evaluate(()=>gotoTab("cashflow"));await p.waitForTimeout(300);
    const G=await p.evaluate(()=>{const n=document.querySelector('.recrow:not(.rchd) .rc-n b');const R=n.getBoundingClientRect();
      const lh=parseFloat(getComputedStyle(n).lineHeight)||16;
      return {h:Math.round(R.height),lh,hs:document.documentElement.scrollWidth>document.documentElement.clientWidth};});

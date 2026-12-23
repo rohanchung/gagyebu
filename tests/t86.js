@@ -105,8 +105,8 @@ const FAKE=()=>{
   const p2=await ctx2.newPage();await p2.route('**/*supabase*',r=>r.abort());
   await p2.goto('file://'+file);await p2.waitForTimeout(2500);
   const T=await p2.evaluate(()=>{document.documentElement.classList.add('tch');document.querySelector('.side .m[data-v="work"]').click();
-    const b=document.querySelector('#v-work .wkfab').getBoundingClientRect();return {pos:getComputedStyle(document.querySelector('#v-work .wkfab')).position,r:innerWidth-b.right,bt:innerHeight-b.bottom,ov:document.documentElement.scrollWidth>innerWidth+1};});
-  ok('T1 터치 기기 — [+ 업무]가 오른쪽 아래 · 가로 넘침 없음',T.pos==='fixed'&&T.r<40&&T.bt<40&&!T.ov,JSON.stringify(T));
+    const b=document.querySelector('#v-work .wkfab').getBoundingClientRect();return {pos:getComputedStyle(document.querySelector('#v-work .wkfab')).position,r:innerWidth-b.right,bt:innerHeight-b.bottom,gap:document.getElementById('bnav').getBoundingClientRect().top-b.bottom,ov:document.documentElement.scrollWidth>innerWidth+1};});
+  ok('T1 터치 기기 — [+ 업무]가 오른쪽 아래 · 가로 넘침 없음',T.pos==='fixed'&&T.r<40&&T.bt<90&&T.gap>=4&&!T.ov,JSON.stringify(T));
   await ctx2.close();
  }catch(e){fail++;bad.push('예외 '+e.message);}finally{await b.close();}
  console.log('t86 '+pass+'/'+(pass+fail)+(bad.length?'\n  ✗ '+bad.join('\n  ✗ '):''));process.exit(fail?1:0);

@@ -894,7 +894,7 @@ async function boot(st){
    await p.evaluate(()=>stDrillClose());await p.waitForTimeout(250);
    ok('T6 한 세트 기본 20(v5.03 세트 크기 단추)',
       (await p.evaluate(()=>{const b=document.querySelector('#v-study .dsetn button.on');return b?b.textContent:'';}))==='20');
-   await p.click('.m[data-v="daily"]');await p.waitForTimeout(500);
+   await p.evaluate(()=>gotoTab("daily"));await p.waitForTimeout(500);
    ok('T7 데일리 진입점도 20문항',
       (await p.$eval('#v-daily',e=>e.textContent)).indexOf('20문항')>=0);
    ok('T8 에러 0',errs.length===0,errs.join('|'));
