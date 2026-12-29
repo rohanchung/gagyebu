@@ -1,5 +1,5 @@
 /* t115 — 📘 행정사 1판 (v5.33 · 지시서 id 103 · 기획 id 114)
-   🔒 A 학습 첫 화면 = 행정사 세 탭 · N4 보관으로 갔다 온다  B 출제 순서  C 1차 간격·졸업·애매  D 2차 사다리(지시서 v2 A·B)
+   🔒 A 학습 첫 화면 = 행정사 네 탭 · N4 보관으로 갔다 온다  B 출제 순서  C 1차 간격·졸업·애매  D 2차 사다리(지시서 v2 A·B)
       E 빈칸 채점 관대함(숫자는 안 봐준다)  F 끊겨도 기기에 남고 이어 보낸다  G 책 오답 30문항  H 폭 360·1024  Z 에러 0
    🔒 문항·카드는 전부 지어낸 것이다 — 교재 원문을 여기에 넣지 않는다 */
 const {chromium}=require('playwright');const path=require('path');
@@ -35,6 +35,7 @@ const FAKE=()=>{
       return Promise.resolve({data,error:null}).then(a,b);}};return o;}
   function rpc(fn,args){
     if(fn==='hj_pull')return Promise.resolve(window.__HJ.fail?{data:null,error:{message:'가짜 끊김'}}:{data:JSON.parse(JSON.stringify(window.__HJ.d)),error:null});
+    if(fn==='hj_read')return Promise.resolve(window.__HJ.fail?{data:null,error:{message:'가짜 끊김'}}:{data:args.p_subj==='행정법'?[{id:'a0',path:['첫편','가','논점'],kind:'개념',title:'가짜 노드',body:'파란우산 이야기',source:'가짜 1쪽',years:[2020]},{id:'a1',path:['둘째편','다'],kind:'판례',title:'다른 노드',body:'초록모자 이야기'}]:[],error:null});
     if(fn==='hj_log'){if(window.__HJ.off)return Promise.resolve({error:{message:'가짜 끊김'}});args.p_rows.forEach(x=>window.__HJ.got.push(x));return Promise.resolve({data:{ok:true},error:null});}
     if(fn==='hj_book'){if(window.__HJ.off)return Promise.resolve({error:{message:'가짜 끊김'}});window.__HJ.books.push(args);return Promise.resolve({data:{ok:true},error:null});}
     if(fn==='hj_report'){window.__HJ.reps.push(args);return Promise.resolve({data:{ok:true},error:null});}
@@ -63,13 +64,43 @@ const FAKE=()=>{
     ok('H '+n+' '+w+' — 옆으로 안 넘침 · 단추 44 · 글자 12',o.over<=0&&o.in<=0&&!o.small.length&&!o.tiny,JSON.stringify(o));
     if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/hj_'+n+'_'+w+'.png'});}
     await p.setViewportSize({width:360,height:800});};
-  ok('A 첫 화면 = 행정사 세 탭',(await tabs())==='📊 상황|✍️ 드릴|📕 책 오답',await tabs());
-  ok('A 오늘 할 것 수가 보인다',/복습 1 · 새 문항 4/.test(await p.evaluate(()=>document.querySelector('.hjgo').textContent)),await p.evaluate(()=>document.querySelector('.hjgo').textContent));
+  ok('A 첫 화면 = 행정사 네 탭',(await tabs())==='📚 과목|🎯 약점|📖 원문|📊 기록',await tabs());
+  ok('A 복습 수가 과목 줄에 보인다',/복습 1/.test(await p.evaluate(()=>document.querySelector('[data-subj="행정법"]').textContent)));
+  /* v5.41 (지시서 id 160) — 과목·단원·세부 단원으로 고른다. 푸는 화면에 1차·2차 단추가 없다 */
+  const seed=()=>p.evaluate(()=>{HJ.items={};HJ.st={};HJ.log=[];HJ.recent=[];HJ.sel=null;
+    [['p1','둘째편','다',9,2024],['p2','첫편','가',2,2015],['p3','첫편','나',3,2024],['p4','첫편','가',2,2024],['p5','첫편','가',2,2023],['q1','첫편','가',1,2024,'행정학']].forEach(([id,a,b,o,y,s],i)=>HJ.items[id]={id,node_id:'a0',sect_unit:a,sect:b,sect_ord:o,subj:s||'행정법',kind:'ox',stem:'가짜',answer:'O',src:'기출',verify:'대조',year:y,qno:i+1,freq:1,status:'ok'});
+    HJ.items.h={id:'h',sect_unit:'첫편',sect:'가',sect_ord:2,subj:'행정법',kind:'ox',answer:'O',src:'기출',verify:'대조',year:2024,qno:9,status:'hold'};DB.ui.hjSc=null;hjOpen('');});
+  await p.evaluate(()=>{window.__keep=[HJ.items,HJ.st,HJ.log];});await seed();
+  const U=await p.evaluate(()=>{const r=document.getElementById('hjroot'),$=q=>[...document.querySelectorAll(q)],o={};
+    o.pans=$('.hjpan').map(e=>[...e.querySelectorAll('.hjsub b')].map(x=>x.textContent).join()).join('|');
+    const g=$('.hjpan').map(e=>e.getBoundingClientRect());o.gap=Math.round(g[1].top-g[0].bottom);o.cnt=$('[data-subj="행정법"] small')[0].textContent;
+    $('[data-subj="행정법"]')[0].click();o.heads=$('.hju header b').map(e=>e.textContent).join();o.seg=$('#hjroot .hjtop .sg').map(e=>e.textContent).join();o.fq=$('.hjur')[0].textContent;
+    $('.hjur')[0].click();o.inl=!!document.querySelector('.hjdet.in');$('.hjdet.in .hjplay')[0].click();
+    o.part=$('#hjroot button').filter(e=>/^[12]차$/.test(e.textContent.trim())).length;o.wh=$('.hjwh')[0].textContent;o.pos=[];const seen=[];
+    for(let i=0;i<8&&HJ.cur;i++){o.pos.push($('.hjtop>small')[0].textContent);seen.push(HJ.cur.x.id);hjPick(i?'O':'X');hjSure(true);hjGo();}
+    o.seen=seen.join();o.end=$('.hjend')[0].textContent;$('.hjend button').find(e=>/틀린 것 다시/.test(e.textContent)).click();o.w=HJ.cur&&HJ.cur.x.id;hjPick('X');hjSure(true);hjGo();o.wend=!HJ.cur;
+    hjOpen('');hjPlay({s:'행정법',a:'첫편',b:'가',m:'y'});const ys=[];for(let i=0;i<8&&HJ.cur;i++){ys.push(HJ.cur.x.id);hjPick('O');hjSure(true);if(i===0){hjOpen('');o.cont=$('.hjcont')[0].textContent;$('.hjcont')[0].click();}else hjGo();}o.ys=ys.join();
+    hjPlay({s:'행정법',m:'x',y:2024});const xs=[];for(let i=0;i<8&&HJ.cur;i++){xs.push(HJ.cur.x.id);hjPick('O');hjSure(true);hjGo();}o.xs=xs.join();return o;});
+  ok('U 1차 판과 2차 판이 따로 · 28px 넘게 떨어진다',U.pans==='민법총칙,행정법,행정학|민법계약,행정절차론,사무관리론,행정사실무법'&&U.gap>=28,JSON.stringify(U));
+  ok('U 책 순서의 단원 · 옆 과목은 같은 차수만 · 보류는 안 센다 · 최근 5년 수',U.heads==='첫편,둘째편'&&U.seg==='행정법,행정학'&&/^5문항/.test(U.cnt)&&/최근 5년 2문제/.test(U.fq),JSON.stringify(U));
+  ok('U 폰은 고른 줄 아래에 펼치고, 그 세부 단원만 · 1차·2차 단추 없음 · 몇 번째인지',U.inl&&U.seen==='p2,p4,p5'&&U.part===0&&U.wh==='행정법 › 가'&&U.pos.join()==='1 / 3,2 / 3,3 / 3',JSON.stringify(U));
+  ok('U 끝나면 성적 · 다음 단원 · 틀린 것 다시(또 틀려도 한 바퀴로 끝)',/3문항/.test(U.end)&&/67%/.test(U.end)&&/다음 단원 — 나/.test(U.end)&&U.w==='p2'&&U.wend,JSON.stringify(U));
+  ok('U 연도순 처음부터 · 나갔다 와도 이어진다',U.ys==='p2,p5,p4'&&/2문항 남음/.test(U.cont),JSON.stringify(U));
+  ok('U 연도별 시험지 = 그 해 문항만 번호순',U.xs==='p1,p3,p4',JSON.stringify(U));
+  const V=await p.evaluate(async()=>{const $=q=>[...document.querySelectorAll(q)],o={};hjPlay({s:'행정법',a:'첫편',b:'가',m:'y'});hjPick('X');hjSure(true);HJ.vs='행정법';hjSetTab('weak');o.top=$('#hjroot aside .hjms button').map(e=>e.textContent).join('|');o.til=$('.hjtg button').length;
+    $('#hjroot aside .hjms button')[0].click();o.w=HJ.cur&&HJ.cur.x.id+HJ_MODE[hjSc().m];hjReadGo();await new Promise(r=>setTimeout(r,200));o.hi=$('.hjnd.hi').length;o.nav=$('.hjrd nav button').length;
+    hjRdFind('초록');await new Promise(r=>setTimeout(r,250));o.find=$('.hjnd').map(e=>e.dataset.nd).join();HJ.rd.q='';hjSetTab('drill');o.back=!!HJ.cur;return o;});
+  ok('V 약점 — 먼저 고칠 곳에서 틀린 것만 연다',V.til===3&&/^가/.test(V.top)&&V.w==='p2틀린 것만',JSON.stringify(V));
+  ok('V 원문 — 문제의 노드로 가고, 찾고, 풀던 문제로 돌아온다',V.hi===1&&V.nav===2&&V.find==='a1'&&V.back,JSON.stringify(V));
+  await p.evaluate(()=>{HJ.vs='행정법';hjSetTab('weak');});await wide('weak');await p.evaluate(()=>{HJ.rd.tap=false;HJ.rd.hi=null;hjSetTab('read');});await wide('read');await p.evaluate(()=>hjRdSel(0));await wide('node');
+  await p.evaluate(()=>{HJ.yr=1;hjOpen('행정법');HJ.yr=1;HJ.tap=true;HJ.sel=['행정법','첫편','가'];renderStudy();});await wide('subj2');
+  await p.evaluate(()=>{[HJ.items,HJ.st,HJ.log]=window.__keep;HJ.recent=[];HJ.n=0;HJ.sel=null;HJ.vs='';DB.ui.hjSc=null;hjOpen('');});
   await wide('home');
+  await p.evaluate(()=>hjOpen('행정법'));await wide('subj');await p.evaluate(()=>hjSetTab('stat'));await wide('stat');await p.evaluate(()=>hjOpen(''));
   await p.evaluate(()=>hjView('n4'));await p.waitForTimeout(200);
   ok('A N4 보관 — 옛 두 탭',(await tabs())==='📜 N4 결산|📋 목록 암기',await tabs());
   await p.evaluate(()=>hjView('hj'));await p.waitForTimeout(200);
-  ok('A 돌아온다',/상황/.test(await tabs()));
+  ok('A 돌아온다',/과목/.test(await tabs()));
   const B=await p.evaluate(()=>{const r=[];hjSetPart('1');hjSetTab('drill');for(let i=0;i<5;i++){if(!HJ.cur)break;r.push(HJ.cur.x.id);const q=HJ.cur;hjPick(q.x.answer);hjSure(true);hjGo();}return r.join();});
   ok('B 복습 → 기출 빈도순 → 근거 확인된 생성 · 보류·미확인은 안 나온다',B==='due,n2,n1,m1,g1',B);
   const C=await p.evaluate(()=>{const run=a=>{HJ.st={};a.forEach(([d,ok,sure])=>hjApply({at:d+'T12:00:00',item:'z',ok:!!ok,sure:!!sure}));const s=HJ.st['i:z'];return s.grad+'/'+s.due;};

@@ -85,7 +85,7 @@ const FAKE=()=>{
   ok('B4 고르면 닫히고 「더보기」가 켜진다',n.side==='none'&&n.cur==='tax'&&/더보기/.test(n.on),JSON.stringify(n));
   await p.click('#bnav [data-b="more"]');await p.mouse.click(190,60);n=await N();ok('B5 바깥을 누르면 닫힌다',n.side==='none'&&n.cur==='tax');
   await p.goBack();await p.waitForTimeout(150);n=await N();ok('B6 뒤로가기는 앞 화면 · 아래 표시도 따라간다',n.cur==='cal'&&/가계부/.test(n.on),JSON.stringify(n));
-  await p.evaluate(()=>{HJ.ok=true;HJ.items={z:{id:'z',subj:'민법총칙',kind:'ox',src:'기출',year:2025,q:'가짜 문항',ans:'O',status:'ok'}};HJ.cards={};HJ.st={};dailyGo('hj');hjGo();});await p.waitForTimeout(150);
+  await p.evaluate(()=>{HJ.ok=true;HJ.items={z:{id:'z',subj:'민법총칙',kind:'ox',src:'기출',year:2025,q:'가짜 문항',ans:'O',status:'ok'}};HJ.cards={};HJ.st={};dailyGo('hj');hjPlay({s:'민법총칙'});});await p.waitForTimeout(150);
   n=await N();ok('B7 문제를 푸는 동안 메뉴가 숨는다',n.nav==='none',JSON.stringify(n));
   await p.evaluate(()=>hjSetTab('home'));await p.waitForTimeout(150);n=await N();ok('B8 드릴을 나가면 다시 나온다',n.nav==='flex');
   await p.setViewportSize({width:1280,height:800});await p.waitForTimeout(500);n=await N();

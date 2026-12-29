@@ -365,7 +365,7 @@ const lenOK = p => p.evaluate(()=>{
     수:document.querySelectorAll('.hptabs button').length,
     키:[...document.querySelectorAll('.hptabs button')].map(e=>e.dataset.hp),
     지금:hPerson(), 켜진탭:(document.querySelector('.hptabs button.on')||{}).dataset.hp}));
-  ok('P1 사람 탭이 둘이다(나·엄마)',tabs.수===2&&tabs.키.join()==='me,mom',JSON.stringify(tabs));
+  ok('P1 사람 탭이 셋이다(나·엄마·아버지)',tabs.수===3&&tabs.키.join()==='me,mom,dad',JSON.stringify(tabs));
   ok('P2 기본은 나다',tabs.지금==='me'&&tabs.켜진탭==='me',JSON.stringify(tabs));
 
   /* 🔒 엄마 데이터가 들어와 있다 — 결과지에 인쇄된 11개 */

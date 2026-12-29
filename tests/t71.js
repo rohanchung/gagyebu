@@ -27,7 +27,7 @@ const ok=(n,c,x)=>{if(c)pass++;else{fail++;bad.push(n+(x!==undefined?'  → '+x:
   await p.route('**/*supabase*',r=>r.abort());
   await p.goto('file://'+file);await p.waitForTimeout(1500);
   await p.evaluate(()=>gotoTab('log'));await p.waitForTimeout(200);
-  ok('E1 「🧾 이력」 탭',await p.evaluate(()=>/🧾 이력/.test(document.querySelector('#v-log .logtabs').innerText)));
+  ok('E1 「🧾 이력」 탭',await p.evaluate(()=>/🧾 이력/.test(document.querySelector('#v-log .logtabs').textContent)));
   await p.evaluate(()=>setLogTab('ev'));await p.waitForTimeout(400);
   const T=await p.evaluate(()=>document.getElementById('v-log').innerText);
   ok('E1b 이력 3줄',(T.match(/kv:|budgets|transactions/g)||[]).length>=3,T.slice(0,400));

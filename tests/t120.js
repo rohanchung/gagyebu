@@ -81,8 +81,8 @@ const FAKE=()=>{
  await p.click('#v-cal .ccb[data-cat="배달"]');ok('C5 다시 누르면 원래대로',await p.evaluate(()=>!document.querySelector('#v-cal .cell.off')&&!!document.querySelector('#addTxn')));
  await p.click('#v-cal .ccs[data-cat="선물"]');ok('C6 ★ 로 지켜볼 과목에 넣는다',await p.evaluate(()=>DB.ui.watchCats.indexOf('선물')>=0));
  await p.click('#v-cal .ccs[data-cat="선물"]');ok('C7 ★ 로 뺀다',await p.evaluate(()=>DB.ui.watchCats.indexOf('선물')<0));
- const G=await p.evaluate(()=>{const col=s=>new Set([...document.querySelectorAll(s)].filter(e=>e.offsetHeight).map(e=>Math.round(e.getBoundingClientRect().left))).size;gotoTab('dash');const d=col('#v-dash .cols3>*');gotoTab('goal');const g=col('#v-goal .cols2>*');gotoTab('tax');const t=col('#v-tax .flow2>*');return {d,g,t};});
- ok('D1 넓은 화면: 현황판 세 단 · 목표·세무 두 단',G.d===3&&G.g===2&&G.t===2,G);
+ const G=await p.evaluate(()=>{const col=s=>new Set([...document.querySelectorAll(s)].filter(e=>e.offsetHeight).map(e=>Math.round(e.getBoundingClientRect().left))).size;gotoTab('dash');const d=col('#v-dash .cols3>*');gotoTab('tax');const t=col('#v-tax .flow2>*');return {d,t};});
+ ok('D1 넓은 화면: 현황판 세 단 · 세무 두 단(목표는 카드판 — t126)',G.d===3&&G.t===2,G);
  await p.evaluate(()=>{DB.ui.month=DB.ui.month.slice(0,4)+(DB.ui.month.slice(5)==='03'?'-04':'-03');gotoTab('dash');});await p.click('#v-dash .ccb[data-cat="선물"]');ok('D2 현황판에서 과목을 누르면 이 달 가계부의 그 과목(지난달에 머물러 있었어도)',await p.evaluate(()=>navCur()==='cal'&&CAL_CAT==='선물'&&DB.ui.month===todayStr().slice(0,7)));
  ok('E1 오류 없음',!p.errs.length,p.errs);
  for(const [W,Hh] of [[390,800],[820,1100],[1280,800]]){const q=await open(W,Hh);const o=await q.evaluate(()=>{const o=[];for(const m of document.querySelectorAll('.side .m[data-v]')){gotoTab(m.dataset.v);const x=document.documentElement.scrollWidth-innerWidth;if(x>1)o.push(m.dataset.v+':'+x);}

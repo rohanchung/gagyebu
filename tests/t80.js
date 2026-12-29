@@ -6,6 +6,7 @@
       F3 KPI 는 4개 이하
       F4 가로 넘침 없음
       F5 옛 페이지 제목 블록(.emrhead · .aghd · h2)이 남아 있지 않다
+      F7 (v5.42) 이름 줄·탭 줄의 자리·높이·글자가 22쪽에서 똑같다 · 묶음에 든 쪽은 이웃 탭이 고정되고 쪽 안의 탭은 세그먼트다
       F6 고정 — 데스크톱: 헤더 sticky · 모바일: 헤더는 풀리고 L1 이 sticky
    🔒 긴 페이지 L1: 계좌·부채 4탭 · 체성분·사고 2탭 · 보험 3탭 — 탭마다 그 카드만 보인다 */
 const {chromium}=require('playwright');const path=require('path');
@@ -41,7 +42,7 @@ const ok=(n,c,x)=>{if(c)pass++;else{fail++;bad.push(n+(x!==undefined?'  → '+x:
         order:kids.join('').replace(/B+/g,'B'),kpi:root.querySelectorAll('.pl2 .kpi').length,
         ow:document.documentElement.scrollWidth-window.innerWidth,
         old:root.querySelectorAll('.emrhead,.aghd,h2').length,
-        phPos:ph?getComputedStyle(ph).position:'',l1Pos:l1?getComputedStyle(l1).position:''};},v);
+        hub:ph.classList.contains('hubbed'),bar:(()=>{const q=s=>root.querySelector(s),y=e=>{const r=e.getBoundingClientRect();return Math.round(r.top+scrollY)+'/'+Math.round(r.height);},t=q('.phead .ph-h')||q('.phead h1'),n=q('.ph-n')||l1,b=n&&n.querySelector('button.on'),c=b&&getComputedStyle(b);return [y(q('.ph-t')),getComputedStyle(t).fontSize,n?y(n):'없음',c?c.fontSize+c.fontWeight+c.borderBottomWidth:'탭 없음'].join(' ');})(),phPos:ph?getComputedStyle(ph).position:'',l1Pos:l1?getComputedStyle(l1).position:''};},v);
     const why=[];
     if(r.ph!==1||r.h1!==1)why.push('헤더 '+r.ph+'·h1 '+r.h1);
     if(r.nav&&r.title.indexOf(r.nav)<0)why.push('제목 「'+r.title+'」≠네비 「'+r.nav+'」');
@@ -50,8 +51,9 @@ const ok=(n,c,x)=>{if(c)pass++;else{fail++;bad.push(n+(x!==undefined?'  → '+x:
     if(r.ow>0)why.push('가로넘침 '+r.ow);
     if(r.old)why.push('옛 제목 블록 '+r.old);
     if(W>900&&r.phPos!=='sticky')why.push('헤더 고정 아님');
-    if(W<=900&&r.phPos==='sticky')why.push('모바일 헤더가 고정됨');
-    if(r.l1Pos&&r.l1Pos!=='sticky')why.push('L1 고정 아님');
+    if(W<=900&&!r.hub&&r.phPos==='sticky')why.push('모바일 헤더가 고정됨');
+    if(fails.bar&&fails.bar!==r.bar)why.push('F7 헤더가 다르다 '+r.bar+' ≠ '+fails.bar);fails.bar=fails.bar||r.bar;
+    if(r.l1Pos&&!r.hub&&r.l1Pos!=='sticky')why.push('L1 고정 아님');
     if(errs.length>e0)why.push('에러 '+errs.slice(e0).join('|'));
     if(why.length)fails.push(v+': '+why.join(', '));
    }

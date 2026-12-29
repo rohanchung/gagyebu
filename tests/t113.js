@@ -74,7 +74,7 @@ const FAKE=()=>{
     const q=[...document.querySelectorAll('.dquick button')].map(e=>e.textContent).join('|');
     const st=!!document.querySelector('[data-dtab="study"]'), tab=dailyTab();
     [...document.querySelectorAll('.dquick button')].find(e=>/행정사 드릴/.test(e.textContent)).click();await new Promise(z=>setTimeout(z,400));
-    const hj=hjOn()&&hjTab()==='drill';dailyGo('list');await new Promise(z=>setTimeout(z,400));
+    const hj=hjOn()&&hjTab()==='home'&&!!document.querySelector('.hjpans');dailyGo('list');await new Promise(z=>setTimeout(z,400));
     return {hj,q,st,tab,go:stTab(),rows:document.querySelectorAll('#v-study .stlr').length};});
   ok('R4 데일리 — 📘 행정사 드릴 바로가기(v5.33) · 학습 칸 숨김',R4.hj&&/📘 행정사 드릴/.test(R4.q)&&!/🈶/.test(R4.q)&&!R4.st&&R4.tab==='routine',JSON.stringify(R4));
   ok('R4 바로가기 → 목록 탭',R4.go==='list'&&R4.rows===2,JSON.stringify(R4));

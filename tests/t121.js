@@ -62,7 +62,7 @@ const FAKE=()=>{
  const p=await open(1536,760);
  const box=()=>p.evaluate(()=>{const r=e=>{const x=document.querySelector(e);if(!x)return null;const b=x.getBoundingClientRect();return [Math.round(b.left),Math.round(b.width)];};return {cal:r('.dcalp'),td:r('.tdside'),dr:r('.ddraw'),ov:document.documentElement.scrollWidth-innerWidth};});
  const a=await box();ok('A1 오늘 칸이 달력 오른쪽에 있다',a.td&&a.td[0]>a.cal[0]+a.cal[1]&&a.ov<=0,a);
- await p.evaluate(()=>dayOpenTo(todayStr()));await p.waitForTimeout(300);const o=await box();
+ await p.evaluate(()=>dayOpenTo(todayStr()));await p.waitForTimeout(300);await p.evaluate(()=>Promise.all(document.getAnimations().filter(x=>x.effect&&x.effect.target&&x.effect.target.closest('.ddraw')).map(x=>x.finished)));const o=await box();
  ok('A2 날짜를 누르면 같은 자리가 그 날 표 · 달력 폭 그대로',!o.td&&o.dr&&o.dr[0]===a.td[0]&&o.cal[1]===a.cal[1],{a,o});
  await p.evaluate(()=>dayOpenSet(false));ok('A3 닫으면 다시 오늘',!!(await box()).td);
  await p.fill('#tdm_d','가짜 저녁');await p.keyboard.press('Tab');await p.waitForTimeout(150);
