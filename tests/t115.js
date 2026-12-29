@@ -64,7 +64,7 @@ const FAKE=()=>{
     ok('H '+n+' '+w+' — 옆으로 안 넘침 · 단추 44 · 글자 12',o.over<=0&&o.in<=0&&!o.small.length&&!o.tiny,JSON.stringify(o));
     if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/hj_'+n+'_'+w+'.png'});}
     await p.setViewportSize({width:360,height:800});};
-  ok('A 첫 화면 = 행정사 네 탭',(await tabs())==='📚 과목|🎯 약점|📖 원문|📊 기록',await tabs());
+  ok('A 첫 화면 = 행정사 다섯 탭',(await tabs())==='🧭 전략|📚 과목|🎯 약점|📖 원문|📊 기록',await tabs());
   ok('A 복습 수가 과목 줄에 보인다',/복습 1/.test(await p.evaluate(()=>document.querySelector('[data-subj="행정법"]').textContent)));
   /* v5.41 (지시서 id 160) — 과목·단원·세부 단원으로 고른다. 푸는 화면에 1차·2차 단추가 없다 */
   const seed=()=>p.evaluate(()=>{HJ.items={};HJ.st={};HJ.log=[];HJ.recent=[];HJ.sel=null;

@@ -30,7 +30,17 @@ export function shrink(p: Rec, now = Date.now()) {
   const gone = list('deleted_records').filter((d) => ['steps', 'sleep', 'resting_heart_rate', 'exercise'].includes(String(d.type)) && d.uuid).map((d) => String(d.uuid)).slice(0, 5000);
   return { rows: [...rows.values()], gone, bad };
 }
-export async function handle(req: Request, secret: string, put: (p: { at: string; rows: Row[]; gone: string[] }) => Promise<unknown>, now = Date.now()) {
+/* 낮 심박이 오는지만 본다(내과 209) — 기기 · 날짜 · 시(한국)마다 몇 번인지. 심박 숫자는 세지도 남기지도 않는다 */
+export function hrCount(p: Rec) {
+  const o: Record<string, number> = {};
+  for (const r of (Array.isArray(p.heart_rate) ? p.heart_rate as Rec[] : [])) {
+    const t = Date.parse(String(r.time || r.bucket_start)); if (!(t > 0)) continue;
+    const src = String(r.source || (Array.isArray(r.sources) ? r.sources.join('+') : '') || '?').slice(0, 60), k = src + ' ' + new Date(t + 324e5).toISOString().slice(0, 13);
+    o[k] = (o[k] || 0) + (typeof r.sample_count === 'number' ? r.sample_count : 1);
+  }
+  return o;
+}
+export async function handle(req: Request, secret: string, put: (p: { at: string; rows: Row[]; gone: string[] }) => Promise<unknown>, now = Date.now(), note: (c: Record<string, number>) => void = () => {}) {
   const j = (s: number, o: unknown) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json' } });
   if (req.method !== 'POST') return j(405, { ok: false });
   if (!secret || secret.length < 24) return j(503, { ok: false, why: 'no-secret' });
@@ -41,6 +51,7 @@ export async function handle(req: Request, secret: string, put: (p: { at: string
   if (!p || typeof p !== 'object') return j(400, { ok: false });
   if (p.test === true) return j(200, { ok: true, test: true });
   if (p.source !== 'health_connect') return j(200, { ok: true, skip: 'source' });
+  note(hrCount(p));
   const at = Date.parse(String(p.timestamp)), s = shrink(p, now);
   if (s.rows.length || s.gone.length) await put({ at: new Date(at < now + 6e5 ? at : now).toISOString(), rows: s.rows, gone: s.gone });
   return j(200, { ok: true, saved: s.rows.length, gone: s.gone.length, bad: s.bad });
