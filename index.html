@@ -2664,6 +2664,12 @@ article.gcard header{flex-wrap:nowrap;gap:6px}article.gcard h3{flex:1;min-width:
 .hlg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin:8px 0}.hlc{min-width:0;border:1px solid var(--line);border-radius:11px;background:var(--card);padding:10px 12px}.hlc.hi{border-color:#fca5a5}.hlc.lo{border-color:#93c5fd}
 .hlc h4{margin:0 0 4px;font-size:13px;font-weight:600}.hlv{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px}.hlv b{font-size:18px;font-weight:700}.hlv small,.hlr small,.hls{font-size:12px;color:var(--muted)}.hlw{font-size:12px;color:var(--neg)}.hlgap{font-size:12px;color:#92580a;background:#fff6e2;border-radius:6px;padding:3px 7px;margin-top:5px;width:fit-content}
 .hlsvg{display:block;width:100%;height:auto;margin-top:6px}.hlr{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;font-size:13px;padding:4px 0}.hlr span{flex:0 0 32px;color:var(--muted)}.hlr b{font-weight:600}.hlline{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--muted);padding:5px 0}.hlline b{font-weight:600;color:var(--ink)}
+.pjtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}.pjnote{font-size:12px;color:var(--muted);margin-bottom:10px}.pj .sec{margin-bottom:10px}.pjnow{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:13px;line-height:1.6}.pjnow b,.pjms b{font-weight:600}.pjnext{font-size:13px;line-height:1.6;margin-top:6px}.pjnext b{font-weight:600}.pjs{font-size:12px;margin-top:6px}
+.pjl{font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--soft);color:var(--muted)}.pjl.high{background:#fdecc8;color:#7a4a05}.pjl.mid{background:#e6eefb;color:#2c4f8f}.pjl.low{background:#eaf3ea;color:#33623a}
+.pjband{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:6px}.pjband button{min-height:64px;border:1px solid var(--line);border-top-width:4px;border-radius:9px;background:var(--card);font:inherit;color:var(--ink);padding:5px 2px;cursor:pointer;text-align:center}.pjband b{display:block;font-size:13px;font-weight:600}.pjband i{display:block;font-style:normal;font-size:13px;font-family:var(--serif)}.pjband small{font-size:12px;color:var(--muted)}
+.pjband .high{border-top-color:#d9962b}.pjband .mid{border-top-color:#7d9fd6}.pjband .low{border-top-color:#9cc3a1}.pjband .on{background:var(--accent-bg);box-shadow:inset 0 0 0 1px var(--accent)}.pjdet{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.pjms>div{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px;font-size:13px;line-height:1.55;padding:6px 0;border-top:1px solid var(--line)}.pjms>div:first-child{border-top:0}.pjms small{color:var(--muted);font-size:12px}.pjg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:0 10px;align-items:start}.pjtodo{margin:0;padding-left:18px;font-size:13px;line-height:1.7}.pjall summary{cursor:pointer;font-size:13px;font-weight:600;min-height:28px}.pj .sjpil.five{grid-template-columns:repeat(5,minmax(0,84px));gap:5px}.pj .sjpil small{word-break:keep-all}.pjg .pjms>div{grid-template-columns:44px minmax(0,1fr)}
+@media(max-width:600px){.pjseg .sg,.pjtop .ghost{min-height:44px}.pjband{grid-template-columns:repeat(5,minmax(0,1fr))}.pjall summary{min-height:44px;line-height:44px}}
 </style>
 </head>
 <body>
@@ -12059,7 +12065,7 @@ function emrHlHtml(){
   if(h)o+='<div class="hlc'+(h.flag?' '+h.flag:'')+'"><h4>'+(h.sleep?'수면 평균 심박':'안정 심박')+'</h4><div class="hlv"><b>'+Math.round(h.last.v)+'</b><small>'+wkMD(h.last.day)+(h.base!=null?' · 평소 '+Math.round(h.base):' · 평소값 모으는 중 '+h.n+'/14일')+'</small></div>'
     +(h.flag?'<div class="hlw">'+h.why+' — 다시 보기</div>':'')+hlStale(h.gap)+hlChart(h.all,h.base,function(x){return Math.round(x.v);})+'</div>';
   if(L)o+='<div class="hlc"><h4>수면</h4><div class="hlv"><b>'+hlHM(L.v)+'</b><small>'+wkMD(L.day)+(L.x.from?' · '+L.x.from+'~'+L.x.to:'')+(L.x.nap?' · 낮잠 '+hlHM(L.x.nap):'')+'</small></div>'
-    +(sg<3&&w.length?'<div class="mut hls">최근 7일 평균 '+hlHM(Math.round(hlAvg(w)))+' ('+w.length+'일 기록)</div>':'')+hlStale(sg)+hlChart(s,null,function(x){return hlHM(x.v);})+'</div>';
+    +(sg<3&&w.length?'<div class="mut hls">최근 7일 평균 '+hlHM(Math.round(hlAvg(w)))+' ('+w.length+'일 기록)</div>':'')+hlChart(s,null,function(x){return hlHM(x.v);})+'</div>';
   o+=hlMove();return o?'<div class="hlg">'+o+'</div>':'';
 }
 function emrBpHtml(k){
@@ -14483,8 +14489,8 @@ function smSigned(D){return !!(D&&(D.sign||D.suyeon_absent));}
 var SM_WHO={claude:'🤖 로버트',suyeon:'💬 수연'};
 var SM={data:null,err:'',loading:false,dry:false,pick:{},busy:false};
 /* 🔴 v5.13 — 새 탭 값을 여기서 빠뜨리면 눌러도 사주로 되돌아간다(id 62 위험 1) */
-function sjTab(){var t=DB.ui&&DB.ui.sajuTab;return (t==='summit'||t==='tojeong'||t==='tarot')?t:'main';}
-function sjTabsDef(){var n=trList().length;return [{k:'main',label:'🔮 사주'},{k:'summit',label:'🏛 '+SM_YEAR+' 대토론'},{k:'tojeong',label:'📜 토정비결'},{k:'tarot',label:'🃏 타로',n:n||null}];}
+function sjTab(){var t=DB.ui&&DB.ui.sajuTab;return (t==='summit'||t==='tojeong'||t==='tarot'||t==='parents')?t:'main';}
+function sjTabsDef(){var n=trList().length;return [{k:'main',label:'🔮 사주'},{k:'summit',label:'🏛 '+SM_YEAR+' 대토론'},{k:'tojeong',label:'📜 토정비결'},{k:'tarot',label:'🃏 타로',n:n||null},{k:'parents',label:'👪 부모님'}];}
 /* 🔴 v4.67 — 대토론은 **한 번 읽고 끝**이었다. 탭을 연 뒤 AI 방이 낸 제출(R2 교차반론)이 새로고침 전엔 안 보였다.
    🔒 탭에 들어올 때마다 새로 읽는다. 머리에 ↻ 도 둔다 — 제출은 다른 방에서 일어나 앱이 알 길이 없다 */
 function sjSetTab(t){DB.ui=DB.ui||{};DB.ui.sajuTab=t;if(t==='summit'){SM.data=null;SM.err='';}save();renderSaju();}
@@ -15032,12 +15038,46 @@ function renderTarot(){
     +'<span class="mut trwho">수연이 기록 · 사후 검증은 ✎ 로 로한도 적는다</span></div>';
   return '<div class="sec trwrap">'+head+L.map(trCardHtml).join('')+'</div>';
 }
+/* ══ 👪 v5.51 부모님 사주 (id 208) ══
+   자료 = saju/readings['parents:mom' | 'parents:dad'] {v,who,birth,natal,daeun[],years[],todo[],text,savedAt} · 쓰는 쪽은 점술부장, 앱은 읽기만
+   🔒 등급과 이유는 적힌 것만 보인다. 앱이 계산하지 않는다 — 없으면 「등급 없음」이지 「보통」이 아니다
+   🔒 십신은 그 사람의 일간으로만. DB.saju 의 원국·대운·나이를 읽는 함수(dayFlags·natalBranches·sajuAge)를 여기서 쓰지 않는다 */
+var PJL={high:'조심',mid:'살핌',low:'보통'};
+function pjWho(){return DB.ui&&DB.ui.sjPar==='dad'?'dad':'mom';}
+function pjSet(k){DB.ui=DB.ui||{};DB.ui.sjPar=k;SJ.py=null;save();renderSaju();}
+function pjYear(id){SJ.py=SJ.py===id?'-':id;renderSaju();}
+function pjArr(a){return Array.isArray(a)?a.filter(function(x){return x&&typeof x==='object';}):[];}
+function pjLv(l){return '<span class="pjl '+(PJL[l]?l:'none')+'">'+(PJL[l]||'등급 없음')+'</span>';}
+function pjYm(m){var x=/^(\d{4})-(\d{2})$/.exec(m||'');return x?x[1]+'년 '+(+x[2])+'월':mdEsc(m||'');}
+function pjLabs(k){DB.ui=DB.ui||{};DB.ui.hPerson=k;gotoTab('labs');}
+function renderPj(){
+  var w=pjWho(),D=((DB.saju&&DB.saju.readings)||{})['parents:'+w],nm=w==='mom'?'어머니':'아버지',t=todayStr();
+  var top='<div class="pjtop">'+uiSeg([{k:'mom',label:'👩 어머니'},{k:'dad',label:'👨 아버지'}],w,"pjSet('%')",'pjseg')+'<button class="ghost sm" onclick="pjLabs(\''+w+'\')">'+nm+' 피검사 보기</button></div>'
+    +'<div class="pjnote">예언이 아니라 부딪침이 몰리는 때. 확신 하. 몸은 병원 말이 먼저다.</div>';
+  if(!D||typeof D!=='object')return '<div class="pj">'+top+'<div class="sec"><div class="mut">'+nm+' 풀이는 점술부장이 아직 안 넣었다.</div></div></div>';
+  var Y=pjArr(D.years).slice().sort(function(a,b){return (+a.year||0)-(+b.year||0);}),yr=+t.slice(0,4)-(t.slice(5)<'02-04'?1:0),now=Y.filter(function(y){return +y.year===yr;})[0];
+  var M=[];Y.forEach(function(y){pjArr(y.months).forEach(function(m){if(m.ym>=t.slice(0,7))M.push(m);});});M.sort(function(a,b){return a.ym<b.ym?-1:1;});
+  var sel=SJ.py==='-'?null:Y.filter(function(y){return y.id===SJ.py;})[0]||(now?null:Y.filter(function(y){return +y.year>yr;})[0])||null;
+  var h='<div class="sec"><h4>지금</h4>'+(now?'<div class="pjnow">'+pjLv(now.level)+'<b>'+yr+'년</b><span>'+mdEsc(now.why||'이유가 아직 없다')+'</span></div>':'<div class="mut">'+yr+'년 풀이는 아직 없다.</div>')
+    +(M.length?'<div class="pjnext">가장 가까운 조심할 달 <b>'+pjYm(M[0].ym)+'</b> '+mdEsc(M[0].why||'')+'</div>':'')+'</div>';
+  if(Y.length)h+='<div class="sec"><h4>해마다 <span class="mut">누르면 이유와 조심할 달</span></h4><div class="pjband">'+Y.map(function(y){return '<button class="'+(PJL[y.level]?y.level:'none')+(y===sel?' on':'')+'" aria-expanded="'+(y===sel)+'" data-y="'+mdEsc(y.id||'').replace(/"/g,'&quot;')+'" onclick="pjYear(this.dataset.y)"><b>'+mdEsc(y.year)+'</b><i>'+mdEsc(y.gz||'')+'</i><small>'+(PJL[y.level]||'등급 없음')+'</small></button>';}).join('')+'</div>'
+    +(sel?'<div class="pjdet"><div class="pjnow">'+pjLv(sel.level)+'<b>'+mdEsc(sel.year)+'년 '+mdEsc(sel.gz||'')+'</b><span>'+mdEsc(sel.why||'이유가 아직 없다')+'</span></div>'
+      +(pjArr(sel.months).length?'<div class="pjms">'+pjArr(sel.months).map(function(m){return '<div><b>'+pjYm(m.ym)+'</b><span>'+mdEsc(m.why||'')+'</span></div>';}).join('')+'</div><div class="mut pjs">달은 절기 기준이라 매달 5~8일쯤 시작한다.</div>':'<div class="mut pjs">따로 조심할 달은 적혀 있지 않다.</div>')+'</div>':'')+'</div>';
+  var N=D.natal,ig=N&&N.day?String(N.day)[0]:'',bi=D.birth||{},pil=function(l,g,me){g=String(g||'');var a=g[0],b=g[1],kn=SAJU_OH[ig]&&SAJU_OH[a]&&JIJANG[b];
+    return '<div'+(me?' class="me"':'')+'><small>'+l+'</small><b>'+mdEsc(a||'?')+'</b><b>'+mdEsc(b||'?')+'</b><small>'+(kn?(me?'본인':sipsin(ig,a))+' · '+jiSipsin(ig,b):g?'':'모름')+'</small></div>';};
+  var c1='';
+  if(N)c1+='<div class="sec"><h4>원국</h4>'+(bi.solar||bi.lunar||bi.time?'<div class="mut pjs">'+[bi.solar&&'양력 '+bi.solar,bi.lunar&&'음력 '+bi.lunar,bi.time].filter(Boolean).map(mdEsc).join(' · ')+'</div>':'')
+    +'<div class="sjpil'+(N.hourAlt?' five':'')+'">'+pil('연주',N.year)+pil('월주',N.month)+pil('일주',N.day,1)+pil(N.hourAlt?'시주 A':'시주',N.hour)+(N.hourAlt?pil('시주 B',N.hourAlt):'')+'</div>'+(N.hourAlt?'<div class="mut pjs">태어난 시각이 갈려서 시주는 A 또는 B다.</div>':'')+(bi.note?'<div class="mut pjs">'+mdEsc(bi.note)+'</div>':'')+'</div>';
+  if(pjArr(D.daeun).length)c1+='<div class="sec"><h4>말년 대운</h4><div class="pjms">'+pjArr(D.daeun).map(function(x){return '<div><b>'+mdEsc(x.gz||'')+'</b><span><small>'+mdEsc(x.from==null?'':x.from)+'~'+mdEsc(x.to==null?'':x.to)+'</small> '+mdEsc(x.note||'')+'</span></div>';}).join('')+'</div></div>';
+  if(pjArr(D.todo).length)c1+='<div class="sec"><h4>챙길 것</h4><ul class="pjtodo">'+pjArr(D.todo).map(function(x){return '<li>'+mdEsc(x.t||'')+'</li>';}).join('')+'</ul></div>';
+  return '<div class="pj">'+top+h+(c1?'<div class="pjg">'+c1+'</div>':'')+(D.text?'<details class="sec pjall"><summary>풀이 전문'+(D.savedAt?' <span class="mut">저장 '+mdEsc(String(D.savedAt).slice(0,10))+'</span>':'')+'</summary>'+sjDoc(D.text,true)+'</details>':'')+'</div>';
+}
 function renderSaju(){
   var S=DB.saju;
   /* 🔒 v5.14 — 원국은 서버에만 있다. 없으면(빈 계정) 그리다 죽지 않고 그렇다고 말한다 · 탭은 그대로 */
   if(!S||!S.natal||!S.birth||!S.daeun||!S.daeun.list){
     var _t=pf('saju',{status:'원국이 아직 없다',l1:uiTabs(sjTabsDef(),sjTab(),"sjSetTab('%')",'logtabs')});
-    document.getElementById('v-saju').innerHTML=_t+(sjTab()==='summit'?renderSummit():sjTab()==='tojeong'?renderTojeong():sjTab()==='tarot'?renderTarot()
+    document.getElementById('v-saju').innerHTML=_t+(sjTab()==='summit'?renderSummit():sjTab()==='tojeong'?renderTojeong():sjTab()==='tarot'?renderTarot():sjTab()==='parents'?renderPj()
       :'<div class="sec"><div class="mut" style="padding:14px 4px">사주 원국(생년월일·팔자)이 아직 없다 — 사주방이 서버에 넣는다.</div></div>');
     return;}
   var ig=S.ilgan,N=S.natal,cd=sajuCurDaeun(),curY=new Date().getFullYear();
@@ -15051,13 +15091,14 @@ function renderSaju(){
   /* 🧭 v4.81 — 사주 / 대토론은 다른 화면 = L1 · 원국 요약은 헤더 상태 줄 */
   var _ig=S.ilgan||'';
   var tabs=pf('saju',{
-      status:(S.birth&&S.birth.solar?S.birth.solar+' · ':'')+'일간 '+_ig+(SAJU_OH[_ig]?'('+SAJU_OH[_ig]+')':'')+(S.gyeok?' · '+S.gyeok:'')+(S.gongmang?' · 공망 '+S.gongmang.join(''):'')
+      status:sjTab()==='parents'?'어머니와 아버지 · <span class="mut">점술부장이 적은 풀이</span>':(S.birth&&S.birth.solar?S.birth.solar+' · ':'')+'일간 '+_ig+(SAJU_OH[_ig]?'('+SAJU_OH[_ig]+')':'')+(S.gyeok?' · '+S.gyeok:'')+(S.gongmang?' · 공망 '+S.gongmang.join(''):'')
         +' · <span class="mut">예언이 아니라 구조적 렌즈</span>',
       l1:uiTabs(sjTabsDef(),sjTab(),"sjSetTab('%')",'logtabs'),
       cond:sjTab()==='main'?uiSeg([{k:'time',label:'명리 시간축'},{k:'fc',label:'예측과 검증'},{k:'natal',label:'총운'},{k:'daeun',label:'대운'}],sjSub(),"sjSetSub('%')",'sjsub'):''});
   if(sjTab()==='summit'){document.getElementById('v-saju').innerHTML=tabs+renderSummit();return;}
   if(sjTab()==='tojeong'){document.getElementById('v-saju').innerHTML=tabs+renderTojeong();return;}
   if(sjTab()==='tarot'){document.getElementById('v-saju').innerHTML=tabs+renderTarot();return;}
+  if(sjTab()==='parents'){document.getElementById('v-saju').innerHTML=tabs+renderPj();return;}
   /* 🧭 v5.39 — 사주 탭 밑에 가로 하위 탭(로한 12/23). 한 화면에 다 늘어놓지 않는다.
      🔒 네 칸을 다 그려 두고 고른 것만 보인다 — 고른 기간(sjSel)은 시간축과 예측이 함께 쓴다 */
   var sub=sjSub(), pane=function(k,h){return '<div class="sjpane'+(sub===k?'':' pfoff')+'" data-p="'+k+'">'+h+'</div>';};
@@ -18497,7 +18538,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.50';
+var APP_VERSION='5.51';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -18511,6 +18552,7 @@ function footWho(){
    예: 기능 추가 v1.0 → v1.1, 그 뒤 세부 수정 v1.1 → v1.11 → v1.12.
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 var CHANGELOG=[
+  {v:'5.51',date:'2026-12-29',note:'<b>👪 사주에 「부모님」 탭.</b> 어머니·아버지마다 지금 · 해마다 띠 · 원국 · 말년 대운 · 챙길 것 · 풀이 전문. 수면 칸은 「n일째 안 들어옴」을 띄우지 않는다.'},
   {v:'5.50',date:'2026-12-29',note:'<b>⌚ 미밴드 값이 저절로 들어온다.</b> 진료 화면에 안정 심박 · 수면 · 움직임 칸이 생기고, 데일리에 한 줄로 보인다. 며칠째 안 들어오면 그렇게 적는다. 폰 연결 전에는 아무것도 보이지 않는다.'},
   {v:'5.49',date:'2026-12-29',note:'<b>💳 가계부 목록의 할부 줄이 칸을 벗어나지 않는다.</b> 회차를 전부 늘어놓던 것을 매달 금액 · 기간 · 낸 횟수로 줄였다. 카드결제 구성도 칸 안에서 줄을 바꾼다.<br><b>🧾 재료 값을 적으면 결제액은 재료 합계로 뜬다.</b> 할인·배송비로 다른 날만 「실제 결제액이 다르다」를 눌러 고친다. 이미 금액이 적힌 거래는 덮지 않고 차이를 보여 준다.'},
   {v:'5.48',date:'2026-12-29',note:'<b>🔔 결제가 바로 뜬다.</b> 로한북을 켜거나 돌아오면 밀린 결제가 창으로 뜬다. 분류와 카드를 확인하고 「반영하고 다음」을 누르면 다음 건으로 넘어간다. 「나중에」로 닫으면 새 결제가 올 때까지 다시 뜨지 않는다.<br><b>🧾 거래 창에서 같은 것을 두 번 적지 않는다.</b> 식비는 「먹은 것」과 「장본 것」 중 하나만 적는다. 재료 값을 적으면 결제액이 따라 채워지고, 하나만 샀으면 결제액이 재료 값이 된다.<br><b>💳 할부 안내는 몇 개월이든 두 줄.</b> 회차를 전부 늘어놓아 창이 길어지던 것을 매달 금액과 끝나는 달로 줄였다.<br><b>🎯 과목을 고르면 결제수단이 따라온다.</b> 최근에 늘 같은 방식으로 낸 과목은 결제수단·개인/사업·출금계좌가 저절로 골라진다. 손으로 고른 것은 건드리지 않는다.'},
