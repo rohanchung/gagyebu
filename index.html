@@ -2627,6 +2627,11 @@ article.gcard header{flex-wrap:nowrap;gap:6px}article.gcard h3{flex:1;min-width:
 @media(max-width:900px){.phead{margin:-12px 0 0}.phead.hubbed{position:sticky;top:calc(var(--navh,0px) - 52px);margin-bottom:10px;box-shadow:-10px 0 0 var(--bg),10px 0 0 var(--bg)}
   .ph-t{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px}.phead h1,.ph-h{font-size:16px}.ph-s{flex:none;max-width:100%;display:block;-webkit-line-clamp:none}.ph-n button,.pl1 .tabs .tab{padding:0 11px}.phead.hubbed+.pl1{margin:0 12px 10px 0}}
 @media(min-width:901px) and (max-height:760px){.ph-t,.ph-a{height:42px}.ph-n,.ph-n button,.phead+.pl1,.phead+.pl1 .tabs,.phead:not(.hubbed)+.pl1 .tab{height:36px}:root{--pf-gap:8px}}
+/* 🥗 v5.43 식이 */
+.tddl{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:6px}.tddm{display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:inherit;font-size:13px;color:var(--ink);padding:6px 9px;text-align:left;cursor:pointer;overflow-wrap:anywhere}.tddm b{font-weight:500}.tddm.on{border-color:var(--accent);background:var(--accent-bg)}.tddm.on b{color:var(--accent);font-weight:600}.tddn .tdml{margin-top:6px}
+.tdfl{display:grid;grid-template-columns:1fr auto 74px;gap:6px;align-items:baseline;font-size:13px;padding:2px 0;font-variant-numeric:tabular-nums}.tdfl b{font-weight:600}.tdfl>small{text-align:right}
+.tdsh{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;font:inherit;font-size:13px;color:var(--ink);padding:4px 0;text-align:left;cursor:pointer}.tdsh i{flex:none;width:18px;height:18px;border:1.5px solid var(--muted);border-radius:5px;font-style:normal;font-size:12px;line-height:16px;text-align:center;box-sizing:border-box}.tdsh>span{flex:1;min-width:0}.tdsh.got{color:var(--muted)}.tdsh.got>span{text-decoration:line-through}.tdsh.got i{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+@media(max-width:600px){.tdsh{min-height:44px;font-size:14px}.tddm{font-size:14px}}
 </style>
 </head>
 <body>
@@ -14999,7 +15004,7 @@ function goalFold(id){
 function goalMsTitle(m){   /* 자동으로 쪼갠 달은 이름 대신 숫자로 말한다 */
   if(!m||!/^\d{1,2}월 눈금$/.test(m.title||''))return m?m.title:'';
   var n=parseInt(m.title,10);return (m.metric&&m.metric.type!=='binary')?n+'월까지 '+goalN(m.metric.target,m.metric.unit):n+'월 할 것';}
-function goalN(v,u){v=parseFloat(v)||0;u=u||'';return (u==='원'&&Math.abs(v)>=10000)?comma(Math.round(v/1000)/10)+'만원':gnum(v)+u;}
+function goalN(v,u){v=parseFloat(v)||0;u=u||'';if(/^(화|권|회|개|편|건|판|곡|장)$/.test(u))v=Math.ceil(v-1e-9);return (u==='원'&&Math.abs(v)>=10000)?comma(Math.round(v/1000)/10)+'만원':gnum(v)+u;}
 function goalSteps(g){var l=milestonesOf(g.id);return {n:l.length,done:l.filter(function(m){return m.status==='done';}).length,
   old:l.filter(function(m){return m.status!=='done'&&m.period<todayStr().slice(0,7);}).length};}
 function goalBin(g){return !g.metric||!g.metric.type||g.metric.type==='binary';}
@@ -16618,11 +16623,52 @@ function tdSaju(t){try{var f=dayFlags(+t.slice(0,4),+t.slice(5,7),+t.slice(8)),v
    🔒 저장 자리는 옛 것 그대로(meals · checks · transactions). 여기는 적는 자리일 뿐이다 */
 function tdMeals(t){
   var gap=[],i,ds; for(i=1;i<=7;i++){ds=addDays(t,-i);if(!mealHas(ds,'a'))gap.push(ds);}
-  return '<section class="tds"><h5>먹은 것</h5>'+MEAL_SLOTS.map(function(s){var c=mealCell(t,s.k),q=function(x){return mdEsc(x).replace(/"/g,'&quot;');};
+  return '<section class="tds"><h5>먹은 것</h5>'+MEAL_SLOTS.filter(function(s){return s.k!=='d'||!dmList().length;}).map(function(s){var c=mealCell(t,s.k),q=function(x){return mdEsc(x).replace(/"/g,'&quot;');};
       return '<label class="tdml"><span>'+s.label+'</span><input id="tdm_'+s.k+'" value="'+q(c.a)+'" placeholder="'+(c.p?'제안 '+q(c.p):'')+'" onchange="tdMealSet(\''+s.k+'\',this.value)">'
         +(c.p&&!c.a?'<button onclick="tdMealSet(\''+s.k+'\',mealCell(todayStr(),\''+s.k+'\').p)" title="제안대로 먹었다">그대로</button>':'')+'</label>';}).join('')
     +(gap.length?'<div class="tdgap">안 적은 날 '+gap.slice(0,3).map(function(d){return '<button onclick="dayOpenTab(\''+d+'\',\'meal\')">'+(+d.slice(8))+'일</button>';}).join('')+(gap.length>3?'<span>외 '+(gap.length-3)+'일</span>':'')+'</div>':'')+'</section>';
 }
+/* ══ 🥗 v5.43 식이(내과 id 167) — 저녁 한 번 누르기 · 남은 돈 · 장보기 ══
+   🔒 메뉴와 장보기는 데이터다(dietMenu · dietShop — 내과가 rb_call 로 쓴다). 코드에 박지 않는다
+   🔒 먹은 것은 meals 의 저녁 칸 하나에만 남는다. 안 누른 날은 「기록 없음」이고 세지 않는다 — 빨강도 연속 일수도 없다 */
+function dietArr(k){return Array.isArray(DB[k])?DB[k].filter(function(x){return x&&x.id&&x.name&&x.on!==false;}):[];}
+function dmList(){return dietArr('dietMenu');}
+var TD_DOTHER=false;
+function tdDinner(t){
+  var L=dmList();if(!L.length)return '';
+  var c=mealCell(t,'d'),q=function(x){return mdEsc(x).replace(/"/g,'&quot;');},hit=L.filter(function(m){return m.name===c.a;})[0],oth=TD_DOTHER||(!hit&&!!c.a);if(TD_DOTHER)hit=null;
+  return '<section class="tds tddn"><h5>오늘 저녁</h5><div class="tddl">'+L.map(function(m){var on=hit===m,x=[];if(+m.price)x.push(comma(+m.price)+'원');if(+m.protein)x.push('단백질 '+(+m.protein)+'g');
+      return '<button class="tddm'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="tdDinnerPick(\''+q(m.id)+'\')"><b>'+(on?'✓ ':'')+mdEsc(m.name)+'</b>'+(x.length?'<small>'+x.join(' · ')+'</small>':'')+(m.note?'<small>'+mdEsc(m.note)+'</small>':'')+'</button>';}).join('')
+    +'<button class="tddm'+(oth?' on':'')+'" aria-pressed="'+oth+'" onclick="tdDinnerOther()"><b>다른 것</b></button></div>'
+    +(oth?'<label class="tdml"><span>저녁</span><input id="tdm_d" value="'+q(c.a)+'" placeholder="뭘 먹었나" onchange="TD_DOTHER=false;tdMealSet(\'d\',this.value)"></label>':'')
+    +(c.p&&!c.a?'<div class="tdgap">제안 '+mdEsc(c.p)+' <button onclick="tdMealSet(\'d\',mealCell(todayStr(),\'d\').p)">그대로</button></div>':'')+'</section>';
+}
+function tdDinnerPick(id){
+  var L=dmList(),m=L.filter(function(x){return x.id===id;})[0],c=mealCell(todayStr(),'d');if(!m)return;
+  if(c.a&&!L.some(function(x){return x.name===c.a;})&&!confirm('적어 둔 「'+c.a+'」 대신 「'+m.name+'」으로 바꿀까?'))return;   /* 손으로 적은 글은 말없이 덮지 않는다 */
+  var was=TD_DOTHER;TD_DOTHER=false;tdMealSet('d',c.a===m.name&&!was?'':m.name);
+}
+function tdDinnerOther(){
+  TD_DOTHER=!TD_DOTHER;   /* 열어 보기만 해서는 고른 메뉴가 지워지지 않는다 — 새로 적을 때 바뀐다 */
+  renderDaily();var e=document.getElementById('tdm_d');if(e)e.focus();
+}
+/* 이번 달 남은 돈 — 예산과 거래에서 그때그때 센다. 카페는 넣지 않는다(줄이라는 말로 읽힌다) */
+function tdFoodLeft(t){
+  if(!dmList().length&&!dietArr('dietShop').length)return '';
+  var ym=t.slice(0,7),s=catMonth(ym),L=['식비','배달','간식/편의점'].filter(function(c){return budHas(ym,c);});if(!L.length)return '';
+  return '<section class="tds"><h5>이번 달 남은 돈</h5>'+L.map(function(c){var b=budVal(ym,c),l=b-(s[c]||0),n=c==='배달'?monthTxns(ym).filter(function(x){return x.type==='expense'&&x.cat===c;}).length:0;
+    return '<div class="tdfl"><span>'+c+(n?' <small>'+n+'건</small>':'')+'</span><b>'+(l>=0?comma(l):comma(-l)+' 넘음')+'</b><small>/ '+comma(b)+'</small></div>';}).join('')+'</section>';
+}
+/* 장보기 — 산 날(got)이 이번 주면 지운 줄. 새 주가 되면 돌아오고, once 는 한 번 사면 끝 */
+var TD_SHOP=null;
+function shopList(t){var w=weekStart(t);return dietArr('dietShop').filter(function(x){return !(x.once&&x.got&&x.got<w);}).map(function(x){return {x:x,got:!!x.got&&x.got>=w};});}
+function tdShop(t){
+  var L=shopList(t);if(!L.length)return '';var left=L.filter(function(o){return !o.got;}),open=TD_SHOP==null?!!left.length:TD_SHOP,sum=left.reduce(function(a,o){return a+(+o.x.price||0);},0);
+  return '<section class="tds"><h5>이번 주 장보기<span>'+(left.length?left.length+'개 남음'+(sum?' · 약 '+comma(sum)+'원':''):'다 샀다')+' <button class="rt7b" aria-expanded="'+open+'" onclick="TD_SHOP='+!open+';renderDaily()">'+(open?'접기':'펴기')+'</button></span></h5>'
+    +(open?L.map(function(o){return '<button class="tdsh'+(o.got?' got':'')+'" aria-pressed="'+o.got+'" onclick="shopTick(\''+mdEsc(o.x.id)+'\')"><i>'+(o.got?'✓':'')+'</i><span>'+mdEsc(o.x.name)+(o.x.qty?' <small>'+mdEsc(String(o.x.qty))+'</small>':'')+'</span>'+(+o.x.price?'<small>'+comma(+o.x.price)+'</small>':'')+'</button>';}).join(''):'')+'</section>';
+}
+function shopTick(id){var x=(DB.dietShop||[]).filter(function(o){return o&&o.id===id;})[0],t=todayStr();if(!x)return;
+  if(x.got&&x.got>=weekStart(t))delete x.got;else x.got=t;if(TD_SHOP==null)TD_SHOP=true;save();renderDaily();}
 function tdMealSet(k,v){var t=todayStr();mealSet(t,k,'a',v);logAct('식사 기록 · '+t);save();setTimeout(renderDaily,0);}
 function tdRoutines(t){
   var L=routinesForDay(t); if(!L.length)return '';
@@ -16667,7 +16713,7 @@ function tdCard(t){
       return '<div class="tdi">'+(x.id?'<button class="tdck" aria-label="'+mdEsc(x.t).replace(/"/g,'&quot;')+' 끝냄" onclick="wkToggle(\''+x.id+'\')"></button>':'')+'<button class="tdt" onclick="'+x.go+'"><b>'+mdEsc(x.t)+'</b>'+(x.s?' <small>'+mdEsc(x.s)+'</small>':'')+'</button></div>';}).join('')
       :'<div class="tdi mut">오늘 걸린 것이 없다.</div>')+(a.rest?'<button class="tdx" onclick="tdOpen(\'work\')">그 밖에 '+a.rest+'개</button>':'')+'</div>'
     +'<div class="tdm">'+(ev.length?'<span class="tde">'+mdEsc(ev.slice(0,3).join(' · '))+(ev.length>3?' 외 '+(ev.length-3):'')+'</span>':'')+tdSaju(t)+'</div>'
-    +tdMeals(t)+tdRoutines(t)+tdMoney(t)
+    +tdDinner(t)+tdMeals(t)+tdFoodLeft(t)+tdShop(t)+tdRoutines(t)+tdMoney(t)
     +'<div class="tdq"><button class="ghost sm" onclick="selDate=todayStr();txnModal()">지출 적기</button><button class="ghost sm" onclick="tdOpen(\'work\')">할 일</button></div></div>';
 }
 /* ══ 📱 v5.35 폰 아래 메뉴 (U1) — 다섯 칸. 나머지는 「더보기」에 묶음째 ══
@@ -18015,7 +18061,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.42';
+var APP_VERSION='5.43';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -18029,6 +18075,7 @@ function footWho(){
    예: 기능 추가 v1.0 → v1.1, 그 뒤 세부 수정 v1.1 → v1.11 → v1.12.
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 var CHANGELOG=[
+  {v:'5.43',date:'2026-12-29',note:'<b>🥗 오늘 저녁.</b> 데일리 「오늘」 칸에서 저녁 메뉴를 한 번 누르면 그날 저녁으로 남는다. 고정 메뉴가 아니면 「다른 것」. 이번 달 남은 식비·배달·간식 돈과 이번 주 장보기도 같은 자리에 있다. 메뉴와 장보기는 내과가 바꾸면 바로 바뀐다.'},
   {v:'5.42',date:'2026-12-29',note:'<b>🎯 목표판 — 목표 하나가 카드 한 장.</b> 얼마나 왔나 · 오늘쯤 있어야 할 자리 · 연결된 루틴이 펼치지 않아도 보인다. 맨 위에 이번 달에 할 것, 그 아래 밀린 목표. 10월에 시작하는 목표는 「대기」 줄에 있다. 해 넘김 띠에서 지난해 목표를 완료 / 미완으로 닫고 루틴을 새 목표에 붙인다. <b>📅 연간 달력</b> — 12달 × 목표로 어느 달에 했고 밀렸는지 본다. 루틴 설계는 하위 탭으로 갔다. <b>🧭 헤더를 하나로.</b> 22쪽 모두 첫 줄은 이름과 단추, 둘째 줄은 밑줄 탭이다. <b>🎯 목표 — 해를 넘기는 자리.</b> 위에서 해를 고른다 · 연간 목표를 달성 / 미달 / 이월로 마감하면 그날 값으로 굳는다 · 유지 목표와 조건부 목표 · 행정사 2차 카드 졸업률을 출처로 · 데일리에 「지난 7일 채우기」(안 적음과 안 함을 가른다) · 글자 크기와 굵기를 앱 전체에서 정해진 단계로 맞췄다. 피검사에 아버지 탭(내과 id 124). 고침: 12월에 내년 목표를 만들면 눈금이 올해부터 생기던 것'},
   {v:'5.41',date:'2026-12-29',note:'<b>📚 학습 — 과목 · 단원 · 세부 단원으로 나눴다.</b> 첫 화면이 1차 판과 2차 판으로 갈라졌고, 푸는 화면에는 1차·2차 단추가 없다. 과목을 누르면 세부 단원 목록이 나온다. 이어서 · 틀린 것만 · 연도순 · A등급만 가운데 골라 그 단원만 푼다. 연도별 시험지, 끝나면 성적과 다음 단원. <b>🎯 약점</b>(많이 나오고 자주 틀리는 곳부터)과 <b>📖 원문</b>(찾기 포함) 탭이 생겼다. 달력과 주별 정답률은 「기록」, 책 오답은 과목 화면의 「책으로 푼 것 적기」로 갔다.'},
   {v:'5.39',date:'2026-12-23',note:'<b>📖 사주 — 읽는 자리를 새로.</b> 사주 탭 밑에 가로 하위 탭 넷(명리 시간축 · 예측과 검증 · 총운 · 대운). 날짜 줄을 달력으로 바꾸고 칸마다 그 날 제목을 적었다. 글은 제목 · 조심할 것 · 할 일이 먼저 나오고 풀이는 마디별로 접힌다. 고른 날이 든 주 · 달 · 해의 글이 바로 아래 이어진다(<b>주간 점괘는 그동안 화면에 없었다</b>). 낱말로 글을 찾는다. 예측마다 「틀리는 조건」이 보인다.'},
