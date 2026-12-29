@@ -2647,6 +2647,9 @@ article.gcard header{flex-wrap:nowrap;gap:6px}article.gcard h3{flex:1;min-width:
 .lbl{overflow:auto;padding:0 12px 8px;flex:1;min-height:0}.lbl h5{margin:10px 0 2px;font-size:12px;font-weight:600;color:var(--muted)}.lbi{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px;align-items:center;padding:3px 0;font-size:13px}.lbi[hidden],.lbl section[hidden]{display:none}.lbi span{overflow-wrap:anywhere}.lbi small{display:block;font-size:12px;color:var(--muted)}.lbi input{width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;text-align:right;background:var(--card);color:var(--ink)}.lbi input.lab-hi,.lbi input.lab-lo{font-weight:600}.lbi input.lab-hi{color:var(--neg)}.lbi input.lab-lo{color:var(--accent)}
 @media(max-width:900px){.lbg.on{display:block}body:has(.lbg.on) .wkfloat{display:none!important}.lbp{position:fixed;inset:0;z-index:96;max-height:none;border:0;border-radius:0}.lbi input,.lbt input,.lbt select,.lbp .btn,.lbp>header .ghost,.lbm{min-height:44px;font-size:16px}.lbp>header .ghost{min-width:44px}.lbt .sg{min-height:40px}}
 .lnn .lnlate{color:var(--gold)}
+/* 🔔 v5.46 결제 알림 확인 대기 */
+.pbx{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:12px}.pbx>header{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:14px;padding-bottom:4px}.pbx>header b{font-weight:600}.pbx>header .mut{font-size:12px}.pbr{display:grid;grid-template-columns:84px minmax(120px,220px) 104px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13px}.pbt,.pbs{font-size:12px;color:var(--muted)}.pbt,.pba{font-variant-numeric:tabular-nums}.pba{text-align:right}.pba small{font-size:12px;color:var(--muted)}.pbm summary{cursor:pointer;overflow-wrap:anywhere;list-style:none}.pbm summary::-webkit-details-marker{display:none}.pbm div{font-size:12px;overflow-wrap:anywhere}.pbb{display:flex;gap:6px;justify-content:flex-end}.pbu{font-size:12px;padding-top:6px}
+@media(max-width:900px){.pbr{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0}.pbt{grid-column:1/-1}.pbs{grid-column:1/-1}.pbb{grid-column:1/-1;justify-content:flex-start;margin-top:4px}.pbb button,.pbu button{min-height:44px}.pbm summary{font-size:14px}.pba{font-size:14px}}
 </style>
 </head>
 <body>
@@ -4354,12 +4357,101 @@ function renderCal(){
       kpi:calView()==='money'?[{l:'수입',v:signWon(_show.inc),cls:'pos'},
            {l:'지출'+(_md==='cash'?' · 결제 기준':''),v:signWon(-_show.exp),cls:'neg'},
            {l:'월 손익',v:signWon(_show.net),cls:(_show.net<0?'neg':'pos')}]:[]})
-   +'<div class="calwrap"><div class="calmain">'
+   +(calView()==='money'?'<div id="payBox"></div>':'')+'<div class="calwrap"><div class="calmain">'
    +'<div class="cal" style="--rows:'+Math.ceil((first+dim)/7)+'">'+cells+'</div></div>'
    +'<div class="calside">'+(calView()==='money'?calCatPanel(m):'')+'<div id="dayPanel"></div></div></div>';
   var def=(selDate&&selDate.slice(0,7)===m)?selDate:(today.slice(0,7)===m?today:m+'-01');
   if(_pick)calCatList(m); else renderDay(def);
+  if(calView()==='money'){payPaint();payLoad();}
 }
+/* ══ 🔔 v5.46 결제 알림 「확인 대기」 (id 176 · 177) ══
+   폰 알림 → 서버 표 pay_inbox → 여기서 사람이 고른다. 저절로 가계부에 들어가는 것은 없다.
+   🔒 넣는 길은 거래 입력창 하나다(txnModal → saveTxn). 카드·후불 값이 손으로 적을 때와 똑같아야 한다
+   🔒 가맹점 → 분류 규칙은 데이터(DB.payRules)다. 공개 저장소라 코드에 가게 이름을 적지 않는다
+      { shops:[{t:'가맹점 앞부분', cat, scope?, ask?}], cards:[{t:'알림에 든 말', to:'결제수단 이름'}] } */
+var PAY={rows:[],done:[],at:0,all:false,undo:null};
+function payLoad(force){
+  if(typeof SB==='undefined'||!SB||typeof USER==='undefined'||!USER||(!force&&Date.now()-PAY.at<60000))return; PAY.at=Date.now();
+  var C='id,phone_at,app,raw_title,raw_text,amount,currency,kind,merchant,method,inst,status,tx_id,pair_id,grp',ok=function(r){if(!r||r.error||!Array.isArray(r.data))throw 0;return r.data.filter(function(x){return x&&x.status&&x.phone_at;});};
+  try{Promise.all([SB.from('pay_inbox').select(C).in('status',['대기','겹침']).order('phone_at',{ascending:false}).limit(200),
+    SB.from('pay_inbox').select(C).eq('status','반영').gte('phone_at',new Date(Date.now()-21*864e5).toISOString()).order('phone_at',{ascending:false}).limit(300)])
+    .then(function(r){PAY.rows=ok(r[0]).filter(function(x){return x.status!=='반영';});PAY.done=ok(r[1]).filter(function(x){return x.status==='반영';});payPaint();}).catch(function(){PAY.at=0;});}catch(e){PAY.at=0;}
+}
+function payRow(id){return PAY.rows.concat(PAY.done).filter(function(x){return x.id===id;})[0];}
+function payNorm(s){s=String(s||'');try{s=s.normalize('NFKC');}catch(e){}return s.replace(/\s+/g,'').toLowerCase();}
+function payDay(x){var d=new Date(x.phone_at),p=function(n){return ('0'+n).slice(-2);};return {ds:d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),hm:p(d.getHours())+':'+p(d.getMinutes()),t:+d};}
+function payGuess(x){
+  var R=DB.payRules||{},m=payNorm(x.merchant),all=payNorm([x.raw_title,x.raw_text,x.method].join(' ')),s=null,c=null;
+  (R.shops||[]).forEach(function(r){var t=payNorm(r.t);if(t&&m.indexOf(t)===0&&(!s||t.length>payNorm(s.t).length))s=r;});
+  (R.cards||[]).forEach(function(r){var t=payNorm(r.t);if(t&&all.indexOf(t)>=0&&(!c||t.length>payNorm(c.t).length))c=r;});
+  var to=c?c.to:(DB.cards.filter(function(k){return all.indexOf(payNorm(k.name))>=0;})[0]||{}).name||(x.kind==='출금'?'이체':'');
+  return {cat:s&&catByName(s.cat)?s.cat:'',scope:s&&s.scope==='business'?'business':'personal',ask:!!(s&&s.ask),method:to};
+}
+/* 이미 적은 거래 — 금액 같고 하루 이내. 거래 하나에는 알림 하나만 붙인다 */
+function payTwin(x,g){
+  if(!x.amount||x.currency!=='KRW'||x.kind==='취소')return null;
+  var u={};PAY.done.forEach(function(d){if(d.tx_id)u[d.tx_id]=1;});var a=payDay(x).ds,T={'승인':['expense'],'출금':['expense','transfer','settle'],'이동':['transfer'],'입금':['income','transfer'],'납부':['settle']}[x.kind]||['expense','income','transfer','settle'];
+  var L=DB.transactions.filter(function(t){return !u[t.id]&&T.indexOf(t.type)>=0&&+t.amt===+x.amount&&t.date>=addDays(a,-1)&&t.date<=addDays(a,1);})
+    .map(function(t){return {t:t,same:x.kind!=='승인'||t.method===g.method,d:t.date===a?0:1};}).sort(function(p,q){return (q.same-p.same)||(p.d-q.d);});
+  return L[0]||null;
+}
+/* 카드 승인과 은행 출금이 같이 온 한 결제 — 카드 알림만 거래로 쓴다 */
+function payPeer(x){if(x.kind!=='출금')return null;var t=payDay(x).t;return PAY.rows.concat(PAY.done).filter(function(y){return y.id!==x.id&&y.kind==='승인'&&+y.amount===+x.amount&&Math.abs(payDay(y).t-t)<=6e5;})[0]||null;}
+function payList(){var h={};DB.transactions.forEach(function(t){h[t.id]=1;});return PAY.rows.concat(PAY.done.filter(function(x){return x.tx_id&&!h[x.tx_id];})).sort(function(a,b){return a.phone_at<b.phone_at?1:-1;});}
+function payPaint(){
+  var el=document.getElementById('payBox');if(!el)return;var L=payList(),F=window.innerWidth<=900?3:6,N=PAY.all?L.length:F;
+  if(!L.length&&!PAY.undo){el.innerHTML='';return;}
+  el.innerHTML='<section class="pbx"><header><b>확인 대기 '+L.length+'건</b><span class="mut">폰 결제 알림 · 누르기 전에는 가계부에 들어가지 않는다</span></header>'
+    +L.slice(0,N).map(payRowHtml).join('')
+    +(L.length>F?'<button class="ccm" onclick="PAY.all=!PAY.all;payPaint()">'+(PAY.all?'접기':'나머지 '+(L.length-F)+'건 더 보기')+'</button>':'')
+    +(PAY.undo?'<div class="pbu mut">무시했다 <button class="ghost sm" onclick="payUndo()">되돌리기</button></div>':'')+'</section>';
+}
+function payRowHtml(x){
+  var d=payDay(x),g=payGuess(x),lost=x.status==='반영',tw=lost?null:payTwin(x,g),pe=lost?null:payPeer(x),fx=x.currency&&x.currency!=='KRW',q=function(s){return mdEsc(s).replace(/"/g,'&quot;');};
+  var B=function(t,js,p){return '<button class="'+(p?'btn sm':'ghost sm')+'" onclick="'+js+'">'+t+'</button>';},fix=B('고쳐서 반영','payOpen('+x.id+')'),no=B('무시','payIgnore('+x.id+')'),say,b,pr;
+  if(lost){say='반영했던 거래가 가계부에 없다';b=fix+no;}
+  else if(x.kind==='취소'){pr=x.pair_id&&payRow(x.pair_id);
+    if(pr&&pr.status==='반영'){say='승인 취소 · 원 거래가 가계부에 있다';b=B('원 거래 보기','txnModal(\''+q(pr.tx_id)+'\')',1)+no;}
+    else if(pr){say='승인 취소 · 원 결제도 아직 대기 중';b=B('둘 다 무시','payIgnore('+x.id+','+pr.id+')',1);}
+    else{say='승인 취소 · 짝을 못 찾았다';b=no;}}
+  else if(pe){say='카드 알림과 같은 결제로 보인다';b=B('무시','payIgnore('+x.id+')',1)+fix;}
+  else if(tw){var w=(+tw.t.date.slice(5,7))+'/'+(+tw.t.date.slice(8))+' '+(tw.t.cat||tw.t.method||'');
+    say=tw.same?'이미 적은 거래 · '+q(w):'겹침 의심 · '+q(w)+' · '+q(tw.t.method||'수단 없음');b=B('그 거래에 붙이기','payAttach('+x.id+',\''+q(tw.t.id)+'\')',tw.same)+fix+no;}
+  else if(x.kind==='납부'){say='카드값 납부 · 지출이 아니다. 선결제에서 적는다';b=no;}
+  else if(x.kind==='이동'){say='내 계좌끼리 이동';b=fix+no;}
+  else if(x.kind==='입금'){say='입금 · 어떤 수입인지 고른다';b=fix+no;}
+  else{var ready=x.kind==='승인'&&!fx&&x.amount&&g.cat&&!g.ask&&g.method;
+    say=(g.cat?'추정 '+q(g.cat)+(g.scope==='business'?' · 사업':''):'분류를 골라야 한다')+' · '+(g.method?q(g.method):'결제수단을 골라야 한다');b=(ready?B('반영','payOpen('+x.id+',1)',1):'')+fix+no;}
+  return '<div class="pbr"><span class="pbt">'+(+d.ds.slice(5,7))+'/'+(+d.ds.slice(8))+' '+d.hm+'</span><details class="pbm"><summary>'+q(x.merchant||x.raw_title||'이름 없음')+'</summary><div class="mut">'+q([x.raw_title,x.raw_text].filter(Boolean).join(' · '))+'</div></details>'
+    +'<span class="pba">'+(x.amount?(fx?q(x.currency)+' '+x.amount:(x.kind==='입금'||x.kind==='취소'?'+':'')+comma(x.amount)):'금액 없음')+(x.inst>1?' <small>'+x.inst+'개월</small>':'')+'</span><span class="pbs">'+say+'</span><span class="pbb">'+b+'</span></div>';
+}
+function payOpen(id,now){
+  var x=payRow(id);if(!x)return;var g=payGuess(x),d=payDay(x),fx=x.currency&&x.currency!=='KRW',ty=x.kind==='입금'?'income':x.kind==='이동'?'transfer':'expense',E=function(i){return document.getElementById(i);};
+  txnModal(null);modal._pay=id;var S=modal.querySelectorAll('.seg');
+  if(ty!=='expense')setType(S[0].children[ty==='income'?1:2],ty);
+  if(ty==='expense'){
+    if(g.scope==='business')setScope(S[1].children[1],'business');
+    if(g.cat)selOpt(E('fCat'),g.cat);if(g.method)selOpt(E('fMethod'),g.method);catChange();
+    var card=cardBy(E('fMethod').value),tx=payNorm(x.raw_title+x.raw_text),P=E('payKindSeg').children;
+    if(card&&!walletOf(card.name)){if(/체크/.test(tx))setPayKind(P[0],0);else if((x.inst||/신용|일시불/.test(tx))&&!payKindCredit(card))setPayKind(P[1],1);if(x.inst>1&&payKindCredit(card))modal._inst=x.inst;}
+  }
+  if(!fx&&x.amount)E('fAmt').value=comma(x.amount);E('fDate').value=d.ds;txDayPaint();
+  var memo=(x.merchant||'')+(fx&&x.amount?' ('+x.currency+' '+x.amount+')':'');
+  if(ty==='expense'&&buyWant()){modal._shop=x.merchant||'';if(fx)E('fMemo').value=memo;}else{E('fMemo').value=memo;if(E('fNote'))E('fNote').value=memo;}
+  if(typeof buyPaint==='function')buyPaint();instPreview();walletSync();mxSumSync();
+  if(now)saveTxn(null);
+}
+function payMark(id,st,tx){   /* 화면을 먼저 바꾸고, 서버가 거절하면 다시 읽는다 */
+  var x=payRow(id),was=x&&x.status;if(!x)return Promise.resolve(false);
+  var done=st==='반영'||st==='무시',o={status:st,tx_id:tx||null,by:'rohan',done_at:done?new Date().toISOString():null};
+  PAY.rows=PAY.rows.filter(function(y){return y.id!==id;});PAY.done=PAY.done.filter(function(y){return y.id!==id;});
+  x=Object.assign({},x,{status:st,tx_id:tx||null});if(st==='반영')PAY.done.push(x);else if(st!=='무시')PAY.rows.push(x);payPaint();
+  return Promise.resolve(SB.from('pay_inbox').update(o).eq('id',id).select('id')).then(function(r){if(!r||r.error||!(r.data||[]).length)throw 0;return true;})
+    .catch(function(){alert('알림 상태를 저장하지 못했다. 목록을 다시 불러온다.'+(st==='반영'?'\n가계부 거래는 그대로 있다.':''));payLoad(true);return false;});
+}
+function payAttach(id,tx){PAY.undo=null;payMark(id,'반영',tx);}
+function payIgnore(a,b){var L=[a,b].filter(Boolean);PAY.undo=L.map(function(i){return Object.assign({},payRow(i),{status:'대기',tx_id:null});});L.forEach(function(i){payMark(i,'무시');});}
+function payUndo(){var L=PAY.undo||[];PAY.undo=null;L.forEach(function(x){PAY.rows.push(x);payMark(x.id,'대기');});}
 /* 📊 v5.36 어디에 썼나 — 화면 폭을 다 먹던 과목 세 칸 대신, 이 달에 쓴 과목을 많이 쓴 순서로 한 줄씩.
    🔒 전부 파생이다(이 달 지출 거래 합). ★ = 지켜볼 과목(DB.ui.watchCats) → 늘 맨 위.
    과목을 누르면 달력에는 그 과목만 남고 아래 칸에 이 달 내역이 선다. */
@@ -18255,7 +18347,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.45';
+var APP_VERSION='5.46';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -18269,6 +18361,7 @@ function footWho(){
    예: 기능 추가 v1.0 → v1.1, 그 뒤 세부 수정 v1.1 → v1.11 → v1.12.
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 var CHANGELOG=[
+  {v:'5.46',date:'2026-12-29',note:'<b>🔔 결제 알림 「확인 대기」.</b> 폰에 온 결제 알림이 가계부 위에 한 줄씩 뜬다. 「반영」을 누르면 가계부에 들어가고, 이미 적은 거래면 새로 넣지 않고 붙인다. 취소·카드값 납부·계좌 이동은 지출로 세지 않는다. 폰 설정을 마친 뒤부터 보인다.'},
   {v:'5.45',date:'2026-12-29',note:'<b>🧪 피검사 표의 약 칸.</b> 중단 기간 같은 메모는 칸에 늘어놓지 않는다. 메모가 있는 약만 굵게 보이고, 마우스를 올리면 내용이 나온다. 「용량 숨김」을 눌러도 12.5/850mg 같은 복합제만 남던 것을 고쳤다. 폰에서는 칸을 누르면 원문이 보인다. 복합제 용량도 다른 약과 같은 모양이다. 「한눈에」에서는 응급실·입원 때만 잰 것과 오래 다시 재지 않은 것을 「지난 기록」으로 접고, 늘 볼 주요 지표를 맨 위에 둔다. <b>📝 수치 한 번에 넣기.</b> 「+ 검사일」을 누르면 표 오른쪽에 지표가 쭉 나온다. 잰 것만 적고 Enter 로 내려가 한 번에 저장한다. 「1+」나 「0-4」가 숫자로 바뀌어 저장되던 것도 고쳤다.'},
   {v:'5.44',date:'2026-12-29',note:'<b>🧊 냉장고.</b> 가계부에서 식비를 적을 때 「산 재료 적기」를 누르면 산 곳과 재료(이름·양·값)를 같이 남길 수 있다. 식비는 한 건 그대로다. 적은 재료는 보관 → 냉장고에 바로 나오고, 「다 먹음」과 줄이기로 뺀다. 재료마다 언제 어디서 얼마에 샀는지도 모인다.'},
   {v:'5.43',date:'2026-12-29',note:'<b>🥗 오늘 저녁.</b> 데일리 「오늘」 칸에서 저녁 메뉴를 한 번 누르면 그날 저녁으로 남는다. 고정 메뉴가 아니면 「다른 것」. 이번 달 남은 식비·배달·간식 돈과 이번 주 장보기도 같은 자리에 있다. 메뉴와 장보기는 내과가 바꾸면 바로 바뀐다.'},
@@ -19190,7 +19283,7 @@ function toggleGoalOpen(gid){DB.ui.goalOpen=(DB.ui.goalOpen===gid)?null:gid;save
 var ov=document.getElementById('ov'),modal=document.getElementById('modal');
 /* ⚠️ modal 은 DOM 노드다. innerHTML 을 갈아치워도 _fromBk 같은 JS 속성은 살아남는다.
    승격 모달을 취소한 뒤 그냥 '+ 목표'를 열면 엉뚱한 버킷에 링크가 걸린다 → 여기서 끊는다. */
-function openModal(h){modal._fromBk=null;modal.innerHTML=h;ov.classList.add('on');}
+function openModal(h){modal._fromBk=null;modal._pay=null;modal.innerHTML=h;ov.classList.add('on');}
 /* 📜 v5.30 — 아고라 옛 정리(kind=archive) — 현황판 「로버트의 정리」에서 옮긴 글. 🔒 읽기만 한다(평가·차례 셈에 안 들어간다) */
 function agArchList(){return (AG.arch||[]).slice().sort(function(a,b){return String(b.orig_date||'').localeCompare(String(a.orig_date||''));});}
 function agArchModal(){
@@ -20718,7 +20811,14 @@ function debtPick(){
   }
   if(inp&&!inp.value)inp.value=row?row.principal:0;
 }
+/* 🔔 v5.46 결제 알림에서 연 거래면, 저장된 뒤 그 알림에 거래 id 를 적는다 */
 function saveTxn(id){
+  var p=modal._pay,had={},r,n; if(!p||id)return saveTxnRun(id);
+  DB.transactions.forEach(function(t){had[t.id]=1;}); r=saveTxnRun(id);
+  n=DB.transactions.filter(function(t){return !had[t.id];}); if(n.length)payMark(p,'반영',n[n.length-1].id);
+  return r;
+}
+function saveTxnRun(id){
   var amt=parseFloat((document.getElementById('fAmt').value||'').replace(/[^0-9.]/g,'')),date=document.getElementById('fDate').value.trim();
   if(isNaN(amt)||!date)return alert('금액과 날짜 입력');
   if(modal._type==='transfer'){

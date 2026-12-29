@@ -43,7 +43,7 @@ export async function handle(req: Request, token: string, put: (r: Row) => Promi
   const raw = await req.text(); if (raw.length > 8000) return j(413, { ok: false });
   const f = new URLSearchParams(raw), g = (k: string) => (f.get(k) || '').trim();
   const app = g('app').slice(0, 120), title = g('title').slice(0, 200), text = g('text').slice(0, 1500);
-  if (!apps.includes(app)) return j(200, { ok: true, skip: 'app', app });
+  if (!apps.includes(app)) { console.log('skip app: ' + app.replace(/[^\w가-힣 .\-]/g, '').slice(0, 40)); return j(200, { ok: true, skip: 'app', app }); }   /* 앱 이름만 — 본문은 남기지 않는다 */
   const all = title + '\n' + text;
   if (isOtp(all)) return j(200, { ok: true, skip: 'otp' });
   if (AD.test(all)) return j(200, { ok: true, skip: 'ad' });

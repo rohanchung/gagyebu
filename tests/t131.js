@@ -1,0 +1,84 @@
+/* t131 — v5.46 결제 알림 「확인 대기」 (가맹점·금액·문장 전부 지어낸 것) */
+const {chromium}=require('playwright');const file=require('path').resolve(process.argv[2]);let n=0,bad=0;
+const ok=(t,c,d)=>{n++;if(!c){bad++;console.log('  ✗ '+t+(d!==undefined?'  → '+JSON.stringify(d):''));}};
+const FAKE=()=>{
+  const S={kv:{},saves:0,keys:[]}; window.__S=S; const at=new Date().toISOString();
+  const words=[{id:'v1',kana:'ためす',kanji:'試す',ko:'시험하다',pos:'verb'},{id:'v2',kana:'かえる',kanji:'帰る',ko:'돌아가다',pos:'verb'}];
+  const t=new Date(); const ym=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  const prev=new Date(t.getFullYear(),t.getMonth()-1,15), cur=ym(t), pv=ym(prev);
+  const rest={v:1,retro:{title:'가짜 시험 결산',status:'가짜 상태 줄',setAt:'2026-12-07',
+    period:{start:pv+'-01',exam:cur+'-05',days:40,note:'가짜 메모'},
+    numbers:[{k:'가짜 시간',v:'10시간',detail:'가짜 세부'},{k:'가짜 드릴',v:'3세션'}],
+    measures:[{k:'가짜 진단',v:'5/10 (50%)',detail:'가짜'},{k:'가짜 소감',v:'평이'}],
+    worked:['가짜 잘됨 하나','가짜 잘됨 둘'],didnt:['가짜 안됨'],forNext:['가짜 다음 하나','가짜 다음 둘','가짜 다음 셋']}};
+  /* 타임로그 — 지난달 1칸(10분) · 이번달 1일 6칸 */
+  const tl={}; tl[pv+'-10']=[{s:60,e:60,tag:'study',u:10}]; tl[cur+'-01']=[{s:60,e:65,tag:'study',u:10}];
+  const seed={transactions:[],budgets:{},goals:[],routines:[],checks:{},timelog:tl,meals:{},accounts:[],cards:[],schemaVersion:9,actTzFixed:1};
+  Object.keys(seed).forEach(k=>S.kv[k]={data:seed[k],rev:1,at});
+  S.kv['study/words']={data:words,rev:1,at}; S.kv['study/drills']={data:[],rev:1,at}; S.kv['study/rest']={data:rest,rev:1,at}; S.kv.pref={data:{},rev:1,at};
+  const put=(k,data)=>{S.kv[k]={data,rev:1,at};};
+  put('accounts',[{id:'m',name:'가짜통장',group:'현금성',mode:'auto',opening:{date:'2026-12-01',amount:1000000},hist:[]},
+    {id:'e',name:'가짜ETF',group:'투자',mode:'manual',hist:[{date:'2026-12-20',amount:500000}]},{id:'f',name:'가짜외화',group:'외환',mode:'manual',currency:'JPY',hist:[{date:'2026-12-20',amount:300000}]}]);
+  put('cards',[{id:'c1',name:'가짜카드',type:'credit',payDay:25,closeDay:12,acct:'m'}]);
+  put('categories',[{id:'k1',name:'식비',type:'expense'},{id:'k2',name:'급여',type:'income'}]);
+  put('debts',[{id:'d1',name:'가짜대출',principal0:1200000,rate:3.65,schedule:{grace:'',start:'2026-12',method:'원금균등',monthly:1,remain:12,bank:{basis:365,payDay:21,firstYM:'2026-12',prevDate:'2026-11-23',principal:100000}}}]);
+  put('transactions',[{id:'t1',type:'expense',date:'2026-12-21',amt:103000,cat:'식비',method:'이체',acct:'m',debtId:'d1',debtPrin:100000},
+    {id:'t2',type:'expense',date:'2026-12-20',amt:90000,cat:'식비',method:'가짜카드',card:true,inst:3,instDone:0},
+    {id:'t3',type:'expense',date:'2027-01-02',amt:7000,cat:'옛분류',method:'현금',acct:'m'}]);
+  put('budgets',{'식비':100000,'유령예산':50000});
+  put('planned',[{id:'p1',title:'가짜 월세',amt:400000,dir:'out',every:{day:31},from:'2027-01'},{id:'p2',title:'가짜 잔금',amt:2000000,dir:'out',date:'2027-01-29'},
+    {id:'p3',title:'가짜 대출금',amt:1500000,dir:'in',date:'2027-02-10'},{id:'p4',title:'가짜 저축',amt:50000,dir:'move',acct:'m',to:'e',date:'2027-01-10'},{id:'p5',title:'가짜 지난 것',amt:7000,dir:'out',date:'2027-01-02',biz:true},
+    {id:'p6',title:'가짜 구독',amt:10000,dir:'out',every:{day:15},until:'2027-01',biz:true}]);
+  put('work',{v:1,projects:[],tasks:[{id:'w1',title:'가짜 밀린 일',status:'todo',day:'2027-01-03',createdAt:'2027-01-01'},{id:'w2',title:'가짜 오늘 일',status:'todo',day:'2027-01-05',at:'14:00',createdAt:'2027-01-01'},{id:'w3',title:'가짜 셋째 일',status:'todo',day:'2027-01-05',createdAt:'2027-01-02'}]});
+  S.kv.planned.data.push({id:'p9',title:'가짜 오늘 낼 돈',amt:12000,dir:'out',date:'2027-01-05'});
+  put('routines',[{id:'r1',code:'R1',title:'가짜 루틴',days:[0,1,2,3,4,5,6],start:'2026-12-01'}]);
+  window.__P=[];
+  const pq=()=>{const f=[];let u=null;const o={select(){return o},order(){return o},limit(){return o},in(k,v){f.push(r=>v.includes(r[k]));return o},eq(k,v){f.push(r=>r[k]===v);return o},gte(k,v){f.push(r=>r[k]>=v);return o},update(v){u=v;return o},
+    then(a,b){if(window.__FAIL&&u)return Promise.resolve({data:null,error:{message:'x'}}).then(a,b);const L=window.__P.filter(r=>f.every(g=>g(r)));if(u)L.forEach(r=>Object.assign(r,u));return Promise.resolve({data:JSON.parse(JSON.stringify(L)),error:null}).then(a,b);}};return o;};
+  function q(name){if(name==='pay_inbox')return pq();const st={inKeys:null};const o={select(){return o},eq(){return o},order(){return o},limit(){return o},is(){return o},lte(){return o},gte(){return o},
+    in(c,ks){st.inKeys=ks;return o},gt(){return o},update(){return o},upsert(){return Promise.resolve({})},insert(){return Promise.resolve({data:[],error:null})},delete(){return o},
+    maybeSingle(){return Promise.resolve({data:null,error:null})},
+    then(a,b){let data=[];if(name==='app_kv'){let ks=Object.keys(S.kv);if(st.inKeys)ks=ks.filter(k=>st.inKeys.includes(k));
+      data=ks.map(k=>({key:k,data:JSON.parse(JSON.stringify(S.kv[k].data)),rev:S.kv[k].rev,updated_at:S.kv[k].at}));}
+      return Promise.resolve({data,error:null}).then(a,b);}};return o;}
+  function rpc(fn,args){
+    if(fn!=='kv_save')return Promise.resolve({data:{ok:true,diff:[]},error:null});
+    S.saves++; const revs={},ats={};
+    args.p_changes.forEach(c=>{S.keys.push(c.key);const cur=S.kv[c.key];S.kv[c.key]={data:c.data,rev:cur?cur.rev+1:1,at:new Date().toISOString()};revs[c.key]=S.kv[c.key].rev;ats[c.key]=S.kv[c.key].at;});
+    return Promise.resolve({data:{ok:true,revs,ats},error:null});}
+  const ch={on(){return ch;},subscribe(){return ch;}};
+  window.supabase={createClient:()=>({from:q,rpc,channel:()=>ch,functions:{invoke:()=>Promise.resolve({})},
+    auth:{getSession:()=>Promise.resolve({data:{session:{user:{id:'u1'}}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})}})};
+};
+const OUT=process.argv[3];
+(async()=>{const b=await chromium.launch();
+ await Promise.all([[1440,900],[375,800]].map(async([W,H])=>{const c=await b.newContext({viewport:{width:W,height:H},isMobile:W<600,hasTouch:W<600,timezoneId:'Asia/Seoul'});await c.clock.setFixedTime(new Date('2027-01-06T18:00:00+09:00'));await c.addInitScript(FAKE);const p=await c.newPage();p.setDefaultTimeout(8000);const errs=[],said=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>{said.push(d.message());d.accept();});
+  await p.route('**/*supabase*',r=>r.abort());await p.goto('file://'+file,{timeout:60000});await p.waitForTimeout(1200);
+  const go=()=>p.evaluate(async()=>{PAY.undo=null;PAY.all=true;payLoad(true);await new Promise(r=>setTimeout(r,60));}),T=()=>p.evaluate(()=>JSON.parse(JSON.stringify(DB.transactions))),P=id=>p.evaluate(i=>__P.find(r=>r.id===i),id);
+  const row=m=>p.locator('#payBox .pbr',{has:p.locator('summary',{hasText:m})}),say=m=>row(m).locator('.pbs').textContent(),hit=async(m,t)=>{await row(m).getByRole('button',{name:t,exact:true}).click();await p.waitForTimeout(80);};
+  await p.evaluate(()=>{DB.cards.push({id:'c9',name:'가짜체크',type:'check',acct:'m'});DB.accounts.push({id:'m2',name:'가짜둘째통장',group:'현금성',mode:'auto',opening:{date:'2026-12-01',amount:0},hist:[]});[['카페',1],['생활용품'],['비즈니스'],['교통비']].forEach(([x,f])=>{if(!DB.categories.some(c=>c.name===x))DB.categories.push({id:x,name:x,type:'expense',isFood:!!f});});
+   DB.payRules={shops:[{t:'콩다방',cat:'카페'},{t:'만물상',cat:'생활용품',ask:true},{t:'가짜구독',cat:'비즈니스',scope:'business'},{t:'가짜전자',cat:'생활용품'}],cards:[{t:'가짜신용앱',to:'가짜카드'},{t:'가짜체크앱',to:'가짜체크'}]};DB.ui.month='2027-01';selDate='2027-01-06';
+   DB.transactions=[{id:'old1',type:'expense',scope:'personal',date:'2027-01-05',amt:4400,cat:'카페',method:'가짜체크',card:false},{id:'old2',type:'expense',scope:'personal',date:'2027-01-06',amt:7700,cat:'식비',method:'가짜카드',card:true},{id:'old3',type:'expense',scope:'personal',date:'2027-01-04',amt:3300,cat:'카페',method:'가짜체크',card:false}];gotoTab('cal');});
+  await p.waitForTimeout(150);ok(W+' A0 알림이 없으면 칸도 없다',(await p.innerHTML('#payBox'))==='');
+  await p.evaluate(()=>{let i=0;const a=(at,kind,m,amt,o)=>__P.push(Object.assign({id:++i,phone_at:new Date('2027-01-06T'+at+':00+09:00').toISOString(),app:'com.fake',raw_title:'가짜체크앱',raw_text:m+' '+amt+'원',amount:amt,currency:'KRW',kind,merchant:m,method:null,inst:null,status:'대기',tx_id:null,pair_id:null,grp:null},o||{}));
+   a('09:10','승인','콩다방 하나점',5500);a('10:00','승인','만물상',8800);a('10:20','승인','가짜전자',300000,{raw_title:'가짜신용앱',raw_text:'3개월',inst:3});a('10:30','승인','가짜구독',22000,{raw_title:'가짜신용앱'});a('11:00','승인','이미적음',4400);a('11:10','승인','수단다름',7700);a('11:20','승인','취소원본',6600);a('11:30','취소','취소원본 취소',6600,{pair_id:7});
+   a('12:00','승인','짝카드',9900);a('12:03','출금','짝은행',9900);a('12:30','납부','가짜대금',500000);a('12:40','이동','가짜충전',30000);a('13:00','입금','가짜입금',120000);a('13:10','승인','FAKE STORE',12.5,{currency:'USD'});a('13:20','취소','짝없음',100);a('13:30','승인','<b>태그</b>',1000);
+   a('08:00','승인','반영된것',3300,{status:'반영',tx_id:'old3'});a('08:10','승인','사라진것',3333,{status:'반영',tx_id:'gone'});a('08:20','취소','반영된것 취소',3300,{pair_id:17});});
+  await go();ok(W+' A1 대기 건수',/확인 대기 18건/.test(await p.textContent('.pbx header')),await p.textContent('.pbx header'));if(OUT){await p.evaluate(()=>{PAY.all=false;payPaint();});await p.screenshot({path:OUT+'/pay_'+W+'.png',fullPage:W<600});await p.evaluate(()=>{PAY.all=true;payPaint();});}
+  ok(W+' A2 규칙이 있으면 추정',/추정 카페 · 가짜체크/.test(await say('콩다방')),await say('콩다방'));ok(W+' A3 늘 묻는 가게는 바로 반영이 없다',!(await row('만물상').getByRole('button',{name:'반영',exact:true}).count()));ok(W+' A4 태그는 글자로',await p.evaluate(()=>!document.querySelector('.pbx summary b')));
+  const base=(await T()).length;await hit('콩다방','반영');let L=await T(),t=L[L.length-1];ok(W+' B1 반영 = 손으로 적은 것과 같은 모양',L.length===base+1&&t.amt===5500&&t.cat==='카페'&&t.method==='가짜체크'&&t.card===false&&!('credit' in t)&&t.date==='2027-01-06'&&t.memo==='콩다방 하나점'&&t.acct===undefined,t);
+  let x=await P(1);ok(W+' B2 알림에 거래 id 가 남고 줄이 사라진다',x.status==='반영'&&x.tx_id===t.id&&!(await row('콩다방').count()),x);await go();ok(W+' B3 다시 읽어도 안 나온다',!(await row('콩다방').count()));
+  await hit('가짜전자','반영');L=await T();t=L[L.length-1];ok(W+' B4 할부는 한 건 · 개월 수',L.length===base+2&&t.amt===300000&&t.inst===3&&t.instDone===0&&t.card===true&&t.method==='가짜카드',t);
+  await hit('가짜구독','반영');L=await T();t=L[L.length-1];ok(W+' B5 사업 분류',t.scope==='business'&&t.cat==='비즈니스'&&t.card===true&&t.memo==='가짜구독',t);
+  await hit('만물상','고쳐서 반영');ok(W+' B6 고쳐서 반영은 채운 채 연다',await p.evaluate(()=>fAmt.value==='8,800'&&fCat.value==='생활용품'&&fDate.value==='2027-01-06'&&fMethod.value==='가짜체크'&&fNote.value==='만물상'));await p.evaluate(()=>closeModal());ok(W+' B7 닫으면 그대로 대기',(await P(2)).status==='대기');
+  await p.evaluate(()=>{txnModal(null);fAmt.value='1,234';saveTxn(null);});ok(W+' B8 닫은 뒤 손으로 적은 거래에 알림이 붙지 않는다',(await P(2)).status==='대기');
+  const m0=(await T()).length;ok(W+' C1 이미 적은 거래',/이미 적은 거래 · 1\/5 카페/.test(await say('이미적음')),await say('이미적음'));await hit('이미적음','그 거래에 붙이기');ok(W+' C2 붙이면 거래가 늘지 않는다',(await T()).length===m0&&(await P(5)).tx_id==='old1');
+  ok(W+' C3 수단만 다르면 겹침 의심',/겹침 의심.*가짜카드/.test(await say('수단다름')));ok(W+' C4 카드와 은행이 같이 오면 은행은 무시 권유',/같은 결제/.test(await say('짝은행')));
+  await hit('취소원본 취소','둘 다 무시');ok(W+' C5 취소는 원 결제와 같이 무시',(await P(7)).status==='무시'&&(await P(8)).status==='무시');await p.locator('.pbu button').click();await p.waitForTimeout(80);ok(W+' C6 되돌리기',(await P(7)).status==='대기'&&(await P(8)).status==='대기'&&(await row('취소원본').count())===2);
+  ok(W+' C7 반영된 결제의 취소는 원 거래를 보인다',/원 거래가 가계부에 있다/.test(await say('반영된것 취소')));ok(W+' C8 짝 없는 취소 · 납부는 반영 단추가 없다',!(await row('짝없음').getByText('반영').count())&&!(await row('가짜대금').getByRole('button',{name:/반영/}).count()));
+  ok(W+' C9 거래를 지우면 다시 나온다',/가계부에 없다/.test(await say('사라진것')));
+  await hit('가짜입금','고쳐서 반영');ok(W+' D1 입금은 수입',await p.evaluate(()=>modal._type==='income'&&fAmt.value==='120,000'));await p.evaluate(()=>closeModal());await hit('가짜충전','고쳐서 반영');ok(W+' D2 이동은 이체',await p.evaluate(()=>modal._type==='transfer'));await p.evaluate(()=>{fFrom.value='m';fTo.value='m2';saveTxn(null);});await p.waitForTimeout(80);x=await P(12);t=(await T()).pop();ok(W+' D3 이체도 이어진다',t.type==='transfer'&&x.tx_id===t.id,[t,x]);
+  await hit('FAKE STORE','고쳐서 반영');ok(W+' D4 외화는 금액을 비우고 메모에 적는다',await p.evaluate(()=>fAmt.value===''&&/USD 12\.5/.test(fMemo.value)));await p.evaluate(()=>closeModal());
+  await p.evaluate(()=>{window.__FAIL=1;});said.length=0;await hit('짝없음','무시');await p.waitForTimeout(120);await p.evaluate(()=>{window.__FAIL=0;});ok(W+' D5 서버가 거절하면 알리고 되살린다',/저장하지 못했다/.test(said.join())&&(await row('짝없음').count())===1,said);
+  const Q=await p.evaluate(()=>({over:document.documentElement.scrollWidth-innerWidth,h:Math.min(...[...document.querySelectorAll('.pbb button')].map(e=>e.offsetHeight))}));ok(W+' E1 넘침 없음 · 폰 단추 44px',Q.over<=0&&(W>600||Q.h>=44),Q);ok(W+' Z 오류 없음',!errs.length,errs);}));
+ await b.close();console.log('t131 '+(n-bad)+'/'+n);process.exit(bad?1:0);})();
