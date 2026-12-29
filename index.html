@@ -2639,6 +2639,14 @@ article.gcard header{flex-wrap:nowrap;gap:6px}article.gcard h3{flex:1;min-width:
 .buyo{width:100%;min-height:40px;font-weight:500}.buyr{display:grid;grid-template-columns:minmax(0,1fr) 54px 54px 82px 32px;gap:5px;margin-bottom:5px}.buyr .ghost{padding:0}.buyc .dchip{font-family:inherit}
 @media(max-width:900px){.frg{grid-template-columns:minmax(0,1fr);gap:0}}
 @media(max-width:600px){.frr .ghost,.buyr .ghost,.buyo,.frgo summary,.frpl{min-height:44px}.frr .ghost{min-width:44px}.buyr{grid-template-columns:1fr 1fr 1.5fr 44px;padding-bottom:7px;border-bottom:1px solid var(--line)}.buyr .b_name{grid-column:1/-1}.buyr input{min-height:44px}.buyc .dchip{min-height:44px;padding:4px 14px}.frgo summary{display:flex;align-items:center}}
+.labtbl .medn{font-weight:400}.labtbl .medw.nt .medn{font-weight:700;text-decoration:underline dotted;text-underline-offset:3px}
+.lnpast summary{cursor:pointer;font-size:14px;font-weight:600;min-height:32px;display:flex;align-items:center;gap:6px}.lnpast summary::before{content:'▸';color:var(--muted)}.lnpast[open] summary::before{content:'▾'}.lnpast summary .mut{font-weight:400;font-size:12px}
+@media(max-width:600px){.lnpast summary{min-height:44px}}
+/* 📝 v5.45 수치 한 번에 넣기 */
+.lbg.on{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;align-items:start}.lbp{border:1px solid var(--line);border-radius:10px;background:var(--card);display:flex;flex-direction:column;max-height:85vh}.lbp>header,.lbp>footer{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;font-size:14px}.lbp>header b{font-weight:600}.lbp>footer{border-top:1px solid var(--line);font-size:13px;color:var(--muted)}.lbt{display:flex;gap:6px;padding:0 12px 8px;align-items:center}.lbt input,.lbt select{min-width:0;flex:1;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;background:var(--card);color:var(--ink)}.lbt .seg2{flex:none}.lbm{display:flex;align-items:center;gap:6px;padding:0 12px 8px;font-size:13px}
+.lbl{overflow:auto;padding:0 12px 8px;flex:1;min-height:0}.lbl h5{margin:10px 0 2px;font-size:12px;font-weight:600;color:var(--muted)}.lbi{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px;align-items:center;padding:3px 0;font-size:13px}.lbi[hidden],.lbl section[hidden]{display:none}.lbi span{overflow-wrap:anywhere}.lbi small{display:block;font-size:12px;color:var(--muted)}.lbi input{width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;text-align:right;background:var(--card);color:var(--ink)}.lbi input.lab-hi,.lbi input.lab-lo{font-weight:600}.lbi input.lab-hi{color:var(--neg)}.lbi input.lab-lo{color:var(--accent)}
+@media(max-width:900px){.lbg.on{display:block}body:has(.lbg.on) .wkfloat{display:none!important}.lbp{position:fixed;inset:0;z-index:96;max-height:none;border:0;border-radius:0}.lbi input,.lbt input,.lbt select,.lbp .btn,.lbp>header .ghost,.lbm{min-height:44px;font-size:16px}.lbp>header .ghost{min-width:44px}.lbt .sg{min-height:40px}}
+.lnn .lnlate{color:var(--gold)}
 </style>
 </head>
 <body>
@@ -6197,12 +6205,18 @@ function bpDel(k,id){if(!confirm('이 혈압 기록을 지울까요?'))return;va
       마이그레이션할 이유가 없다. **이름·용량은 읽을 때 파생한다.**
    ⚠️ 용량 비교는 단위가 같을 때만 한다. 12.5mg 과 1정을 비교하면 거짓말이 된다. */
 function medParse(x){
-  var t=String(x==null?'':x).trim();
+  var t=String(x==null?'':x).trim(), nt='';
+  /* v5.45 끝의 괄호는 메모다(「100mg (11/11~11/23 중단)」) — 약 이름에 붙이면 칸이 통째로 넓어진다. 용량 뒤에 온 것만 뗀다 */
+  var q=/^(.*\d\s*(?:mg|g|mcg|ug|ml|IU|iu|정|알|포|캡슐)?)\s*[(（]([^()（）]+)[)）]$/.exec(t)||/^(.*?)\s*[(（]([^()（）]*(?:중단|복용|증량|감량|변경|시작)[^()（）]*)[)）]$/.exec(t);
+  if(q){t=q[1].trim();nt=q[2].trim();}
+  /* 복합제 용량(12.5/850mg)도 용량이다. 두 성분이라 ▲▼ 는 셈하지 않는다 */
+  var c=/^(.*?)\s+([0-9.]+(?:\/[0-9.]+)+\s*(?:mg|g|mcg|ug|ml))$/.exec(t);
+  if(c)return {n:c[1].trim(),d:c[2],v:null,u:'',nt:nt};
   /* 뒤쪽의 '숫자+단위'만 용량으로 본다. 앞에 붙은 숫자는 약 이름의 일부일 수 있다(자디앙 25). */
   var m=/^(.*?)[\s]+([0-9]+(?:\.[0-9]+)?)\s*(mg|g|mcg|ug|ml|IU|iu|정|알|포|캡슐)?$/.exec(t);
-  if(!m)return {n:t,d:'',v:null,u:''};
+  if(!m)return {n:t,d:'',v:null,u:'',nt:nt};
   var u=m[3]||'';
-  return {n:m[1].trim(), d:m[2]+(u?u:''), v:parseFloat(m[2]), u:u};
+  return {n:m[1].trim(), d:m[2]+(u?u:''), v:parseFloat(m[2]), u:u, nt:nt};
 }
 /* 같은 약의 직전 기록. 검사일 배열은 오름차순이므로 i 이전에서 가장 가까운 것. */
 function medPrev(slot,i,name){
@@ -6231,7 +6245,7 @@ function medCellHtml(slot,i){
       } else if(!q)mark=' <span class="mednew" title="이 검사일에 새로 추가">＋</span>';
     }
     var full=p.n+(p.d?' '+p.d:'');
-    return '<span class="medw" title="'+sajuEsc(full)+'"><span class="medn">'+mdEsc(p.n)+'</span>'
+    return '<span class="medw'+(p.nt?' nt':'')+'" '+(p.nt?'data-tip="'+mdEsc(full+' · '+p.nt).replace(/"/g,'&quot;')+'"':'title="'+sajuEsc(full)+'"')+'><span class="medn">'+mdEsc(p.n)+'</span>'
       +((p.d&&medDoseOn())?'<span class="medd">'+mdEsc(p.d)+'</span>':'')+mark+'</span>';
   }).join('<br>');
 }
@@ -12071,11 +12085,16 @@ function labResort(){var H=HP();var o=H.labDates.map(function(d,i){return i;}).s
 /* ══ 🩸 v5.38 피검사 「한눈에」 — 83지표 × 22회 표에서 찾던 것을 먼저 말한다 ══
    🔒 판정은 표와 같은 labFlag 하나(정상범위 밖이냐). 뜻풀이도 권고도 하지 않는다 — 그건 내과부장과 의사 몫
    🔒 지표마다 「마지막으로 잰 값」이 다른 날이다. 최근 검사 날이 아니면 날짜를 꼭 붙인다 */
+/* v5.45 「지난 기록」 — 응급실·입원 때만 재 본 지표(트로포닌 같은 것)와, 최근 검사일보다 1년 넘게 앞선 값.
+   평소 외래에서 다시 잴 일이 없는데 앞자리에 두면 영영 떠 있다(로한 12/29). 🔒 지우지 않는다 — 접어서 개수를 보인다.
+   🔒 응급실에서 잰 값이라도 외래에서도 재는 지표면 앞에 남는다(다시 재 볼 수 있다) */
+/* 🔒 24개월 안에 벗어난 값은 어디서 쟀든 접지 않는다(내과부장 12/29) */
+function labPast(x){var L=HP().labDates;return x.old&&!(x.f&&x.date>=addDays(L[L.length-1],-730))?(x.er?'er':x.date<addDays(L[L.length-1],-365)?'yr':''):'';}
 function labNow(){
-  var H=HP()||{},N=(H.labDates||[]).length,has=function(v){return v!=null&&v!=='';};
+  var H=HP()||{},N=(H.labDates||[]).length,has=function(v){return v!=null&&v!=='';},er=function(i){return /응급|입원/.test((H.labTypes||[])[i]||'');};
   return (H.metrics||[]).map(function(m){
     var a=(H.labValues||{})[m.name]||[],i=N-1,p; while(i>=0&&!has(a[i]))i--; p=i-1; while(p>=0&&!has(a[p]))p--;
-    return i<0?null:{m:m,i:i,v:a[i],f:labFlag(m,a[i]),p:p,pv:p>=0?a[p]:null,pf:p>=0?labFlag(m,a[p]):'',old:i<N-1,date:H.labDates[i],
+    return i<0?null:{m:m,i:i,v:a[i],f:labFlag(m,a[i]),p:p,pv:p>=0?a[p]:null,pf:p>=0?labFlag(m,a[p]):'',old:i<N-1,date:H.labDates[i],er:!a.some(function(v,k){return k<N&&has(v)&&!er(k);}),
       s:a.slice(0,i+1).filter(function(x){return typeof x==='number';}).slice(-8)};}).filter(Boolean);
 }
 function labSpark(x){
@@ -12089,20 +12108,30 @@ function labSpark(x){
 function labRowNow(x,mini){
   var n=sajuEsc(x.m.name),d=(typeof x.v==='number'&&typeof x.pv==='number')?+(x.v-x.pv).toFixed(2):null;
   return '<button class="lnr'+(mini?' mini':'')+'" data-lab="'+n.replace(/"/g,'&quot;')+'" data-i="'+x.i+'" onclick="labCell(this.dataset.lab,+this.dataset.i)" title="'+sajuEsc((x.m.func||'')+(x.m.range?' · 정상 '+x.m.range:'')).replace(/"/g,'&quot;')+'">'
-    +'<span class="lnn">'+n+(x.old?' <small>'+x.date.slice(2).replace(/-/g,'.')+'</small>':'')+'</span>'+(mini?'':labSpark(x))
+    +'<span class="lnn">'+n+(x.old||x.late?' <small'+(x.late?' class="lnlate" data-tip="잰 지 '+x.k.mo+'개월이 넘었다"':'')+'>'+x.date.slice(2).replace(/-/g,'.')+'</small>':'')+'</span>'+(mini?'':labSpark(x))
     +'<span class="lnv'+(x.f?' lab-'+x.f:'')+'">'+sajuEsc(String(x.v))+(x.f==='hi'?'↑':x.f==='lo'?'↓':'')+'</span>'
-    +'<span class="lng">'+(mini?sajuEsc(x.m.range||''):(x.pv==null?'처음':'전 '+sajuEsc(String(x.pv))+(d?' ('+(d>0?'+':'')+d+')':''))+(x.m.range?' · 정상 '+sajuEsc(x.m.range):''))+'</span></button>';
+    +'<span class="lng">'+(mini?sajuEsc(x.m.range||''):(x.pv==null?'처음':'전 '+sajuEsc(String(x.pv))+(d?' ('+(d>0?'+':'')+d+')':''))+(x.m.range?' · 정상 '+sajuEsc(x.m.range):'')+(x.k&&x.k.note?' · '+sajuEsc(x.k.note):''))+'</span></button>';
+}
+function labPastHtml(P){
+  if(!P.length)return '';
+  var g=function(k,t){var L=P.filter(function(x){return labPast(x)===k;}).sort(function(a,b){return (b.f?1:0)-(a.f?1:0)||b.i-a.i;});return L.length?'<div class="lnc"><b>'+t+' <span class="mut">'+L.length+'개</span></b>'+L.map(function(x){return labRowNow(x,true);}).join('')+'</div>':'';},f=P.filter(function(x){return x.f;}).length;
+  return '<details class="sec lnpast"><summary>지난 기록 <span class="mut">'+P.length+'개'+(f?' · 그때 벗어난 것 '+f+'개':'')+'</span></summary>'+g('er','응급실·입원 때만 잰 것')+g('yr','1년 넘게 다시 재지 않은 것')+'</details>';
 }
 function labNowHtml(on){
   var H=HP()||{},A=labNow(),N=(H.labDates||[]).length,off=on?'':' pfoff';
   if(!N||!A.length)return '<div class="sec'+off+'" data-l1="now"><div class="mut">아직 검사 기록이 없다. 「+ 검사일」로 넣는다.</div></div>';
+  /* 주요 지표 — H.keyMetrics [{n:지표 이름, mo:이 달수 넘게 안 재면 날짜 색, note:작은 글, pair:누르면 같이 볼 지표}] 보일 순서. 정상이든 아니든 늘 맨 위. 고르는 것은 내과부장 몫, 비어 있으면 칸이 없다 */
+  var K=(Array.isArray(H.keyMetrics)?H.keyMetrics:[]).map(function(k){var x=A.filter(function(x){return x.m.name===k.n;})[0];if(x){x.k=k;x.late=!!k.mo&&x.date<addDays(todayStr(),-Math.round(k.mo*30.4));}return x;}).filter(Boolean);
+  var P=A.filter(function(x){return labPast(x)&&K.indexOf(x)<0;});A=A.filter(function(x){return !labPast(x)&&K.indexOf(x)<0;});
   var out=A.filter(function(x){return x.f&&!x.old;}),st=A.filter(function(x){return x.f&&x.old;}).sort(function(a,b){return b.i-a.i;}),bk=A.filter(function(x){return !x.f&&x.pf&&!x.old;}),ok=A.filter(function(x){return !x.f&&bk.indexOf(x)<0;});
-  var jd=ok.filter(function(x){return typeof x.v==='number'&&(x.m.low!=null||x.m.high!=null);});   /* 범위가 없거나 글자 값이면 「범위 안」이라 하지 않는다 */
+  if(K.length)out=out.concat(st);   /* 「다시 재지 않은 것」 칸이 없어져도 값은 날짜를 붙여 여기 남긴다 */
+  var jd=ok.filter(function(x){return !x.f&&typeof x.v==='number'&&(x.m.low!=null||x.m.high!=null);});   /* 범위가 없거나 글자 값이면 「범위 안」이라 하지 않는다 */
   var box=function(t,s,L){return L.length?'<div class="sec"><h4>'+t+' <span class="mut">'+L.length+'개'+(s?' · '+s:'')+'</span></h4>'+L.map(function(x){return labRowNow(x);}).join('')+'</div>':'';};
   var order=(H.catOrder||[]).slice(),by={}; ok.forEach(function(x){(by[x.m.cat]=by[x.m.cat]||[]).push(x);}); Object.keys(by).forEach(function(c){if(order.indexOf(c)<0)order.push(c);});
-  return '<div class="cols2'+off+'" data-l1="now"><div>'
-    +(out.length?box('정상범위를 벗어난 것','최근 검사 '+H.labDates[N-1],out):'<div class="sec"><h4>정상범위를 벗어난 것</h4><div class="mut">최근 검사('+H.labDates[N-1]+')에서는 없다.</div></div>')
-    +box('돌아온 것','지난번엔 벗어났다',bk)+box('벗어난 뒤 다시 재지 않은 것','마지막으로 잰 날',st)
+  return '<div class="cols2'+off+'" data-l1="now"><div>'+box('주요 지표','늘 보는 것',K)
+    +(out.length?box(K.length?'그 밖에 벗어난 것':'정상범위를 벗어난 것',K.length&&st.length?'날짜가 붙은 것은 그 뒤로 안 쟀다':'최근 검사 '+H.labDates[N-1],out):'<div class="sec"><h4>'+(K.length?'그 밖에 벗어난 것':'정상범위를 벗어난 것')+'</h4><div class="mut">최근 검사('+H.labDates[N-1]+')에서는 없다.</div></div>')
+    +box('돌아온 것','지난번엔 벗어났다',bk)+(K.length?'':box('벗어난 뒤 다시 재지 않은 것','평소 재는 검사 · 최근 1년',st))
+    +labPastHtml(P)
     +'</div><div class="sec"><h4>나머지 <span class="mut">범위 안 '+jd.length+'개'+(ok.length>jd.length?' · 판정할 범위 없음 '+(ok.length-jd.length)+'개':'')+'</span></h4><div class="mut lnhint">날짜가 붙은 것은 최근 검사에서 재지 않았다</div><div class="lncols">'
     +order.filter(function(c){return by[c];}).map(function(c){return '<div class="lnc"><b>'+sajuEsc(c)+'</b>'+by[c].map(function(x){return labRowNow(x,true);}).join('')+'</div>';}).join('')+'</div></div></div>';
 }
@@ -12156,8 +12185,9 @@ function renderLabs(){
       cond:hTabsHtml()+(_lt==='now'?'':uiSeg([{k:'true',label:'💊 용량 표시'},{k:'false',label:'숨김'}],String(medDoseOn()),'setMedDose(%)','meddose','약 용량을 표에 표시할지 — 끄면 마우스를 올렸을 때만 보인다'))})
    +labNowHtml(_lt==='now')
    +'<div class="sec'+(_lt==='tbl'?'':' pfoff')+'" data-l1="tbl"><h4>🩸 검사표</h4>'
-   +'<div class="mut" style="font-size:12px;margin-bottom:8px">정상범위 벗어나면 <span class="lab-hi">↑높음</span>/<span class="lab-lo">↓낮음</span> · 셀 클릭 → 값 편집·추세 · 지표명 ✎ → 이름·정상범위 수정 · 날짜 클릭 → 검사일·진료일·약 수정 · 체중 셀도 눌러서 기록한다</div>'
-   +'<div class="labwrap"><table class="labtbl"><thead><tr><th class="cM">지표</th>'+dcols+'</tr></thead><tbody>'+body+'</tbody></table></div></div>';
+   +'<div class="mut" style="font-size:12px;margin-bottom:8px">정상범위 벗어나면 <span class="lab-hi">↑높음</span>/<span class="lab-lo">↓낮음</span> · 셀 클릭 → 값 편집·추세 · 지표명 ✎ → 이름·정상범위 수정 · 날짜 클릭 → 검사일·진료일·약 수정 · 체중 셀도 눌러서 기록한다 · 「+ 검사일」 → 오른쪽에서 수치를 한 번에</div>'
+   +'<div class="lbg'+(LB&&LB.p===hPerson()?' on':'')+'"><div class="labwrap"><table class="labtbl"><thead><tr><th class="cM">지표</th>'+dcols+'</tr></thead><tbody>'+body+'</tbody></table></div>'+labBulkHtml()+'</div></div>';
+  labBulkShow();
   var lw=document.querySelector('#v-labs .labwrap');if(lw)lw.scrollLeft=lw.scrollWidth;
 }
 /* v2.1 — 지표 추가·수정. ⚠️ v2.01까지 **검사일은 추가할 수 있는데 지표는 못 만들었다.**
@@ -12278,27 +12308,33 @@ function labSChart(name,m){var H=HP();var vals=H.labValues[name]||[];var n=H.lab
   var dots=pts.map(function(p){var f=labFlag(m,p.v);var c=f==='hi'?'#e0483d':f==='lo'?'#2f6df6':'#0f9d58';return '<circle cx="'+X(p.i)+'" cy="'+Y(p.v)+'" r="3" fill="'+c+'"/>';}).join('');
   return '<svg viewBox="0 0 '+W+' '+HH+'" width="100%" style="display:block;margin-top:8px">'+band+'<polyline points="'+line+'" fill="none" stroke="#5a6b86" stroke-width="2"/>'+dots+'<text x="4" y="'+(PT+4)+'" font-size="9" fill="#9aa6b6">'+mx+'</text><text x="4" y="'+(HH-PB+4)+'" font-size="9" fill="#9aa6b6">'+mn+'</text></svg>';
 }
+function labPairHtml(name){
+  var k=(HP().keyMetrics||[]).filter(function(x){return x.n===name&&x.pair;})[0],x=k&&labNow().filter(function(x){return x.m.name===k.pair;})[0];
+  return x?'<div class="mut" style="margin-top:6px">함께 볼 것 · '+sajuEsc(k.pair)+' '+sajuEsc(String(x.v))+(x.m.range?' (정상 '+sajuEsc(x.m.range)+')':'')+' · '+x.date+'</div>':'';
+}
 function labCell(name,i){var H=HP();var m=H.metrics.filter(function(x){return x.name===name;})[0];var v=(H.labValues[name]||[])[i];
   openModal('<div class="mtop"><h3>'+name+' <span class="mut" style="font-size:12px">'+(m.func||'')+'</span></h3><span class="x" onclick="closeModal()">×</span></div>'
    +'<div class="mut">'+H.labDates[i]+' · '+(H.labTypes[i]||'')+' · 정상 '+(m.range||'-')+'</div>'
-   +labSChart(name,m)
+   +labSChart(name,m)+labPairHtml(name)
    +'<div class="updrow" style="margin-top:10px"><input id="lv" value="'+(v==null?'':v)+'" placeholder="수치"><button class="btn" onclick="saveLabCell(\''+name.replace(/'/g,"\\'")+'\','+i+')">저장</button></div>'
    +'');
 }
-function saveLabCell(name,i){var raw=(document.getElementById('lv').value||'').trim();var H=HP();H.labValues[name]=H.labValues[name]||[];var val;if(raw==='')val=null;else{var num=parseFloat(raw.replace(/[^0-9.\-]/g,''));val=isNaN(num)?raw:num;}H.labValues[name][i]=val;logAct('피검사 '+name+' '+H.labDates[i]+' = '+(raw||'삭제'));save();closeModal();renderLabs();}
+/* v5.45 숫자로만 적힌 것만 숫자다 — 「1+」 「0-4」 「<0.5」 를 숫자로 깎으면 다른 값이 된다 */
+function labVal(raw){raw=String(raw==null?'':raw).trim();if(!raw)return null;var t=raw.replace(/,(?=\d{3})/g,'');return /^-?(\d+\.?\d*|\.\d+)$/.test(t)?parseFloat(t):raw;}
+function saveLabCell(name,i){var raw=(document.getElementById('lv').value||'').trim();var H=HP();H.labValues[name]=H.labValues[name]||[];var val=labVal(raw);H.labValues[name][i]=val;logAct('피검사 '+name+' '+H.labDates[i]+' = '+(raw||'삭제'));save();closeModal();renderLabs();}
 function parseMeds(s){return (s||'').split(/[,\n]/).map(function(x){return x.trim();}).filter(Boolean);}
 function labDate(i){var H=HP();var meds=H.labMeds[i]||{am:[],pm:[]};
   openModal('<div class="mtop"><h3>'+H.labDates[i]+' 검사</h3><span class="x" onclick="closeModal()">×</span></div>'
    +'<div class="field"><label>검사일 <span class="mut">채혈·검사한 날</span></label><input id="ld_date" type="date" value="'+H.labDates[i]+'"></div>'
    +'<div class="field"><label>진료일 <span class="mut">결과를 들은 날 · 같으면 비워라</span></label>'
      +'<input id="ld_visit" type="date" value="'+((H.labVisits||[])[i]||'')+'"></div>'
-   +'<div class="field"><label>타입</label><select id="ld_type">'+['외래','입원','응급실'].map(function(t){return '<option'+(t===H.labTypes[i]?' selected':'')+'>'+t+'</option>';}).join('')+'</select></div>'
+   +'<div class="field"><label>타입</label><select id="ld_type">'+['외래','입원','응급실','건강검진'].concat(['외래','입원','응급실','건강검진',''].indexOf(H.labTypes[i]||'')<0?[H.labTypes[i]]:[]).map(function(t){return '<option'+(t===H.labTypes[i]?' selected':'')+'>'+t+'</option>';}).join('')+'</select></div>'
    +'<div class="field"><label>아침약 <span class="mut">(쉼표·줄바꿈 구분 · <b>이름 뒤에 용량</b>: 엔트레스토 100mg)</span></label><textarea id="ld_am" rows="3">'+((meds.am||[]).join(', '))+'</textarea></div>'
    +'<div class="field"><label>저녁약</label><textarea id="ld_pm" rows="2">'+((meds.pm||[]).join(', '))+'</textarea></div>'
    +(i>0?('<div class="mut" style="font-size:12px;margin:-4px 0 10px">'
      +'<button class="ghost sm" onclick="medCopyPrev('+i+')">⤵ 직전 검사일('+(H.labDates[i-1]||'')+') 약 불러오기</button>'
      +' <span style="margin-left:4px">용량만 고치면 표에 ▲▼ 로 뜬다</span></div>'):'')
-   +'<button class="btn" onclick="saveLabDate('+i+')">저장</button> <button class="ghost" onclick="delLabDate('+i+')">이 검사일 삭제</button>');
+   +'<button class="btn" onclick="saveLabDate('+i+')">저장</button> <button class="ghost" onclick="labBulk('+i+')">수치 한 번에 넣기</button> <button class="ghost" onclick="delLabDate('+i+')">이 검사일 삭제</button>');
 }
 /* v2.5 — 매번 6~7개를 다시 타이핑하지 않는다. 직전 검사일 처방을 그대로 끌어온다.
    ⚠️ 덮어쓰기 전에 묻는다 — 이미 적어둔 걸 조용히 날리면 안 된다. */
@@ -12318,10 +12354,56 @@ function saveLabDate(i){var H=HP();
   H.labDates[i]=_d;H.labTypes[i]=document.getElementById('ld_type').value.trim();H.labMeds[i]={am:parseMeds(document.getElementById('ld_am').value),pm:parseMeds(document.getElementById('ld_pm').value)};labResort();logAct('검사일 수정 '+H.labDates[i]);save();closeModal();renderLabs();}
 function delLabDate(i){if(!confirm('이 검사일 전체 삭제?'))return;var H=HP();H.labDates.splice(i,1);H.labTypes.splice(i,1);H.labMeds.splice(i,1);
   if(H.labVisits)H.labVisits.splice(i,1);Object.keys(H.labValues).forEach(function(k){H.labValues[k].splice(i,1);});logAct('검사일 삭제');save();closeModal();renderLabs();}
-function labAddDate(){var H=HP();var d=prompt('검사 날짜 (YYYY-MM-DD)',todayStr());if(!d)return;
-  if(!isDateStr(d))return alert('YYYY-MM-DD 형식이어야 한다');
-  var t=prompt('타입 (외래/입원/응급실)','외래')||'';H.labDates.push(d);H.labTypes.push(t);H.labMeds.push({am:[],pm:[]});
-  H.labVisits=H.labVisits||[];H.labVisits.push('');Object.keys(H.labValues).forEach(function(k){H.labValues[k].push(null);});labResort();logAct('검사일 추가 '+d);save();renderLabs();}
+/* ══ 📝 v5.45 수치 한 번에 넣기 — 표 오른쪽 칸(폰은 화면 전체). 검사일 하나를 쭉 적고 한 번에 저장한다 ══
+   🔒 적는 중인 값은 LB 에 있다 — 다시 그려도, 지표를 새로 만들고 와도 사라지지 않는다. 저장을 눌러야 기록된다
+   🔒 빈칸은 「안 쟀다」. 이미 있는 검사일을 고칠 때만 비우면 그 값이 지워진다 */
+var LB=null;
+function labBulk(i){
+  if(LB&&labBulkN()&&!confirm('적던 수치 '+labBulkN()+'개를 버리고 새로 열까?'))return;
+  var H=HP(),v={};if(i!=null)Object.keys(H.labValues).forEach(function(k){var x=(H.labValues[k]||[])[i];if(x!=null&&x!=='')v[k]=String(x);});
+  LB={p:hPerson(),i:i==null?null:i,date:i==null?todayStr():H.labDates[i],type:i==null?'외래':(H.labTypes[i]||'외래'),v:v,was:Object.assign({},v),all:false,q:'',med:false};
+  closeModal();pfL1Set('labs','tbl');renderLabs();
+  var e=document.querySelector('#labbulk .lbi:not([hidden]) input');if(e)e.focus();
+}
+function labBulkN(){if(!LB)return 0;var n=0,k;for(k in LB.v)if((LB.v[k]||'').trim()!==(LB.was[k]||''))n++;for(k in LB.was)if(!(k in LB.v))n++;return n;}
+/* 자주 재는 것 = 응급실·입원을 뺀 최근 여섯 번 중 두 번 이상 */
+function labOften(){var H=HP(),I=[],o={};for(var i=H.labDates.length-1;i>=0&&I.length<6;i--)if(!/응급|입원/.test(H.labTypes[i]||''))I.push(i);
+  H.metrics.forEach(function(m){var a=H.labValues[m.name]||[];if(I.filter(function(i){return a[i]!=null&&a[i]!=='';}).length>=Math.min(2,I.length))o[m.name]=1;});return o;}
+function labBulkHtml(){
+  if(!LB||LB.p!==hPerson())return '';
+  var H=HP(),of=labOften(),by={},order=(H.catOrder||[]).slice(),q=function(x){return mdEsc(x==null?'':String(x)).replace(/"/g,'&quot;');};
+  H.metrics.forEach(function(m,k){(by[m.cat]=by[m.cat]||[]).push({m:m,k:k});});Object.keys(by).forEach(function(c){if(order.indexOf(c)<0)order.push(c);});
+  var T=['외래','입원','응급실','건강검진'];if(T.indexOf(LB.type)<0)T.push(LB.type);
+  return '<aside class="lbp" id="labbulk"><header><b>'+(LB.i==null?'새 검사일':q(LB.date)+' 수치')+'</b><button class="ghost" aria-label="닫기" onclick="labBulkClose()">×</button></header>'
+    +(LB.i==null?'<div class="lbt"><input type="date" id="lb_date" aria-label="검사일" value="'+q(LB.date)+'" onchange="LB.date=this.value"><select id="lb_type" aria-label="타입" onchange="LB.type=this.value">'+T.map(function(t){return '<option'+(t===LB.type?' selected':'')+'>'+q(t)+'</option>';}).join('')+'</select></div>'
+      +(H.labDates.length?'<label class="lbm"><input type="checkbox"'+(LB.med?' checked':'')+' onchange="LB.med=this.checked"> 약은 지난번 그대로</label>':''):'')
+    +'<div class="lbt"><input type="search" id="lb_q" placeholder="지표 찾기" aria-label="지표 찾기" value="'+q(LB.q)+'" oninput="LB.q=this.value;labBulkShow()">'+uiSeg([{k:'false',label:'자주 재는 것'},{k:'true',label:'전체'}],String(LB.all),'labBulkAll(%)','lbs')+'</div>'
+    +'<div class="lbl">'+order.filter(function(c){return by[c];}).map(function(c){return '<section><h5>'+q(c)+'</h5>'+by[c].map(function(o){var m=o.m,a=H.labValues[m.name]||[],i=(LB.i==null?a.length:LB.i)-1;while(i>=0&&(a[i]==null||a[i]===''))i--;var v=LB.v[m.name]||'',f=labFlag(m,labVal(v));
+        return '<label class="lbi" data-k="'+o.k+'" data-o="'+(of[m.name]?1:0)+'"><span>'+q(m.name)+'<small>'+[m.range?'정상 '+q(m.range):'',i>=0?'전 '+q(a[i]):''].filter(Boolean).join(' · ')+'</small></span><input inputmode="decimal" autocomplete="off" class="'+(f?'lab-'+f:'')+'" value="'+q(v)+'" oninput="labBulkSet(this)" onkeydown="labBulkKey(event,this)"></label>';}).join('')+'</section>';}).join('')
+    +'<div class="mut lbn" hidden>찾는 지표가 없다. <button class="ghost sm" onclick="labMetricModal(null)">+ 지표 만들기</button></div></div>'
+    +'<footer><span id="lb_n"></span><button class="btn" onclick="labBulkSave()">저장</button></footer></aside>';
+}
+function labBulkAll(v){LB.all=v;document.querySelectorAll('#labbulk .lbs .sg').forEach(function(b){b.classList.toggle('on',b.dataset.seg===String(v));});labBulkShow();}
+function labBulkShow(){
+  var r=document.getElementById('labbulk');if(!r||!LB)return;var M=HP().metrics,q=(LB.q||'').replace(/\s+/g,'').toLowerCase(),any=false,of=r.querySelector('.lbi[data-o="1"]');
+  r.querySelectorAll('.lbi').forEach(function(e){var m=M[+e.dataset.k],on=q?(m.name+(m.func||'')).replace(/\s+/g,'').toLowerCase().indexOf(q)>=0:(LB.all||!of||e.dataset.o==='1'||!!(LB.v[m.name]||'').trim());e.hidden=!on;if(on)any=true;});
+  r.querySelectorAll('section').forEach(function(x){x.hidden=!x.querySelector('.lbi:not([hidden])');});r.querySelector('.lbn').hidden=any;
+  var n=labBulkN();document.getElementById('lb_n').textContent=n?n+'개 '+(LB.i==null?'적음':'바뀜'):'';
+}
+function labBulkSet(e){var m=HP().metrics[+e.parentNode.dataset.k];LB.v[m.name]=e.value;var f=labFlag(m,labVal(e.value));e.className=f?'lab-'+f:'';var n=labBulkN();document.getElementById('lb_n').textContent=n?n+'개 '+(LB.i==null?'적음':'바뀜'):'';}
+function labBulkKey(ev,e){
+  if(ev.isComposing)return;var d=ev.key==='Enter'||ev.key==='ArrowDown'?1:ev.key==='ArrowUp'?-1:0;if(!d)return;ev.preventDefault();
+  var L=[].slice.call(document.querySelectorAll('#labbulk .lbi:not([hidden]) input')),x=L[L.indexOf(e)+d];if(x){x.focus();x.select();}
+}
+function labBulkClose(){var n=labBulkN();if(n&&!confirm('적던 수치 '+n+'개를 버리고 닫을까?'))return;LB=null;renderLabs();}
+function labBulkSave(){
+  var H=HP(),i=LB.i,n=labBulkN();if(i==null&&!isDateStr(LB.date))return alert('검사일을 골라라');if(!n)return alert('적은 수치가 없다');
+  if(i!=null)i=H.labDates.indexOf(LB.date);else if(H.labDates.indexOf(LB.date)>=0){i=H.labDates.indexOf(LB.date);if(!confirm(LB.date+' 검사일이 이미 있다. 그 날에 이어서 넣을까?'))return;}
+  if(i<0)return alert('그 사이 이 검사일이 바뀌었다. 닫고 다시 열어라');
+  if(i==null){i=H.labDates.length;var p=i?H.labMeds[i-1]||{}:{};H.labDates.push(LB.date);H.labTypes.push(LB.type);H.labMeds.push(LB.med?{am:(p.am||[]).slice(),pm:(p.pm||[]).slice()}:{am:[],pm:[]});H.labVisits=H.labVisits||[];while(H.labVisits.length<=i)H.labVisits.push('');}
+  var N=H.labDates.length;H.metrics.forEach(function(m){var k=m.name,a=H.labValues[k]=H.labValues[k]||[],v=(LB.v[k]||'').trim();while(a.length<N)a.push(null);if(v!==(LB.was[k]||''))a[i]=labVal(v);});
+  labResort();logAct('피검사 '+LB.date+' 수치 '+n+'개');LB=null;save();renderLabs();
+}
 
 /* 🔒 v5.14 — 빈 틀. 계약·보장은 서버(insurance/*)에만 있다(id 64) */
 var INS_SEED={"policies":[],"covers":[]};
@@ -18173,7 +18255,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.44';
+var APP_VERSION='5.45';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -18187,6 +18269,7 @@ function footWho(){
    예: 기능 추가 v1.0 → v1.1, 그 뒤 세부 수정 v1.1 → v1.11 → v1.12.
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 var CHANGELOG=[
+  {v:'5.45',date:'2026-12-29',note:'<b>🧪 피검사 표의 약 칸.</b> 중단 기간 같은 메모는 칸에 늘어놓지 않는다. 메모가 있는 약만 굵게 보이고, 마우스를 올리면 내용이 나온다. 「용량 숨김」을 눌러도 12.5/850mg 같은 복합제만 남던 것을 고쳤다. 폰에서는 칸을 누르면 원문이 보인다. 복합제 용량도 다른 약과 같은 모양이다. 「한눈에」에서는 응급실·입원 때만 잰 것과 오래 다시 재지 않은 것을 「지난 기록」으로 접고, 늘 볼 주요 지표를 맨 위에 둔다. <b>📝 수치 한 번에 넣기.</b> 「+ 검사일」을 누르면 표 오른쪽에 지표가 쭉 나온다. 잰 것만 적고 Enter 로 내려가 한 번에 저장한다. 「1+」나 「0-4」가 숫자로 바뀌어 저장되던 것도 고쳤다.'},
   {v:'5.44',date:'2026-12-29',note:'<b>🧊 냉장고.</b> 가계부에서 식비를 적을 때 「산 재료 적기」를 누르면 산 곳과 재료(이름·양·값)를 같이 남길 수 있다. 식비는 한 건 그대로다. 적은 재료는 보관 → 냉장고에 바로 나오고, 「다 먹음」과 줄이기로 뺀다. 재료마다 언제 어디서 얼마에 샀는지도 모인다.'},
   {v:'5.43',date:'2026-12-29',note:'<b>🥗 오늘 저녁.</b> 데일리 「오늘」 칸에서 저녁 메뉴를 한 번 누르면 그날 저녁으로 남는다. 고정 메뉴가 아니면 「다른 것」. 이번 달 남은 식비·배달·간식 돈과 이번 주 장보기도 같은 자리에 있다. 메뉴와 장보기는 내과가 바꾸면 바로 바뀐다.'},
   {v:'5.42',date:'2026-12-29',note:'<b>🎯 목표판 — 목표 하나가 카드 한 장.</b> 얼마나 왔나 · 오늘쯤 있어야 할 자리 · 연결된 루틴이 펼치지 않아도 보인다. 맨 위에 이번 달에 할 것, 그 아래 밀린 목표. 10월에 시작하는 목표는 「대기」 줄에 있다. 해 넘김 띠에서 지난해 목표를 완료 / 미완으로 닫고 루틴을 새 목표에 붙인다. <b>📅 연간 달력</b> — 12달 × 목표로 어느 달에 했고 밀렸는지 본다. 루틴 설계는 하위 탭으로 갔다. <b>🧭 헤더를 하나로.</b> 22쪽 모두 첫 줄은 이름과 단추, 둘째 줄은 밑줄 탭이다. <b>🎯 목표 — 해를 넘기는 자리.</b> 위에서 해를 고른다 · 연간 목표를 달성 / 미달 / 이월로 마감하면 그날 값으로 굳는다 · 유지 목표와 조건부 목표 · 행정사 2차 카드 졸업률을 출처로 · 데일리에 「지난 7일 채우기」(안 적음과 안 함을 가른다) · 글자 크기와 굵기를 앱 전체에서 정해진 단계로 맞췄다. 피검사에 아버지 탭(내과 id 124). 고침: 12월에 내년 목표를 만들면 눈금이 올해부터 생기던 것'},
@@ -21155,7 +21238,7 @@ document.addEventListener('click',function(e){
   if(e.target.id==='addEventBtn')return eventModal(null);
   var ee=e.target.closest('[data-editevent]');if(ee)return eventModal(ee.dataset.editevent);
   var de=e.target.closest('[data-delevent]');if(de)return delEvent(de.dataset.delevent);
-  if(e.target.id==='labAddBtn')return labAddDate();
+  if(e.target.id==='labAddBtn')return labBulk();
   if(e.target.id==='labAddMetric')return labMetricModal(null);
   var _lm=e.target.closest('[data-labmet]');if(_lm)return labMetricModal(_lm.dataset.labmet);
   if(e.target.id==='addJournalBtn')return journalModal(null);
