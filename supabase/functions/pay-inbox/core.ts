@@ -21,7 +21,7 @@ export function parse(title: string, text: string) {
   const me = all.match(/([가-힣A-Za-z]*(?:카드|뱅크|은행|페이|통장)[가-힣A-Za-z]*)\s*(?:\(?\*?(\d{4})\)?)?/); if (me) out.method = me[1] + (me[2] ? ' ' + me[2] : '');
   /* 가맹점 — 아는 낱말을 다 지우고 남는 조각 중 마지막 것 */
   const left = (text.trim() ? body.split('\n').slice(1).join('\n') : body)
-    .replace(/\[[^\]]*\]/g, '\n').replace(/(USD|JPY|EUR|GBP|CNY|HKD|TWD|THB|VND|US\$|\$|¥|€)\s*[\d,.]+/g, '\n').replace(/[\d,]+\s*원/g, '\n')
+    .replace(/\[[^\]]*\]/g, '\n').replace(/(이번\s*달\s*)?이용\s*내역\s*(조회|보기)/g, '\n').replace(/(USD|JPY|EUR|GBP|CNY|HKD|TWD|THB|VND|US\$|\$|¥|€)\s*[\d,.]+/g, '\n').replace(/[\d,]+\s*원/g, '\n')
     .replace(/\d{2,4}[\/.\-]\d{1,2}([\/.\-]\d{1,2})?/g, '\n').replace(/\d{1,2}:\d{2}(:\d{2})?/g, '\n').replace(/\d{1,2}\s*개월|일시불|할부/g, '\n')
     .replace(/[가-힣]\*[가-힣]?님?|[가-힣]{2,4}님/g, '\n').replace(/[가-힣A-Za-z]*(카드|뱅크|은행|통장)[가-힣A-Za-z]*\s*(\(?\*?\d{4}\)?)?/g, '\n')
     .replace(/(해외)?\s*(승인|결제|사용|출금|입금|이체)\s*(취소|완료)?(되었습니다|됐어요|했어요|했습니다|\.)*|취소|환불|잔액|누적/g, '\n')
@@ -34,6 +34,15 @@ export async function sameToken(a: string, b: string) {
   const h = async (s: string) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
   const [x, y] = [await h(a), await h(b)]; let d = 0; for (let i = 0; i < 32; i++) d |= x[i] ^ y[i]; return d === 0;
 }
+/* 메신저 — 목록에 「카카오톡:보낸 곳」으로 적은 곳만, 카드 승인·취소 모양일 때만 받는다.
+   🔒 제목이 글자까지 같아야 한다. 사람이 쓴 말은 모양(승인·취소 + 금액 + 날짜와 시각)에서 걸린다. 버린 것은 기록에 아무것도 남기지 않는다 */
+const CHAT = /^\s*(카카오톡|kakaotalk|com\.kakao\.talk)/i;
+const bare = (t: string) => t.normalize('NFKC').replace(/\s+/g, '');
+export function chatOk(title: string, text: string, apps: string[]) {
+  if (!apps.some((a) => a.startsWith('카카오톡:') && a.length > 5 && bare(a.slice(5)) === bare(title))) return false;
+  if (isOtp(text) || AD.test(text)) return false;
+  return /승인|취소/.test(text) && /\d[\d,]*\s*원|(USD|JPY|EUR|GBP|CNY|HKD|TWD|THB|VND|\$|¥|€)\s*\d/.test(text) && /\d{1,2}[\/.\-]\d{1,2}\s+\d{1,2}:\d{2}/.test(text);
+}
 type Row = Record<string, unknown>;
 export async function handle(req: Request, token: string, put: (r: Row) => Promise<string>, apps: string[], now = Date.now()) {
   const j = (s: number, o: unknown) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json' } });
@@ -43,7 +52,8 @@ export async function handle(req: Request, token: string, put: (r: Row) => Promi
   const raw = await req.text(); if (raw.length > 8000) return j(413, { ok: false });
   const f = new URLSearchParams(raw), g = (k: string) => (f.get(k) || '').trim();
   const app = g('app').slice(0, 120), title = g('title').slice(0, 200), text = g('text').slice(0, 1500);
-  if (!apps.includes(app)) { console.log('skip app: ' + app.replace(/[^\w가-힣 .\-]/g, '').slice(0, 40)); return j(200, { ok: true, skip: 'app', app }); }   /* 앱 이름만 — 본문은 남기지 않는다 */
+  if (CHAT.test(app)) { if (!chatOk(title, text, apps)) return j(200, { ok: true, skip: 'chat' }); }   /* 이름도 이유도 남기지 않는다 */
+  else if (!apps.includes(app)) { console.log('skip app: ' + app.replace(/[^\w가-힣 .\-]/g, '').slice(0, 40)); return j(200, { ok: true, skip: 'app', app }); }   /* 앱 이름만 — 본문은 남기지 않는다 */
   const all = title + '\n' + text;
   if (isOtp(all)) return j(200, { ok: true, skip: 'otp' });
   if (AD.test(all)) return j(200, { ok: true, skip: 'ad' });

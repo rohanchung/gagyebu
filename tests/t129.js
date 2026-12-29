@@ -11,7 +11,7 @@ const path=require('path'),{pathToFileURL}=require('url');let n=0,bad=0;const ok
   ['출금','가짜뱅크','출금 7,000원 | 가짜편의점 | 잔액 1,000원',{kind:'출금',amount:7000,merchant:'가짜편의점'}],
   ['잔액이 먼저','가짜뱅크','잔액 1,000,000원 출금 8,000원 가짜마트',{kind:'출금',amount:8000,merchant:'가짜마트'}],
   ['카드값 납부','가짜뱅크','출금 90,000원 가짜카드결제대금',{kind:'납부',amount:90000}],['선결제','가짜뱅크','출금 30,000원 가짜카드선결제',{kind:'납부',amount:30000}],['충전','가짜페이','가짜페이 10,000원 충전 완료',{kind:'이동',amount:10000}],
-  ['말투','가짜페이','가짜카페에서 4,500원 결제했어요',{kind:'승인',amount:4500,merchant:'가짜카페'}]];
+  ['단추 글자','가짜톡카드','가짜톡1234승인 홍*동\n12,300원 일시불\n01/06 12:30 가짜식당\n누적987,654원\n이번달 이용내역 조회',{kind:'승인',amount:12300,merchant:'가짜식당',inst:1}],['말투','가짜페이','가짜카페에서 4,500원 결제했어요',{kind:'승인',amount:4500,merchant:'가짜카페'}]];
  for(const [k,a,b,w] of P){const r=parse(a,b);ok('A '+k,Object.keys(w).every(x=>r[x]===w[x]),r);}
  const base={app:APPS[0],title:'가짜카드',text:P[0][2],at:String(NOW/1000)};let r=await send(base);ok('B1 저장',r.s===200&&r.b.saved==='1'&&S[0].phone_at==='2027-01-06T09:00:00.000Z',[r,S]);
  for(const x of ['인증번호 [123456] 가짜카드 12,300원 결제','가짜은행 OTP 482913','본인확인 코드 1234 입니다 5,000원 승인','[가짜] 인증 코드: 9911']){r=await send({...base,text:x});ok('B2 인증번호는 저장하지 않는다 · 답에도 본문이 없다',S.length===1&&r.b.skip==='otp'&&!/\d{4}/.test(JSON.stringify(r.b)),r);}
@@ -23,4 +23,11 @@ const path=require('path'),{pathToFileURL}=require('url');let n=0,bad=0;const ok
  const q=await handle(new Request('http://x/'),T,put,APPS);ok('C4 보내기만 받는다',q.status===405,q.status);
  r=await send({...base,text:'가짜카드 승인 1,000원 가짜 & 가게 100%'});ok('D1 특수문자도 그대로',S[1].raw_text.includes('가짜 & 가게 100%'),S[1]);
  r=await send({...base,at:'0'});ok('D2 폰 시각이 이상하면 받은 시각',S[2].phone_at==='2027-01-06T09:00:00.000Z',S[2]);
+ /* 메신저 — 지어낸 카드사 「가짜톡카드」만 */
+ APPS.push('카카오톡:가짜톡카드');const n0=S.length,logs=[],L=console.log;console.log=(...x)=>logs.push(x.join(' '));const K='가짜톡1234승인 홍*동\n12,300원 일시불\n01/06 12:30 가짜식당\n누적987,654원',C=[];
+ for(const [k,a,b] of [['친구','김가짜','어제 01/06 12:30 밥값 12,300원 승인?'],['단톡','가짜톡카드 모임',K],['단톡 이름 뒤에 덧붙임','가짜톡카드2',K],['다른 회사 알림톡','가짜택배',K],['다른 카드','가짜카드',K],['같은 제목 · 말','가짜톡카드','오늘 뭐 먹어'],['같은 제목 · 금액만','가짜톡카드','12,300원 보내 줘'],['같은 제목 · 승인만','가짜톡카드','12,300원 승인됐대'],['같은 제목 · 명세서','가짜톡카드','01/25 10:00 결제 예정 금액 300,000원'],['같은 제목 · 광고','가짜톡카드','(광고) '+K],['같은 제목 · 인증번호','가짜톡카드','인증번호 1234 '+K],['빈 제목','',K]])
+  for(const app of ['카카오톡','com.kakao.talk','KakaoTalk']){r=await send({...base,app,title:a,text:b});C.push([k,S.length===n0&&r.b.skip==='chat'&&JSON.stringify(Object.keys(r.b))==='["ok","skip"]',r]);}
+ const quiet=!logs.length;r=await send({...base,app:'카카오톡',title:'가짜톡카드',text:K});const g=S[n0];r=await send({...base,app:'카카오톡',title:'가짜톡카드',text:K.replace('승인','승인취소')});const x=S[n0+1];APPS.pop();r=await send({...base,app:'카카오톡',title:'가짜톡카드',text:K});console.log=L;
+ C.forEach(c=>ok('E1 버린다 · '+c[0],c[1],c[2]));ok('E2 버린 메신저는 기록도 없다',quiet,logs);
+ ok('E3 승인 알림톡',g&&g.kind==='승인'&&g.amount===12300&&g.merchant==='가짜식당'&&g.inst===1,g);ok('E4 취소 알림톡',x&&x.kind==='취소'&&x.amount===12300,x);ok('E5 목록에서 빼면 바로 안 받는다',S.length===n0+2&&r.b.skip==='chat',r);
  console.log('t129 '+(n-bad)+'/'+n);process.exit(bad?1:0);})();
