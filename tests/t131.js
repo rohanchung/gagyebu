@@ -82,10 +82,17 @@ const OUT=process.argv[3];
   await p.evaluate(()=>{window.__FAIL=1;});said.length=0;await hit('짝없음','무시');await p.waitForTimeout(120);await p.evaluate(()=>{window.__FAIL=0;});ok(W+' D5 서버가 거절하면 알리고 되살린다',/저장하지 못했다/.test(said.join())&&(await row('짝없음').count())===1,said);
   await p.evaluate(()=>{DB.payRules.cards.push({t:'가짜사업앱',to:'가짜체크',scope:'business'});let i=100;const a=(at,app,ttl,m,amt,o)=>__P.push(Object.assign({id:++i,phone_at:new Date('2027-01-06T'+at+':00+09:00').toISOString(),app,raw_title:ttl,raw_text:m,amount:amt,currency:'KRW',kind:'승인',merchant:m,method:null,inst:null,status:'대기',tx_id:null,pair_id:null,grp:null},o||{}));
    a('14:00','가짜페이','가짜간편','콩다방 페이쪽',4100);a('14:01','가짜카드앱','가짜신용앱','콩다방 카드쪽',4100);a('14:30','가짜카드앱','가짜신용앱','콩다방 두번1',2100);a('14:32','가짜카드앱','가짜신용앱','콩다방 두번2',2100);a('15:00','가짜페이','가짜간편','멀리1',3100);a('15:20','가짜카드앱','가짜신용앱','멀리2',3100);a('16:00','가짜사업앱','가짜사업앱','콩다방 사업',5100);});await go();
-  ok(W+' F1 카드 + 간편결제는 간편결제 쪽만 겹침',/같은 결제/.test(await say('콩다방 페이쪽'))&&!/같은 결제/.test(await say('콩다방 카드쪽')),[await say('콩다방 페이쪽'),await say('콩다방 카드쪽')]);
-  await hit('콩다방 카드쪽','반영');ok(W+' F2 카드를 먼저 반영해도 남은 쪽은 겹침',/같은 결제/.test(await say('콩다방 페이쪽')));
+  ok(W+' F1 카드 + 간편결제는 카드 한 줄만 보인다',!(await row('콩다방 페이쪽').count())&&(await row('콩다방 카드쪽').count())===1);
+  await hit('콩다방 카드쪽','반영');ok(W+' F2 반영하면 묶인 알림도 닫힌다',!(await row('콩다방 페이쪽').count())&&(await P(101)).status==='무시',await P(101));
   ok(W+' F3 같은 앱 두 건 · 10분 넘은 두 건은 묶지 않는다',!/같은 결제/.test((await say('두번1'))+(await say('두번2'))+(await say('멀리1'))+(await say('멀리2'))));
   await hit('콩다방 사업','반영');t=(await T()).pop();ok(W+' F4 사업자 카드는 사업 지출',t.scope==='business'&&t.cat==='카페'&&t.amt===5100,t);
+  /* H — 페이 앱 + 은행 출금 */
+  await p.evaluate(()=>{let i=150;const a=(at,app,kind,m,amt,o)=>__P.push(Object.assign({id:++i,phone_at:new Date('2027-01-06T'+at+'+09:00').toISOString(),app,raw_title:amt+'원',raw_text:m,amount:amt,currency:'KRW',kind,merchant:m,method:null,inst:null,status:'대기',tx_id:null,pair_id:null,grp:null},o||{}));
+   a('16:10:01','가짜토크','승인','가짜간식',2222,{raw_text:'가짜페이 · 가짜은행 · 가짜간식 · 포인트 30원 사용'});a('16:10:03','가짜은행앱','출금','가짜토크페이',2222);a('16:11:20','가짜은행앱','출금','따로 보낸 돈',2222);});await go();
+  ok(W+' H1 페이 + 은행 출금은 한 줄',(await row('가짜간식').count())===1&&!(await row('가짜토크페이').count()));ok(W+' H2 같은 금액을 또 쓴 것은 남는다',(await row('따로 보낸 돈').count())===1);
+  ok(W+' H3 통장 연결 페이는 이체로 추정',/이체/.test(await say('가짜간식')),await say('가짜간식'));await hit('가짜간식','무시');ok(W+' H4 무시하면 같이 닫힌다',(await P(152)).status==='무시'&&(await P(153)).status==='대기');
+  await p.locator('.pbu button').click();await p.waitForTimeout(80);ok(W+' H5 되돌려도 한 줄',(await P(152)).status==='대기'&&!(await row('가짜토크페이').count())&&(await row('가짜간식').count())===1);
+  await p.evaluate(()=>{const r=__P.find(x=>x.id===151);r.status='반영';r.tx_id=DB.transactions[0].id;});await go();ok(W+' H6 반영한 뒤 늦게 온 겹침은 조용히 닫힌다',(await P(152)).status==='무시'&&(await P(153)).status==='대기',await P(152));
   /* G — 한 건씩 */
   await p.waitForTimeout(400);await p.evaluate(()=>{if(PAY.q)closeModal();__P.length=0;PAY.hold={};PAY.undo=null;let i=200;const a=(at,m,amt,o)=>__P.push(Object.assign({id:++i,phone_at:new Date('2027-01-06T'+at+':00+09:00').toISOString(),app:'가짜체크앱',raw_title:'가짜체크앱',raw_text:m,amount:amt,currency:'KRW',kind:'승인',merchant:m,method:null,inst:null,status:'대기',tx_id:null,pair_id:null,grp:null},o||{}));
    a('07:00','콩다방 아침',6100);a('07:30','처음 보는 곳',6200);a('07:40','무시할 곳',6300);a('07:50','가짜모르는수단',6400,{app:'딴앱',raw_title:'딴앱'});a('07:55','외화점',9.5,{currency:'USD'});});

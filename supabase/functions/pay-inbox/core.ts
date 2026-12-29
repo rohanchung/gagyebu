@@ -6,7 +6,7 @@ const OTP = /인증\s*(번호|코드|문자)|본인\s*(인증|확인)|OTP|일회
 const AD_MARK = /^\s*[\[(<]?\s*광고|\(광고\)/, AD_WORD = /이벤트|쿠폰|혜택받|응모|알림\s*해지|수신\s*거부/, AD_SOFT = /혜택|리워드|캐시백/;
 const MONEY = /\d[\d,]*\s*원|(USD|JPY|EUR|GBP|CNY|HKD|TWD|THB|VND|\$|¥|€)\s*\d|\d\s*(USD|JPY|EUR|GBP|CNY|HKD|TWD|THB|VND)/, DEAL = /승인|입금|출금|이체|취소|결제\s*(가\s*)?(완료|되었|됐|했)/;
 export function isAd(t: string) {
-  if (AD_MARK.test(t)) return true;
+  if (AD_MARK.test(t) || /^\s*[\d,]+\s*원\s*적립(?!금)/.test(t)) return true;   /* 「○원 적립」 꼴 = 결제에 딸려 오는 보상 알림 */
   const money = MONEY.test(t);
   return (AD_WORD.test(t) && !(money && DEAL.test(t))) || (AD_SOFT.test(t) && !money);
 }
