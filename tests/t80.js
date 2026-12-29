@@ -6,7 +6,7 @@
       F3 KPI 는 4개 이하
       F4 가로 넘침 없음
       F5 옛 페이지 제목 블록(.emrhead · .aghd · h2)이 남아 있지 않다
-      F7 (v5.42) 이름 줄·탭 줄의 자리·높이·글자가 22쪽에서 똑같다 · 묶음에 든 쪽은 이웃 탭이 고정되고 쪽 안의 탭은 세그먼트다
+      F7 (v5.42) 이름 줄·탭 줄의 자리·높이·글자가 23쪽에서 똑같다 · 묶음에 든 쪽은 이웃 탭이 고정되고 쪽 안의 탭은 세그먼트다
       F6 고정 — 데스크톱: 헤더 sticky · 모바일: 헤더는 풀리고 L1 이 sticky
    🔒 긴 페이지 L1: 계좌·부채 4탭 · 체성분·사고 2탭 · 보험 3탭 — 탭마다 그 카드만 보인다 */
 const {chromium}=require('playwright');const path=require('path');
@@ -28,7 +28,7 @@ const ok=(n,c,x)=>{if(c)pass++;else{fail++;bad.push(n+(x!==undefined?'  → '+x:
    await p.route('**/*supabase*',r=>r.abort());
    await p.goto('file://'+file);await p.waitForTimeout(1500);
    const views=await p.$$eval('.side .m[data-v]',es=>es.map(e=>e.dataset.v));
-   ok('F0 페이지 22개 @'+W,views.length===22,views.length);   /* v4.96 💼 업무 · v5.07 🏵️ 연대기 */
+   ok('F0 페이지 23개 @'+W,views.length===23,views.length);   /* v4.96 💼 업무 · v5.07 🏵️ 연대기 · v5.44 🧊 냉장고 */
    const fails=[];
    for(const v of views){
     const e0=errs.length;

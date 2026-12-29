@@ -1,0 +1,26 @@
+/* t129 — 폰 결제 알림 창구(id 176). 화면을 쓰지 않는다. 문장·가게·금액은 전부 지어낸 것 */
+const path=require('path'),{pathToFileURL}=require('url');let n=0,bad=0;const ok=(t,c,d)=>{n++;if(!c){bad++;console.log('  ✗ '+t+'  → '+JSON.stringify(d));}};
+(async()=>{const {parse,handle}=await import(pathToFileURL(path.resolve(__dirname,'../supabase/functions/pay-inbox/core.ts')).href);
+ const APPS=['com.fake.card'],T='t'.repeat(32),NOW=Date.parse('2027-01-06T18:00:00+09:00');let S=[];const put=async r=>{S.push(r);return String(S.length);};
+ const send=async(o,h)=>{const r=await handle(new Request('http://x/',{method:'POST',headers:h||{'x-pay-token':T},body:new URLSearchParams(o)}),T,put,APPS,NOW);return {s:r.status,b:await r.json()};};
+ const P=[['승인','가짜카드','가짜카드(1234) 승인\n홍*동\n12,300원 일시불\n01/06 12:30\n가짜식당\n누적 987,654원',{kind:'승인',amount:12300,merchant:'가짜식당',inst:1}],
+  ['취소','가짜카드','가짜카드(1234) 승인취소 12,300원 01/06 12:40 가짜식당',{kind:'취소',amount:12300,merchant:'가짜식당'}],
+  ['할부','가짜카드','[가짜카드] 승인 360,000원 3개월 01/06 13:00 가짜전자',{kind:'승인',amount:360000,inst:3,merchant:'가짜전자'}],
+  ['해외','가짜카드','가짜카드 해외승인 USD 12.50 01/06 FAKE STORE',{kind:'승인',amount:12.5,currency:'USD',merchant:'FAKE STORE'}],
+  ['입금','가짜뱅크','입금 50,000원\n가짜회사\n잔액 1,234,567원',{kind:'입금',amount:50000,merchant:'가짜회사'}],
+  ['출금','가짜뱅크','출금 7,000원 | 가짜편의점 | 잔액 1,000원',{kind:'출금',amount:7000,merchant:'가짜편의점'}],
+  ['잔액이 먼저','가짜뱅크','잔액 1,000,000원 출금 8,000원 가짜마트',{kind:'출금',amount:8000,merchant:'가짜마트'}],
+  ['카드값 납부','가짜뱅크','출금 90,000원 가짜카드결제대금',{kind:'납부',amount:90000}],['선결제','가짜뱅크','출금 30,000원 가짜카드선결제',{kind:'납부',amount:30000}],['충전','가짜페이','가짜페이 10,000원 충전 완료',{kind:'이동',amount:10000}],
+  ['말투','가짜페이','가짜카페에서 4,500원 결제했어요',{kind:'승인',amount:4500,merchant:'가짜카페'}]];
+ for(const [k,a,b,w] of P){const r=parse(a,b);ok('A '+k,Object.keys(w).every(x=>r[x]===w[x]),r);}
+ const base={app:APPS[0],title:'가짜카드',text:P[0][2],at:String(NOW/1000)};let r=await send(base);ok('B1 저장',r.s===200&&r.b.saved==='1'&&S[0].phone_at==='2027-01-06T09:00:00.000Z',[r,S]);
+ for(const x of ['인증번호 [123456] 가짜카드 12,300원 결제','가짜은행 OTP 482913','본인확인 코드 1234 입니다 5,000원 승인','[가짜] 인증 코드: 9911']){r=await send({...base,text:x});ok('B2 인증번호는 저장하지 않는다 · 답에도 본문이 없다',S.length===1&&r.b.skip==='otp'&&!/\d{4}/.test(JSON.stringify(r.b)),r);}
+ r=await send({...base,title:'가짜은행 인증번호',text:'123456'});ok('B3 제목에만 있어도 막는다',S.length===1&&r.b.skip==='otp',r);
+ r=await send({...base,app:'com.fake.chat',text:'가짜 비밀 이야기 9,000원 결제'});ok('B4 목록에 없는 앱은 버린다',S.length===1&&r.b.skip==='app',r);
+ r=await send({...base,text:'(광고) 가짜 할인 5,000원'});ok('B5 광고는 버린다',S.length===1&&r.b.skip==='ad',r);r=await send({...base,text:'앱이 새로워졌습니다'});ok('B6 결제가 아니면 버린다',S.length===1&&r.b.skip==='not-pay',r);
+ r=await send(base,{'x-pay-token':'wrong'});ok('C1 토큰이 틀리면 401',r.s===401&&S.length===1,r);r=await send(base,{});ok('C2 토큰이 없으면 401',r.s===401,r);
+ const e=await handle(new Request('http://x/',{method:'POST',headers:{'x-pay-token':''},body:'app=x'}),'',put,APPS);ok('C3 서버에 토큰이 없으면 아무것도 안 받는다',e.status===503&&S.length===1,e.status);
+ const q=await handle(new Request('http://x/'),T,put,APPS);ok('C4 보내기만 받는다',q.status===405,q.status);
+ r=await send({...base,text:'가짜카드 승인 1,000원 가짜 & 가게 100%'});ok('D1 특수문자도 그대로',S[1].raw_text.includes('가짜 & 가게 100%'),S[1]);
+ r=await send({...base,at:'0'});ok('D2 폰 시각이 이상하면 받은 시각',S[2].phone_at==='2027-01-06T09:00:00.000Z',S[2]);
+ console.log('t129 '+(n-bad)+'/'+n);process.exit(bad?1:0);})();
