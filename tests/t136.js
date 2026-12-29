@@ -78,5 +78,9 @@ const SET=()=>{const C=(id,o)=>HJ.cards[id]=Object.assign({id,subj:'행정절차
   await p.click('.hjtcv .sg:has-text("원문")');await w();ok(T+'F1 원문으로 바꾼다',await p.evaluate(()=>!document.querySelector('.hjtc')&&!!document.querySelector('.hjfind')&&!!document.querySelector('.hjtcv')));
   await p.evaluate(()=>{HJ.vs='행정사실무법';HJ.rd.mode='';renderStudy();});await w();ok(T+'F2 설명이 없는 과목은 원문만',await p.evaluate(()=>!document.querySelector('.hjtcv')&&!document.querySelector('.hjtc')));
   await p.evaluate(()=>{window.__TCF=true;HJ.tc.d={};HJ.vs='행정절차론';HJ.rd.mode='book';renderStudy();});await w();ok(T+'G1 못 받으면 다시 불러오기',/기본서를 못 불러왔다/.test(await tx('#hjroot')));await p.evaluate(()=>{window.__TCF=false;});await p.click('#hjroot .btn');await w();ok(T+'G2 다시 받는다',!!(await tx('.hjtc')));
+  await p.evaluate(()=>{for(let i=10;i<70;i++){HJ.cards['z'+i]=Object.assign({},HJ.cards.c1,{id:'z'+i,title:'가짜 긴 목록 '+i});HJ.tc.d['행정절차론']['z'+i]=window.__TD['행정절차론'].c1;}HJ.calcK='';hjTcSel('z60');});await w();
+  const see=()=>p.evaluate(()=>{const o=document.querySelector('.hjtc nav .on').getBoundingClientRect(),n=document.querySelector('.hjtc nav').getBoundingClientRect();return {in:o.top>=Math.max(0,n.top)&&o.bottom<=Math.min(innerHeight,n.bottom)+1,o:o.top,n:n.top,b:n.bottom};});
+  if(W>=900){let q=await see();ok(T+'H1 긴 목록에서 지금 논점이 보인다',q.in,q);await p.click('.hjtcp button:last-child');await w();q=await see();ok(T+'H2 다음 논점으로 가도 따라온다',q.in&&/61/.test(await tx('.hjtc nav .on')),q);}
+  else{await p.click('.hjtc .hjbk');await w();const q=await see();ok(T+'H1 목록으로 돌아오면 보던 논점 자리',q.in,q);}
   ok(T+'Z 오류 없음',!errs.length,errs);await c.close();}));
  for(const x of bad)console.log('  ✗ '+x);console.log('t136 '+pass+'/'+(pass+fail));await b.close();process.exit(fail?1:0);})().catch(e=>{for(const x of bad)console.log('  ✗ '+x);console.log('  ✗ 멈춤 '+e.message.slice(0,500));process.exit(1);});
