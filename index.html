@@ -2636,7 +2636,7 @@ article.gcard header{flex-wrap:nowrap;gap:6px}article.gcard h3{flex:1;min-width:
 .frg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}.frr{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding:4px 0}.frr:first-of-type{border-top:0}.frn{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:14px;color:var(--ink);text-align:left;padding:4px 0;overflow-wrap:anywhere}button.frn{cursor:pointer}.frn b{font-weight:600}.frn small,.frp summary small,.frpl small{font-size:12px;color:var(--muted);font-weight:400}.frn small{display:block}.frr .ghost{flex:none;font-weight:500}
 .frgo summary,.frp summary{cursor:pointer;font-size:14px}.frp details{border-top:1px solid var(--line)}.frp details:first-child{border-top:0}.frp summary{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;list-style:none}.frp summary b{font-weight:600;white-space:nowrap}.frp summary>span small{margin-left:8px}.frpl{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;background:none;font:inherit;font-size:13px;color:var(--ink);padding:6px 0 6px 12px;text-align:left;cursor:pointer}
 .frm2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.frun{padding:9px 0;font-size:13px}
-.buyr{display:grid;grid-template-columns:minmax(0,1fr) 54px 54px 82px 32px;gap:5px;margin-bottom:5px}.buyr .ghost{padding:0}.buyc .dchip{font-family:inherit}
+.buyr{display:grid;grid-template-columns:minmax(0,1fr) 54px 60px 82px 32px;gap:5px;margin-bottom:5px}.buyr .ghost{padding:0}.buyc .dchip{font-family:inherit}
 @media(max-width:900px){.frg{grid-template-columns:minmax(0,1fr);gap:0}}
 @media(max-width:600px){.frr .ghost,.buyr .ghost,.frgo summary,.frpl{min-height:44px}.frr .ghost{min-width:44px}.buyr{grid-template-columns:1fr 1fr 1.5fr 44px;padding-bottom:7px;border-bottom:1px solid var(--line)}.buyr .b_name{grid-column:1/-1}.buyr input{min-height:44px}.buyc .dchip{min-height:44px;padding:4px 14px}.frgo summary{display:flex;align-items:center}}
 .labtbl .medn{font-weight:400}.labtbl .medw.nt .medn{font-weight:700;text-decoration:underline dotted;text-underline-offset:3px}
@@ -2657,6 +2657,13 @@ article.gcard header{flex-wrap:nowrap;gap:6px}article.gcard h3{flex:1;min-width:
 .txrow .field>input,.txrow .field>select,.txrow .field>.seg{height:42px;box-sizing:border-box}#acctNote{margin-bottom:10px}#instHint{min-height:34px;line-height:17px;margin-top:6px}
 @media(max-width:520px){#instSeg{display:grid;grid-template-columns:repeat(3,1fr)}#instSeg button{white-space:nowrap}.txrow .field>input,.txrow .field>select,.txrow .field>.seg{height:50px}}
 @media(max-width:900px){.txcchips .dchip,.txdate .dchip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px}}
+.instline{display:flex;flex-wrap:wrap;gap:2px 10px;min-width:0;white-space:normal}.instline span{min-width:0;overflow-wrap:anywhere}
+#fAmt.amtsum{background:transparent;border-color:transparent;padding-right:0;cursor:default;outline:0;box-shadow:none}#amtNote{align-items:center;justify-content:space-between;gap:8px;margin:-4px 0 10px;font-size:12px;color:var(--muted)}
+@media(max-width:900px){#amtNote button{min-height:44px}}
+.buyr .b_unit,.buyr .b_qty{padding-left:8px;padding-right:6px}
+.hlg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin:8px 0}.hlc{min-width:0;border:1px solid var(--line);border-radius:11px;background:var(--card);padding:10px 12px}.hlc.hi{border-color:#fca5a5}.hlc.lo{border-color:#93c5fd}
+.hlc h4{margin:0 0 4px;font-size:13px;font-weight:600}.hlv{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px}.hlv b{font-size:18px;font-weight:700}.hlv small,.hlr small,.hls{font-size:12px;color:var(--muted)}.hlw{font-size:12px;color:var(--neg)}.hlgap{font-size:12px;color:#92580a;background:#fff6e2;border-radius:6px;padding:3px 7px;margin-top:5px;width:fit-content}
+.hlsvg{display:block;width:100%;height:auto;margin-top:6px}.hlr{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;font-size:13px;padding:4px 0}.hlr span{flex:0 0 32px;color:var(--muted)}.hlr b{font-weight:600}.hlline{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--muted);padding:5px 0}.hlline b{font-weight:600;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -4456,7 +4463,7 @@ function payOpen(id,now,o){
     var card=cardBy(E('fMethod').value),tx=payNorm(x.raw_title+x.raw_text),P=E('payKindSeg').children;
     if(card&&!walletOf(card.name)){if(/체크/.test(tx))setPayKind(P[0],0);else if((x.inst||/신용|일시불/.test(tx))&&!payKindCredit(card))setPayKind(P[1],1);if(x.inst>1&&payKindCredit(card))modal._inst=x.inst;}
   }
-  if(!fx&&x.amount)E('fAmt').value=comma(x.amount);E('fDate').value=d.ds;txDayPaint();
+  if(!fx&&x.amount){E('fAmt').value=comma(x.amount);modal._amtFree=true;}E('fDate').value=d.ds;txDayPaint();
   var memo=(x.merchant||'')+(fx&&x.amount?' ('+x.currency+' '+x.amount+')':'');
   if(ty==='expense'&&buyWant()){modal._shop=x.merchant||'';if(fx)E('fMemo').value=memo;}else{E('fMemo').value=memo;if(E('fNote'))E('fNote').value=memo;}
   if(typeof buyPaint==='function')buyPaint();instPreview();walletSync();mxSumSync();
@@ -4574,9 +4581,9 @@ function renderDay(ds){
       if(_mix&&Object.keys(_mix).length){
         var _ks=Object.keys(_mix).sort(function(x,y){return _mix[y]-_mix[x];});
         _mx='<div class="instline">'+_ks.map(function(k){
-          return '<span>'+sajuEsc(k)+' '+comma(Math.round(_mix[k]))+'</span>';}).join('<i>·</i>')
+          return '<span>'+sajuEsc(k)+' '+comma(Math.round(_mix[k]))+'</span>';}).join('')
           /* 🔴 v4.76 — 결제액이 구성보다 크면 그 차이를 숨기지 않는다 */
-          +(settleRest(t)?'<i>·</i><span class="warnx" title="결제액이 원장의 구성보다 크다 — 카드사 내역에 있는데 가계부에 없는 거래가 있다">내역미상 '+comma(Math.round(settleRest(t)))+'</span>':'')
+          +(settleRest(t)?'<span class="warnx" title="결제액이 원장의 구성보다 크다 — 카드사 내역에 있는데 가계부에 없는 거래가 있다">내역미상 '+comma(Math.round(settleRest(t)))+'</span>':'')
           +'</div>';}
       var _off=settleDateOff(t);
       var _w=_off?(' <span class="chip warn2" title="이 결제분의 실제 결제 예정일은 '+settleDueDate(t)+' 다. 여기 날짜가 '+Math.abs(_off)+'일 어긋나 있다.">날짜 '+(_off>0?'+':'')+_off+'일</span>'):'';
@@ -4585,8 +4592,9 @@ function renderDay(ds){
         '<span data-stfix="'+t.id+'" title="결제일 수정">✎</span><span data-del="'+t.id+'">🗑</span>',_mx);
       return;}
     var _n=instN(t), _dn=instDone(t), _il='';
-    if(_n>1){var _ps=[];for(var _k=1;_k<=_n;_k++)_ps.push('<span'+(_k<=_dn?' class="done"':'')+'>'+cycleLabel(instCycle(t,_k)).replace(' 결제분','월')+' '+comma(instAmt(t,_k))+'</span>');
-      _il='<div class="instline">'+_ps.join('<i>·</i>')+(_dn?' <b>'+_dn+'/'+_n+' 결제완료</b>':'')+'</div>';}
+    /* v5.49 회차를 늘어놓지 않는다 — 매달 얼마 · 언제까지 · 몇 번 냈나 */
+    if(_n>1){var _c1=instCycle(t,1),_cn=instCycle(t,_n);
+      _il='<div class="instline"><span>매달 '+comma(instAmt(t,2))+'</span><span>'+(+_c1.slice(5,7))+'월~'+(_cn.slice(0,4)!==_c1.slice(0,4)?_cn.slice(0,4)+'년 ':'')+(+_cn.slice(5,7))+'월</span><span>'+_dn+'/'+_n+' 결제</span></div>';}
     var meta=[sajuEsc(t.method||'')], _ac=txnAcct(t);
     if(_ac)meta.push(acctName(_ac));
     else if(t.type==='expense'&&!txnIsCredit(t))meta.push('<span class="warnx">출금계좌 미지정</span>');
@@ -5478,9 +5486,9 @@ function buyShops(){var s={};return (DB.transactions||[]).filter(function(t){ret
 /* 장보기에서 산 것으로 누른 줄 — 최근 이레 안에 이미 거래에 적은 이름은 빼고. 값은 어림값이라 가져오지 않는다 */
 function buyFromShop(){var w=addDays(todayStr(),-6),h={};frBuys().forEach(function(x){if(x.at>=w)h[frKey(x.name)]=1;});(modal._buys||[]).forEach(function(b){h[frKey(b.name)]=1;});return dietArr('dietShop').filter(function(x){return x.got&&x.got>=w&&!h[frKey(x.name)];});}
 function buyPaint(){
-  var f=document.getElementById('buyField');if(!f)return;var on=buyWant();f.style.display=on?'block':'none';if(!on)return;
+  var f=document.getElementById('buyField');if(!f)return;var on=buyWant();f.style.display=on?'block':'none';if(!on){buySum();return;}
   var sg=document.getElementById('buySeg');if(sg)for(var z=0;z<2;z++)sg.children[z].classList.toggle('on',(z===1)===!!modal._buyOn);
-  if(!modal._buyOn){f.style.display='none';f.innerHTML='';return;}
+  if(!modal._buyOn){f.style.display='none';f.innerHTML='';buySum();return;}
   var P=buyPast(),used={};modal._buys.forEach(function(b){used[frKey(b.name)]=1;});var C=P.filter(function(x){return !used[frKey(x.name)];}).slice(0,6),S=buyFromShop();
   f.innerHTML='<label for="buyS">산 곳</label><input id="buyS" list="buySL" value="'+frQ(modal._shop)+'" placeholder="예: 동네 마트" autocomplete="off" oninput="modal._shop=this.value"><datalist id="buySL">'+buyShops().map(function(x){return '<option value="'+frQ(x)+'">';}).join('')+'</datalist>'
     +'<label style="margin-top:8px">산 재료</label>'+modal._buys.map(function(b,i){var I=function(k,ph,m,l){return '<input class="b_'+k+'" aria-label="'+ph+'" placeholder="'+ph+'" value="'+frQ(k==='price'&&b.price?comma(b.price):b[k])+'"'+(m?' inputmode="'+m+'"':'')+(l?' list="'+l+'"':'')+' autocomplete="off" oninput="buySet('+i+',\''+k+'\',this)">';};
@@ -5494,13 +5502,23 @@ function buySet(i,k,el){var b=modal._buys[i];if(!b)return;if(k==='price')amtFmt(
   buySum();}
 function buyAdd(n,u){var L=modal._buys,e=L.length&&!L[L.length-1].name&&!L[L.length-1].qty&&!L[L.length-1].price?L.pop():{id:uid()};if(n)e.name=n;if(u)e.unit=u;L.push(e);buyPaint();var r=document.querySelectorAll('#buyField .buyr'),x=r[r.length-1];if(x)x.querySelector(n?'.b_qty':'.b_name').focus();}
 function buyPull(){modal._buys=modal._buys.filter(function(b){return b.name||b.qty||b.price;});buyFromShop().forEach(function(x){var m=String(x.qty||'').match(/^\s*([\d.]+)\s*(\D*)$/);modal._buys.push({id:uid(),name:x.name,qty:m?m[1]:'',unit:m?m[2].trim():''});});buyPaint();}
-/* 합이 결제액과 달라도 막지 않는다 — 할인·배송비가 있다. 차이만 적는다 */
+/* 🧾 v5.49 재료 값이 있으면 결제액은 재료 합계다 — 입력칸이 아니라 합계 표시. 같은 숫자를 두 번 적지 않는다.
+   🔒 이미 금액이 든 거래(저장된 것 · 결제 알림)는 합계가 말없이 덮지 않는다. 차이를 보이고 사람이 고른다
+   🔒 할인·배송비로 다른 날은 「실제 결제액이 다르다」로 푼다 */
 function buyOne(){var L=(modal._buys||[]).filter(function(b){return String(b.name||'').trim();});return L.length===1&&!frNum(L[0].price)?L[0]:null;}
-function buySum(){var e=document.getElementById('buySum');if(!e)return;var s=(modal._buys||[]).reduce(function(a,b){return a+(frNum(b.price)||0);},0),a=frNum((document.getElementById('fAmt')||{}).value)||0;
-  var A=document.getElementById('fAmt');   /* 결제액을 손으로 적지 않았으면 재료 합이 곧 결제액이다 */
-  if(A&&s&&(!a||a===modal._sumAmt)&&a!==s){modal._sumAmt=s;A.value=comma(s);a=s;instPreview();walletSync();}
-  var one=!s&&a&&buyOne();
-  e.textContent=one?'값을 비워 두면 결제액 '+comma(a)+'원으로 적힌다':s?'재료 합 '+comma(s)+'원'+(a&&a!==s?' · 결제액보다 '+comma(Math.abs(a-s))+'원 '+(s>a?'많다':'적다'):''):'';}
+function buyTotal(){return buyWant()&&modal._buyOn?(modal._buys||[]).reduce(function(a,b){return a+(frNum(b.price)||0);},0):0;}
+function buyFree(on){modal._amtFree=!!on;buySum();var A=document.getElementById('fAmt');if(on&&A){A.focus();A.select();}}
+function buySum(){
+  var A=document.getElementById('fAmt'),e=document.getElementById('buySum'),N=document.getElementById('amtNote'),L=document.getElementById('amtLabel');if(!A)return;
+  var s=buyTotal(),lock=s>0&&!modal._amtFree,a=frNum(A.value)||0,was=a;
+  if(lock)a=s;else if(!s&&modal._sumAmt&&a===modal._sumAmt&&modal._buyOn&&buyWant())a=0;   /* 값을 지우면 합계도 사라진다 */
+  modal._sumAmt=lock?s:0;if(a!==was){A.value=a?comma(a):'';instPreview();walletSync();}
+  A.readOnly=lock;A.classList.toggle('amtsum',lock);if(L)L.textContent=lock?'재료 합계':'금액';
+  if(e)e.textContent=!s&&a&&buyOne()?'값을 비워 두면 결제액 '+comma(a)+'원으로 적힌다':'';
+  if(N){var d=a-s;N.style.display=s?'flex':'none';
+    N.innerHTML=!s?'':lock?'<span></span><button type="button" class="ghost sm" onclick="buyFree(1)">실제 결제액이 다르다</button>'
+      :'<span>재료 합계 '+comma(s)+'원'+(a&&d?' · 결제액이 '+comma(Math.abs(d))+'원 '+(d<0?'적다':'많다'):'')+'</span>'+(d?'<button type="button" class="ghost sm" onclick="buyFree(0)">재료 합계로</button>':'');}
+}
 function itemDone(id){var it=DB.items.filter(function(x){return x.id===id})[0];if(!it)return;it.status='archived';it.archivedAt=todayStr();logAct('재물완료 · '+it.name);save();renderItems();}
 function itemRestore(id){var it=DB.items.filter(function(x){return x.id===id})[0];if(!it)return;it.status='사용중';it.archivedAt=undefined;logAct('재물복원 · '+it.name);save();renderItems();}
 function itemFilterChange(){DB.ui.itemYear=document.getElementById('itYear').value;DB.ui.itemMonth=document.getElementById('itMonth').value;save();renderItems();}
@@ -11928,7 +11946,7 @@ function emrRoom(p,ai){return ((p.rooms||{})[ai.k])||ai.name;}
 function emrRelayLine(p,no){return 'EMR 답할 거 있나 봐 — '+p.slug+' 턴 '+no;}
 
 function renderEmr(){
-  var box=document.getElementById('v-emr');if(!box)return;
+  var box=document.getElementById('v-emr');if(!box)return;hlLoad();
   var q=document.getElementById('emrQ');if(q)EMR.draft=q.value;   /* 다시 그려도 쓰던 질문은 남긴다 */
   /* 🧭 v4.81 — h2 제목 블록 → 공통 헤더 · 사람 탭은 「누구를」 = L2 */
   var _np=(EMR.problems||[]).filter(function(x){return x.status==='active'&&emrPersonOf(x)===emrPerson();}).length;
@@ -11972,7 +11990,7 @@ function emrTimelineHtml(k){
     :'<div class="emrempty">'+pi.ko+'의 진료·증상 기록이 아직 없다.</div>';
   return '<div class="emrtl"><div class="emrtlh"><h3>📋 진료·증상 기록</h3><span class="mut">'+who+' · '+ev.length+'건</span>'
     +'<span class="emrtlb"><button class="ghost sm" onclick="bpModal(\''+k+'\')">🩺 혈압</button><button class="btn sm" onclick="eventModal(null,\''+k+'\')">+ 기록</button></span></div>'
-    +emrBpHtml(k)+body
+    +emrBpHtml(k)+(k==='me'?emrHlHtml():'')+body
     +'<div class="mut emrhint">로한·내과방 모두 여기에 남긴다. 두 AI 에게 묻고 싶으면 왼쪽에서 문제를 고르거나 만든다 — 문제의 질문에는 이 기록(처방·혈압 포함)이 같이 간다.</div></div>';
 }
 /* 처방 표 — 🔒 경구가 아닌 약은 색과 글로 **「먹지 않는다」**를 말한다(이 칸을 만든 이유) */
@@ -11982,6 +12000,67 @@ function emrRxHtml(rx){
     +rx.map(function(x){var oral=x.route==='경구';
       return '<tr><td>'+mdEsc(x.hosp||'')+'</td><td><b>'+mdEsc(x.drug||'')+'</b></td><td><span class="rxrt'+(oral?'':' no')+'">'+mdEsc(x.route||'?')+(oral||!x.route?'':' · 먹지 않음')+'</span></td>'
         +'<td>'+mdEsc(x.dose||'')+'</td><td>'+mdEsc(x.days||'')+'</td></tr>';}).join('')+'</tbody></table></div></div>';
+}
+/* ══ ⌚ v5.50 자동으로 들어온 건강 값 (내과 207 · 외과 206) ══
+   폰 → 창구 health-inbox → 서버 표 → 하루에 기기 하나(health_pick) → 여기서 읽기만 한다
+   🔒 없는 날은 빈칸이다. 0 이나 앞 값으로 채우지 않는다 · 끊기면 「n일째 안 들어옴」, 그동안 경고도 계산하지 않는다
+   🔒 평소값은 기기와 재는 방법이 같은 값끼리만 · 한 줄도 안 들어왔으면 칸을 만들지 않는다 */
+var HL={rows:[],at:0,sig:''};
+function hlLoad(){
+  if(typeof SB==='undefined'||!SB||!SB.from||typeof USER==='undefined'||!USER||Date.now()-HL.at<600000)return;HL.at=Date.now();
+  try{Promise.resolve(SB.from('health_pick').select('day,kind,src,v,x').gte('day',addDays(todayStr(),-60)).order('day').limit(1000)).then(function(r){
+    if(!r||r.error||!Array.isArray(r.data))return;var a=r.data.filter(function(x){return x&&x.day&&x.kind;}).sort(function(p,q){return p.day<q.day?-1:p.day>q.day?1:0;}),g=JSON.stringify(a);if(g===HL.sig)return;HL.sig=g;HL.rows=a;
+    var v=navCur();if(v==='daily')renderDaily();else if(v==='emr')renderEmr();}).catch(function(){});}catch(e){}
+}
+function hlOf(k){return HL.rows.filter(function(x){return x.kind===k&&x.v!=null;}).map(function(x){return {day:x.day,src:x.src,v:+x.v,x:x.x||{}};});}
+function hlAt(k,d){return hlOf(k).filter(function(x){return x.day===d;})[0]||null;}
+function hlHM(m){m=Math.round(m);var h=Math.floor(m/60),r=m%60;return h?h+'시간'+(r?' '+r+'분':''):r+'분';}
+function hlAvg(a){return a.length?a.reduce(function(s,x){return s+x.v;},0)/a.length:null;}
+function hlGap(a){return a.length?Math.max(0,daysBetween(a[a.length-1].day,todayStr())):0;}
+/* 안정 심박 판정 — 기준은 임시(내과 207) */
+function hlHr(){
+  var t=todayStr(),a=hlOf('hr'),L=a[a.length-1];if(!L)return null;
+  var same=a.filter(function(x){return x.src===L.src&&(x.x.m||'')===(L.x.m||'')&&x.day>addDays(t,-28);}),vs=same.map(function(x){return x.v;}).sort(function(p,q){return p-q;}),n=vs.length;
+  var o={all:a,last:L,gap:hlGap(a),n:n,base:n>=14?(vs[Math.floor((n-1)/2)]+vs[Math.ceil((n-1)/2)])/2:null,sleep:L.x.m==='sleep',flag:'',why:''};if(o.gap>=3)return o;
+  var run=function(k,f){for(var i=0;i<k;i++){var d=addDays(L.day,-i),x=same.filter(function(y){return y.day===d;})[0];if(!x||!f(x.v))return false;}return true;};
+  if(L.v>=100){o.flag='hi';o.why='100 이상';}
+  else if(o.base!=null&&run(3,function(v){return v>=o.base+10;})){o.flag='hi';o.why='평소보다 10 이상 높은 날이 3일째';}
+  else if(!o.sleep&&run(2,function(v){return v<50;})){o.flag='lo';o.why='50 미만이 2일째';}
+  return o;
+}
+/* 데일리 한 줄 — 어젯밤 수면 · 안정 심박 · 체중. 없는 값은 뺀다 */
+function hlLine(d){
+  var s=hlAt('sleep',d),h=hlAt('hr',d),w=((DB.health&&DB.health.weights)||[]).filter(function(x){return x.date===d&&x.kg;})[0],o=[];if(!HL.rows.length)return '';
+  if(s)o.push('<span>수면 <b>'+hlHM(s.v)+'</b></span>');if(h)o.push('<span>'+(h.x.m==='sleep'?'수면 평균 심박':'안정 심박')+' <b>'+Math.round(h.v)+'</b></span>');if(w)o.push('<span>체중 <b>'+w.kg+'kg</b></span>');
+  return o.length?'<div class="hlline">'+o.join('')+'</div>':'';
+}
+/* 최근 30일 — 이어진 날끼리, 같은 기기 · 같은 방법끼리만 선을 잇는다 */
+function hlChart(a,base,f){
+  var t=todayStr(),from=addDays(t,-29),P=a.filter(function(x){return x.day>=from&&x.day<=t;});if(!P.length)return '';
+  var vs=P.map(function(x){return x.v;}).concat(base!=null?[base]:[]),mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs),pad=(mx-mn)*.15||1;mn-=pad;mx+=pad;
+  var X=function(x){return (6+daysBetween(from,x.day)/29*288).toFixed(1);},Y=function(v){return (6+(1-(v-mn)/(mx-mn))*52).toFixed(1);},g='';
+  P.forEach(function(x,i){var p=P[i-1];if(p&&addDays(p.day,1)===x.day&&p.src===x.src&&(p.x.m||'')===(x.x.m||''))g+='<line x1="'+X(p)+'" y1="'+Y(p.v)+'" x2="'+X(x)+'" y2="'+Y(x.v)+'" stroke="var(--accent,#2f6fed)" stroke-width="1.5"/>';});
+  return '<svg class="hlsvg" viewBox="0 0 300 64" role="img" aria-label="최근 30일">'+(base!=null?'<line x1="6" x2="294" y1="'+Y(base)+'" y2="'+Y(base)+'" stroke="var(--muted)" stroke-dasharray="4 4"/>':'')+g
+    +P.map(function(x){return '<circle cx="'+X(x)+'" cy="'+Y(x.v)+'" r="2.4" fill="var(--accent,#2f6fed)"><title>'+wkMD(x.day)+' '+f(x)+(x.src==='phone'?' (폰)':'')+'</title></circle>';}).join('')+'</svg>';
+}
+function hlStale(n){return n>=3?'<div class="hlgap">'+n+'일째 안 들어옴</div>':'';}
+/* 이번 주 체크 — 월~일. 걸린 날을 루틴 요일대로 센다(쉬는 날은 분모에서 빠진다) */
+function hlWeek(r){var t=todayStr(),m=addDays(t,-((dowOf(t)+6)%7)),n=0,k=0;for(var i=0;i<7;i++){var d=addDays(m,i);if(dueOf(d).indexOf(r.code)>=0){n++;if(checkGet(d,r.code))k++;}}return n?[k,n]:null;}
+function hlMove(){
+  var t=todayStr(),a=hlOf('steps').filter(function(x){return x.day<t;}),cut=function(x,y){return a.filter(function(r){return r.day>=addDays(t,-x)&&r.day<=addDays(t,-y);});},A=cut(7,1),B=cut(14,8),ph=A.filter(function(x){return x.src!=='band';}).length,o=[];
+  [['어깨',function(r){return r.code==='B1';}],['근력',function(r){return /근력/.test(r.title||'');}]].forEach(function(q){var r=(DB.routines||[]).filter(function(x){return x.status!=='retired'&&q[1](x);})[0],w=r&&hlWeek(r);if(!w)return;
+    var min=q[0]==='근력'?hlOf('move').filter(function(x){return x.day>=addDays(t,-((dowOf(t)+6)%7));}).reduce(function(s,x){return s+((x.x.l||[]).filter(function(e){return /strength|weight/.test(e.n||'');}).reduce(function(p,e){return p+(+e.m||0);},0));},0):0;
+    o.push('<div class="hlr"><span>'+q[0]+'</span><b>이번 주 '+w[0]+'/'+w[1]+'</b>'+(min?'<small>'+min+'분</small>':'')+'</div>');});
+  if(A.length)o.push('<div class="hlr"><span>걸음</span><b>하루 '+comma(Math.round(hlAvg(A)))+'</b><small>최근 7일 중 '+A.length+'일 기록'+(ph?' · 폰 '+ph+'일':'')+(B.length?' · 그 전 7일 '+comma(Math.round(hlAvg(B))):'')+'</small></div>');
+  return o.length||a.length?'<div class="hlc"><h4>움직임</h4>'+o.join('')+hlStale(hlGap(hlOf('steps')))+'</div>':'';
+}
+function emrHlHtml(){
+  if(!HL.rows.length)return '';var h=hlHr(),s=hlOf('sleep'),t=todayStr(),o='',sg=hlGap(s),w=s.filter(function(x){return x.day>addDays(t,-7);}),L=s[s.length-1];
+  if(h)o+='<div class="hlc'+(h.flag?' '+h.flag:'')+'"><h4>'+(h.sleep?'수면 평균 심박':'안정 심박')+'</h4><div class="hlv"><b>'+Math.round(h.last.v)+'</b><small>'+wkMD(h.last.day)+(h.base!=null?' · 평소 '+Math.round(h.base):' · 평소값 모으는 중 '+h.n+'/14일')+'</small></div>'
+    +(h.flag?'<div class="hlw">'+h.why+' — 다시 보기</div>':'')+hlStale(h.gap)+hlChart(h.all,h.base,function(x){return Math.round(x.v);})+'</div>';
+  if(L)o+='<div class="hlc"><h4>수면</h4><div class="hlv"><b>'+hlHM(L.v)+'</b><small>'+wkMD(L.day)+(L.x.from?' · '+L.x.from+'~'+L.x.to:'')+(L.x.nap?' · 낮잠 '+hlHM(L.x.nap):'')+'</small></div>'
+    +(sg<3&&w.length?'<div class="mut hls">최근 7일 평균 '+hlHM(Math.round(hlAvg(w)))+' ('+w.length+'일 기록)</div>':'')+hlStale(sg)+hlChart(s,null,function(x){return hlHM(x.v);})+'</div>';
+  o+=hlMove();return o?'<div class="hlg">'+o+'</div>':'';
 }
 function emrBpHtml(k){
   var bp=((emrHealth(k)||{}).bp||[]).slice(-14).reverse();
@@ -17068,7 +17147,7 @@ function tdCard(t){
   return '<div class="tdc" id="tdcard"><h4 class="tdh">'+(+t.slice(5,7))+'월 '+(+t.slice(8))+'일 '+DOW_KO[dowOf(t)]+'요일</h4><div class="tdl">'+(a.pick.length?a.pick.map(function(x){
       return '<div class="tdi">'+(x.id?'<button class="tdck" aria-label="'+mdEsc(x.t).replace(/"/g,'&quot;')+' 끝냄" onclick="wkToggle(\''+x.id+'\')"></button>':'')+'<button class="tdt" onclick="'+x.go+'"><b>'+mdEsc(x.t)+'</b>'+(x.s?' <small>'+mdEsc(x.s)+'</small>':'')+'</button></div>';}).join('')
       :'<div class="tdi mut">오늘 걸린 것이 없다.</div>')+(a.rest?'<button class="tdx" onclick="tdOpen(\'work\')">그 밖에 '+a.rest+'개</button>':'')+'</div>'
-    +'<div class="tdm">'+(ev.length?'<span class="tde">'+mdEsc(ev.slice(0,3).join(' · '))+(ev.length>3?' 외 '+(ev.length-3):'')+'</span>':'')+tdSaju(t)+'</div>'
+    +'<div class="tdm">'+(ev.length?'<span class="tde">'+mdEsc(ev.slice(0,3).join(' · '))+(ev.length>3?' 외 '+(ev.length-3):'')+'</span>':'')+tdSaju(t)+'</div>'+hlLine(t)
     +tdDinner(t)+tdMeals(t)+tdFoodLeft(t)+tdShop(t)+tdRoutines(t)+tdMoney(t)
     +'<div class="tdq"><button class="ghost sm" onclick="selDate=todayStr();txnModal()">지출 적기</button><button class="ghost sm" onclick="tdOpen(\'work\')">할 일</button></div></div>';
 }
@@ -17084,6 +17163,7 @@ function bnavSync(){
 function bnavMore(on){document.body.classList.toggle('navopen',on==null?!document.body.classList.contains('navopen'):on);bnavSync();}
 function bnavGo(k){if(k==='more')return bnavMore();bnavMore(false);gotoTab(k);}
 function renderDaily(){
+  hlLoad();
   syncAllMilestones();
   var t=todayStr(), d=curDate(), ym=curMonth(), yy=t.slice(0,4);
   var isToday=(d===t), cfg=rwCfg(), r=dayRate(d), full=isFullDay(d);
@@ -17142,7 +17222,7 @@ function renderDaily(){
    +(isToday?'':'<span class="chip check" id="goalToday">오늘로</span>')+'</span>'
    +'<span class="hacts">'+rwChip('week',weekStart(d),'주간')+'<button class="ddx" onclick="dayOpenSet(false)" title="닫기 (Esc)" aria-label="닫기">✕</button></span></h4>'
    /* 🔑 날짜는 그대로 두고 내용만 갈아끼운다 — 계획(루틴)과 실제(로그)를 같은 날짜로 대조한다 */
-   +calDayHtml(d)
+   +calDayHtml(d)+hlLine(d)
    +'<div class="dtabs"><span class="dtab'+(tab==='routine'?' on':'')+'" data-dtab="routine">✓ 루틴'
    +(nMiss&&!fut?' <em>'+nMiss+'</em>':'')+'</span>'
    +'<span class="dtab'+(tab==='work'?' on':'')+'" data-dtab="work">💼 업무'+(wkN?' <em>'+wkd.d+'/'+wkN+'</em>':'')+'</span>'
@@ -18417,7 +18497,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.48';
+var APP_VERSION='5.50';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -18431,6 +18511,8 @@ function footWho(){
    예: 기능 추가 v1.0 → v1.1, 그 뒤 세부 수정 v1.1 → v1.11 → v1.12.
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 var CHANGELOG=[
+  {v:'5.50',date:'2026-12-29',note:'<b>⌚ 미밴드 값이 저절로 들어온다.</b> 진료 화면에 안정 심박 · 수면 · 움직임 칸이 생기고, 데일리에 한 줄로 보인다. 며칠째 안 들어오면 그렇게 적는다. 폰 연결 전에는 아무것도 보이지 않는다.'},
+  {v:'5.49',date:'2026-12-29',note:'<b>💳 가계부 목록의 할부 줄이 칸을 벗어나지 않는다.</b> 회차를 전부 늘어놓던 것을 매달 금액 · 기간 · 낸 횟수로 줄였다. 카드결제 구성도 칸 안에서 줄을 바꾼다.<br><b>🧾 재료 값을 적으면 결제액은 재료 합계로 뜬다.</b> 할인·배송비로 다른 날만 「실제 결제액이 다르다」를 눌러 고친다. 이미 금액이 적힌 거래는 덮지 않고 차이를 보여 준다.'},
   {v:'5.48',date:'2026-12-29',note:'<b>🔔 결제가 바로 뜬다.</b> 로한북을 켜거나 돌아오면 밀린 결제가 창으로 뜬다. 분류와 카드를 확인하고 「반영하고 다음」을 누르면 다음 건으로 넘어간다. 「나중에」로 닫으면 새 결제가 올 때까지 다시 뜨지 않는다.<br><b>🧾 거래 창에서 같은 것을 두 번 적지 않는다.</b> 식비는 「먹은 것」과 「장본 것」 중 하나만 적는다. 재료 값을 적으면 결제액이 따라 채워지고, 하나만 샀으면 결제액이 재료 값이 된다.<br><b>💳 할부 안내는 몇 개월이든 두 줄.</b> 회차를 전부 늘어놓아 창이 길어지던 것을 매달 금액과 끝나는 달로 줄였다.<br><b>🎯 과목을 고르면 결제수단이 따라온다.</b> 최근에 늘 같은 방식으로 낸 과목은 결제수단·개인/사업·출금계좌가 저절로 골라진다. 손으로 고른 것은 건드리지 않는다.'},
   {v:'5.47',date:'2026-12-29',note:'<b>🔔 결제 알림 겹침.</b> 카드와 간편결제 앱이 한 결제를 따로 알리면 한쪽에 「같은 결제로 보인다」를 띄운다. 사업자 카드는 카드 규칙만으로 사업 지출이 된다.'},
   {v:'5.46',date:'2026-12-29',note:'<b>🔔 결제 알림 「확인 대기」.</b> 폰에 온 결제 알림이 가계부 위에 한 줄씩 뜬다. 「반영」을 누르면 가계부에 들어가고, 이미 적은 거래면 새로 넣지 않고 붙인다. 취소·카드값 납부·계좌 이동은 지출로 세지 않는다. 폰 설정을 마친 뒤부터 보인다.'},
@@ -20477,8 +20559,9 @@ function txnModal(id){
        +'<button onclick="setPayKind(this,0)">즉시</button>'
        +'<button onclick="setPayKind(this,1)">후불</button>'
      +'</div></div>'
-   +'<div class="field txamt"><label>금액</label><input id="fAmt" value="'+(t.amt?comma(t.amt):'')+'" placeholder="0" inputmode="numeric" oninput="amtFmt(this);instPreview();walletSync();trPreview();buySum()" onkeydown="txEnter(event)"></div>'
+   +'<div class="field txamt"><label id="amtLabel">금액</label><input id="fAmt" value="'+(t.amt?comma(t.amt):'')+'" placeholder="0" inputmode="numeric" oninput="amtFmt(this);instPreview();walletSync();trPreview();buySum()" onkeydown="txEnter(event)"></div>'
    +'</div>'
+   +'<div id="amtNote" style="display:none"></div>'
    /* 💳 v4.46 — 🔒 이 거래가 어느 빚을 갚은 것인지 **여기서** 묶는다.
       안 묶으면 가계부엔 남고 빚은 그대로다 — 두 달 동안 그랬다. */
    /* 🧾 v4.64 — 🔴 빚 갚기가 **모든 지출**에 떴다. 빚 관련 계정과목(isDebtCat)일 때만 띄운다.
@@ -20544,7 +20627,7 @@ function txnModal(id){
   modal._tk=t.id?txTaxKind(t):txAutoTk(t.type,t.scope,t.cat);
   modal._tkAuto=!_tkManual;
   modal._slot=t.slot||'';
-  modal._shop=t.shop||'';modal._buys=(t.buys||[]).map(function(b,i){return Object.assign({},b,{id:b.id||t.id+':'+i});});modal._buyKeep=null;modal._sumAmt=0;modal._cHand=modal._mHand=modal._sHand=false;modal._mDef=_defM||'';modal._buyOn=!!(modal._buys.length||(modal._shop&&!t.food&&!t.slot));
+  modal._shop=t.shop||'';modal._buys=(t.buys||[]).map(function(b,i){return Object.assign({},b,{id:b.id||t.id+':'+i});});modal._buyKeep=null;modal._sumAmt=0;modal._amtFree=!!(id&&t.amt&&t.amt!==modal._buys.reduce(function(a,b){return a+(frNum(b.price)||0);},0));modal._cHand=modal._mHand=modal._sHand=false;modal._mDef=_defM||'';modal._buyOn=!!(modal._buys.length||(modal._shop&&!t.food&&!t.slot));
   setTimeout(taxKindSync,0);
   setTimeout(itemCatSync,0);
   setTimeout(foodFieldSync,0);
@@ -20596,7 +20679,7 @@ function usualApply(){
   var u=usualPay(c.value,modal._sHand?modal._scope:null),sc=u.scope||'personal';
   if(!modal._sHand&&modal._scope!==sc){modal._scope=sc;var B=modal.querySelectorAll('#txnBody .seg')[0].children;B[0].classList.toggle('on',sc==='personal');B[1].classList.toggle('on',sc==='business');}
   if(!modal._mHand){var was=m.value;if(u.method)selOpt(m,u.method);else selOpt(m,sc==='business'&&cardBy(BIZ_DEF.method)?BIZ_DEF.method:modal._mDef);if(a&&u.acct)selOpt(a,u.acct);if(m.value!==was)modal._credit=null;}
-  if(lb)lb.textContent=!modal._mHand&&u.method&&m.value===u.method?' 늘 쓰던 것':'';
+  if(lb)lb.textContent=!modal._mHand&&u.method&&m.value===u.method?' · 늘 쓰던 것':'';
 }
 function catChange(){modal._cHand=true;usualApply();updIncInfo();foodFieldSync();noteSync();debtSync();taxKindAuto();catChipsPaint();methodChange();}
 /* 적요 칸 — 음식이 아닌 **지출**이면 뜬다. 값은 memo 하나다(두 칸을 오가며 옮긴다) */

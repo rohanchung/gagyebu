@@ -18,6 +18,10 @@ const path=require('path'),{pathToFileURL}=require('url');let n=0,bad=0;const ok
  r=await send({...base,title:'가짜은행 인증번호',text:'123456'});ok('B3 제목에만 있어도 막는다',S.length===1&&r.b.skip==='otp',r);
  r=await send({...base,app:'com.fake.chat',text:'가짜 비밀 이야기 9,000원 결제'});ok('B4 목록에 없는 앱은 버린다',S.length===1&&r.b.skip==='app',r);
  r=await send({...base,text:'(광고) 가짜 할인 5,000원'});ok('B5 광고는 버린다',S.length===1&&r.b.skip==='ad',r);r=await send({...base,text:'앱이 새로워졌습니다'});ok('B6 결제가 아니면 버린다',S.length===1&&r.b.skip==='not-pay',r);
+ /* 광고 — 금액 없는 「결제」 광고는 버리고, 거래 말과 금액이 함께 있으면 광고 낱말이 섞여도 남긴다 */
+ {const k=S.length;for(const [a,b] of [['내일 가짜 결제 보상이 끝나요','가짜 캐시백을 확인하세요 * 알림 해지 : 가짜메뉴 > 결제하고 가짜 선물 받기 > 알림 해지'],['가짜 혜택','결제하면 가짜 리워드를 드려요'],['가짜 이벤트','5,000원 이상 결제하면 쿠폰'],['(광고) 가짜','12,300원 승인']]){r=await send({...base,title:a,text:b});ok('B7 광고는 버린다 · '+a,S.length===k&&r.b.skip==='ad',r);}
+  for(const [b,w] of [['가짜카드 승인 12,300원 가짜식당 캐시백 100원',12300],['가짜카드 승인 9,000원 01/06 가짜쿠폰가게',9000],['입금 700원 가짜캐시백',700],['결제완료 4,500원 가짜카페 이벤트 응모 가능',4500]]){r=await send({...base,text:b});const g=S.pop();ok('B8 진짜 거래는 남긴다 · '+b,r.b.saved&&g&&g.amount===w&&S.length===k,[r,g]);}
+  r=await send({...base,text:'가짜카드 승인 가짜식당'});ok('B9 금액을 못 읽어도 광고 표시가 없으면 남긴다',!!r.b.saved,r);S.length=k;}
  r=await send(base,{'x-pay-token':'wrong'});ok('C1 토큰이 틀리면 401',r.s===401&&S.length===1,r);r=await send(base,{});ok('C2 토큰이 없으면 401',r.s===401,r);
  const e=await handle(new Request('http://x/',{method:'POST',headers:{'x-pay-token':''},body:'app=x'}),'',put,APPS);ok('C3 서버에 토큰이 없으면 아무것도 안 받는다',e.status===503&&S.length===1,e.status);
  const q=await handle(new Request('http://x/'),T,put,APPS);ok('C4 보내기만 받는다',q.status===405,q.status);

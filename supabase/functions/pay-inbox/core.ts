@@ -2,7 +2,14 @@
    🔒 인증번호가 든 알림은 어디에도 남기지 않는다(본문을 로그에도 쓰지 않는다)
    🔒 허용 목록 앱만 받는다(목록은 서버 표 pay_apps — 공개 저장소에 적지 않는다). 목록에 없으면 앱 이름만 돌려주고 본문은 버린다 */
 const OTP = /인증\s*(번호|코드|문자)|본인\s*(인증|확인)|OTP|일회용|비밀번호|보안\s*코드|verification|passcode/i;
-const AD = /^\s*[\[(<]?\s*광고|\(광고\)|이벤트|쿠폰|혜택받|응모/;
+/* 광고 — 진짜 결제를 놓치는 쪽이 더 나쁘다. 금액과 거래 말(승인·입금·결제 완료…)이 함께 있으면 낱말만 보고 버리지 않는다 */
+const AD_MARK = /^\s*[\[(<]?\s*광고|\(광고\)/, AD_WORD = /이벤트|쿠폰|혜택받|응모|알림\s*해지|수신\s*거부/, AD_SOFT = /혜택|리워드|캐시백/;
+const MONEY = /\d[\d,]*\s*원|(USD|JPY|EUR|GBP|CNY|HKD|TWD|THB|VND|\$|¥|€)\s*\d|\d\s*(USD|JPY|EUR|GBP|CNY|HKD|TWD|THB|VND)/, DEAL = /승인|입금|출금|이체|취소|결제\s*(가\s*)?(완료|되었|됐|했)/;
+export function isAd(t: string) {
+  if (AD_MARK.test(t)) return true;
+  const money = MONEY.test(t);
+  return (AD_WORD.test(t) && !(money && DEAL.test(t))) || (AD_SOFT.test(t) && !money);
+}
 export function isOtp(t: string) { return OTP.test(t); }
 
 const num = (s: string) => Number(s.replace(/,/g, ''));
@@ -40,7 +47,7 @@ const CHAT = /^\s*(카카오톡|kakaotalk|com\.kakao\.talk)/i;
 const bare = (t: string) => t.normalize('NFKC').replace(/\s+/g, '');
 export function chatOk(title: string, text: string, apps: string[]) {
   if (!apps.some((a) => a.startsWith('카카오톡:') && a.length > 5 && bare(a.slice(5)) === bare(title))) return false;
-  if (isOtp(text) || AD.test(text)) return false;
+  if (isOtp(text) || isAd(text)) return false;
   return /승인|취소/.test(text) && /\d[\d,]*\s*원|(USD|JPY|EUR|GBP|CNY|HKD|TWD|THB|VND|\$|¥|€)\s*\d/.test(text) && /\d{1,2}[\/.\-]\d{1,2}\s+\d{1,2}:\d{2}/.test(text);
 }
 type Row = Record<string, unknown>;
@@ -56,7 +63,7 @@ export async function handle(req: Request, token: string, put: (r: Row) => Promi
   else if (!apps.includes(app)) { console.log('skip app: ' + app.replace(/[^\w가-힣 .\-]/g, '').slice(0, 40)); return j(200, { ok: true, skip: 'app', app }); }   /* 앱 이름만 — 본문은 남기지 않는다 */
   const all = title + '\n' + text;
   if (isOtp(all)) return j(200, { ok: true, skip: 'otp' });
-  if (AD.test(all)) return j(200, { ok: true, skip: 'ad' });
+  if (isAd(all)) return j(200, { ok: true, skip: 'ad' });
   const p = parse(title, text);
   if (p.amount == null && !p.kind) return j(200, { ok: true, skip: 'not-pay' });
   const at = Number(g('at')) * (Number(g('at')) < 1e11 ? 1000 : 1);   /* 초·밀리초 둘 다 */
