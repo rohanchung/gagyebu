@@ -151,12 +151,13 @@ console.log('\n=== 음식칸 위치·라벨 (왜 떴는지 읽혀야 한다) ===
    const cat=document.getElementById('fCat').closest('.field');
    const food=document.getElementById('foodField');
    const amt=document.getElementById('fAmt').closest('.field');
-   return {rightAfter:cat.nextElementSibling===food,
+   let nx=cat.nextElementSibling;while(nx&&!nx.offsetHeight)nx=nx.nextElementSibling;   /* v5.48 식비 전용 「먹은 것/장본 것」 줄은 배달에선 숨어 있다 — 보이는 것 기준 */
+   return {rightAfter:nx===food,
      beforeAmt:!!(food.compareDocumentPosition(amt)&Node.DOCUMENT_POSITION_FOLLOWING),
      label:document.getElementById('foodLabel').textContent};});
  ok(r.rightAfter,'계정과목 바로 다음에 붙어 있다');
  ok(r.beforeAmt,'금액보다 위');
- ok(/배달/.test(r.label),'라벨에 계정과목명 — 왜 떴는지 명시', r.label);
+ ok(r.label==='무엇을 먹었나','라벨은 무엇을 적는지만 — 과목명은 바로 위에 있다(v5.48)', r.label);
  ok(errs.length===0,'JS 에러 0', errs[0]||'');
  await c.close();}
 
