@@ -6,6 +6,6 @@ Deno.serve(async (req) => {
   try {
     return await handle(req, Deno.env.get('HEALTH_INBOX_SECRET') || '', async (p) => {
       const { error } = await db.rpc('health_put', { p }); if (error) throw new Error(error.code || 'db');
-    }, Date.now(), (c, d) => { console.log('hr-count', JSON.stringify(c).slice(0, 8000)); console.log('diag', JSON.stringify(d)); });
+    });
   } catch (e) { console.error('health-inbox', (e as Error).message.slice(0, 40)); return new Response('{"ok":false}', { status: 500 }); }
 });
