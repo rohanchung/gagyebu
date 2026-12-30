@@ -2680,7 +2680,7 @@ article.gcard header{flex-wrap:nowrap;gap:6px}article.gcard h3{flex:1;min-width:
 .buyr .b_unit,.buyr .b_qty{padding-left:8px;padding-right:6px}
 .hlg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin:8px 0}.hlc{min-width:0;border:1px solid var(--line);border-radius:11px;background:var(--card);padding:10px 12px}.hlc.hi{border-color:#fca5a5}.hlc.lo{border-color:#93c5fd}
 .hlc h4{margin:0 0 4px;font-size:13px;font-weight:600}.hlv{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px}.hlv b{font-size:18px;font-weight:700}.hlv small,.hlr small,.hls{font-size:12px;color:var(--muted)}.hlw{font-size:12px;color:var(--neg)}.hlgap{font-size:12px;color:#92580a;background:#fff6e2;border-radius:6px;padding:3px 7px;margin-top:5px;width:fit-content}
-.hlsvg{display:block;width:100%;height:auto;margin-top:6px}.hlr{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;font-size:13px;padding:4px 0}.hlr span{flex:0 0 32px;color:var(--muted)}.hlr b{font-weight:600}.hlline{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--muted);padding:5px 0}.hlline b{font-weight:600;color:var(--ink)}
+.hlsvg{display:block;width:100%;height:auto;margin-top:6px}.hlr{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;font-size:13px;padding:4px 0}.hlr span{flex:0 0 32px;color:var(--muted)}.hlr b{font-weight:600}.hlline{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;width:100%;border:0;background:none;font:inherit;font-size:12px;color:var(--muted);padding:5px 0;text-align:left;cursor:pointer}@media(max-width:700px){.hlline{min-height:44px}}.hlbs,.hlk{max-width:420px}.hlbs{display:flex;gap:3px;height:56px;margin-top:6px;border-bottom:1px solid var(--line)}.hlbs button{flex:1 1 0;min-width:0;height:100%;display:flex;align-items:flex-end;border:0;background:none;padding:0;cursor:pointer}.hlbs i{display:block;width:100%;border-radius:3px 3px 0 0}.hlbs i,.hlk i{background:var(--accent,#2f6fed)}.hlbs i.ph,.hlk i.ph{background:repeating-linear-gradient(45deg,#94a3b8 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px #94a3b8}.hlbs i.pt,.hlk i.pt{opacity:.35}.hlk{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);padding-top:4px}.hlk i{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 3px 0 5px}.wtre{font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 11px;margin:8px 0}.hlline b{font-weight:600;color:var(--ink)}
 .pjtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}.pjnote{font-size:12px;color:var(--muted);margin-bottom:10px}.pj .sec{margin-bottom:10px}.pjnow{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:13px;line-height:1.6}.pjnow b,.pjms b{font-weight:600}.pjnext{font-size:13px;line-height:1.6;margin-top:6px}.pjnext b{font-weight:600}.pjs{font-size:12px;margin-top:6px}
 .pjl{font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--soft);color:var(--muted)}.pjl.high{background:#fdecc8;color:#7a4a05}.pjl.mid{background:#e6eefb;color:#2c4f8f}.pjl.low{background:#eaf3ea;color:#33623a}
 .pjband{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:6px}.pjband button{min-height:64px;border:1px solid var(--line);border-top-width:4px;border-radius:9px;background:var(--card);font:inherit;color:var(--ink);padding:5px 2px;cursor:pointer;text-align:center}.pjband b{display:block;font-size:13px;font-weight:600}.pjband i{display:block;font-style:normal;font-size:13px;font-family:var(--serif)}.pjband small{font-size:12px;color:var(--muted)}
@@ -6311,6 +6311,14 @@ function dietStrip(mkey){
     +(dots?'<div class="dsr">'+dots+'</div>':'')+'</div>';
 }
 function setWeightMetric(k){DB.ui.weightMetric=k;save();renderWeight();}
+/* ⚖️ v5.63 「다시 보기」 두 가지(내과 209 임시 기준). 비교할 측정이 없으면 아무 말도 안 한다 */
+function wtReview(ws){
+  var a=ws.filter(function(w){return +w.kg;}),z=a[a.length-1],y=a[a.length-2],o=[],k=function(v){return (Math.round(v*10)/10).toFixed(1)+'kg';};if(!z||!y||z.date<addDays(todayStr(),-30))return '';
+  var up=a.slice(0,-2).filter(function(w){return w.date>=addDays(y.date,-3)&&Math.min(y.kg-w.kg,z.kg-w.kg)>1.999;}).sort(function(p,q){return p.kg-q.kg;})[0];
+  if(up)o.push(wkMD(up.date)+'보다 '+k(z.kg-up.kg)+' 늘었고 다음 측정에도 그대로');
+  var hi=a.filter(function(w){return w.date>=addDays(todayStr(),-30);}).sort(function(p,q){return q.kg-p.kg;})[0];if(hi&&hi.kg-z.kg>2.999)o.push('최근 30일 안에 '+k(hi.kg-z.kg)+' 줄었다');
+  return o.length?'<div class="wtre">다시 보기 — '+o.join(' · ')+'</div>':'';
+}
 function renderWeight(){
   var H=DB.health||{};H.weights=H.weights||[];
   var ws=H.weights.slice().sort(function(a,b){return a.date<b.date?-1:1;});
@@ -6330,14 +6338,14 @@ function renderWeight(){
   var _kp=function(f,lab,u){var md=WTABS.filter(function(x){return x.k===f;})[0], gv=function(w){var v=md?md.g(w):w[f];return (v==null||v===''||isNaN(+v))?null:+v;};
     var a=ws.filter(function(w){return gv(w)!=null;});if(!a.length)return null;
     var x=gv(a[a.length-1]), y=a.length>1?gv(a[a.length-2]):null;
-    return {l:lab,v:(Math.round(x*10)/10)+u,s:(y!=null?((x-y>=0?'+':'')+(Math.round((x-y)*10)/10)+u+' 직전 대비'):'')};};
+    return {l:lab,v:(Math.round(x*10)/10)+u,s:(f==='kg'?wkMD(a[a.length-1].date)+' 잼'+(y!=null?' · ':''):'')+(y!=null?((x-y>=0?'+':'')+(Math.round((x-y)*10)/10)+u+' 직전 대비'):'')};};
   var _nlive=ev.filter(function(e){return e.status==='진행중';}).length;
   document.getElementById('v-weight').innerHTML=pf('weight',{
       status:(latest?'최근 '+latest.date+' · ':'')+'키 '+(whHeight()?whHeight()+'cm':'—')+' · 기록 '+ws.length+'건'+(_nlive?' · <b class="warnx">진행 중 '+_nlive+'건</b>':''),
       actions:_wt==='body'?'<button class="btn sm" id="addWeightBtn">+ 기록</button>':'<button class="btn sm" id="addEventBtn">+ 추가</button>',
       l1:uiTabs([{k:'body',label:'⚖️ 체성분'},{k:'event',label:'🤕 사고·질병',n:ev.length||null}],_wt,"pfL1Set('weight','%')"),
       kpi:_wt==='body'?[_kp('kg','체중','kg'),_kp('fatPct','체지방률','%'),_kp('muscle','근육량','kg'),_kp('bmi','BMI','')]:[]})
-   +'<div class="cols2"><div class="sec'+(_wt==='body'?'':' pfoff')+'" data-l1="body"><h4>⚖️ 체성분 추세</h4><div class="wtabs">'+tabs+'</div>'+metricChart(mkey)+dietStrip(mkey)+'</div>'
+   +(_wt==='body'?wtReview(ws):'')+'<div class="cols2"><div class="sec'+(_wt==='body'?'':' pfoff')+'" data-l1="body"><h4>⚖️ 체성분 추세</h4><div class="wtabs">'+tabs+'</div>'+metricChart(mkey)+dietStrip(mkey)+'</div>'
    +'<div class="sec'+(_wt==='body'?'':' pfoff')+'" data-l1="body"><h4>기록 <span class="mut">'+ws.length+'건 · <span style="opacity:.7">·계=자동계산</span></span></h4>'+(_wl||'<div class="mut">기록 없음</div>')
      +(_rows.length>10?'<div style="text-align:center;margin-top:8px"><button class="ghost sm" onclick="DB.ui.wtAll='+(!_all)+';save();renderWeight()">'+(_all?'최근 10건만 ▴':'전체 '+_rows.length+'건 보기 ▾')+'</button></div>':'')+'</div>'
    +'<div class="sec'+(_wt==='event'?'':' pfoff')+'" data-l1="event"><h4>🤕 사고·질병 이력</h4>'+(evlist||'<div class="mut">기록 없음</div>')+'</div></div>';
@@ -12268,12 +12276,22 @@ function hlHr(){
   else if(!o.sleep&&run(2,function(v){return v<50;})){o.flag='lo';o.why='50 미만이 2일째';}
   return o;
 }
-/* 데일리 한 줄 — 안정 심박 · 체중. 없는 값은 뺀다. 수면은 보이지 않는다(내과 209 — 밤에 밴드를 차지 않는다) */
+/* ⌚ v5.63 덜 찬 날 — 밴드 마지막 수신이 21시 전이고 그 뒤로 밴드 값이 하나도 없는 날(id 237).
+   🔒 나중 날의 밴드 값이 들어와 있으면 그 날은 이미 다 맞춰진 것이다 — 일찍 벗은 날이지 끊긴 날이 아니다 */
+function hlBand(){var b=hlOf('steps').filter(function(x){return x.src==='band';});return b.length?b[b.length-1]:null;}
+function hlPart(x){var L=hlBand();return !!(x&&L&&x.src==='band'&&x.day===L.day&&x.day<todayStr()&&x.x.to&&x.x.to<'21:00');}
+/* 밴드 값이 없는 꽉 찬 날의 수. 오늘은 세지 않는다 · 폰 값이 들어와도 가려지지 않는다 */
+function hlMiss(L){return L?Math.max(0,daysBetween(L.day,todayStr())-1):0;}
+function hlTag(x){return (x.src==='band'?'':' 폰')+(hlPart(x)?' 덜 참':'');}
+/* 데일리 한 줄 — 오늘은 「어제 걸음」, 지난 날은 그날 「걸음」. 체중 · 안정 심박은 있을 때만. 수면은 보이지 않는다(내과 209) */
 function hlLine(d){
-  var h=hlAt('hr',d),w=((DB.health&&DB.health.weights)||[]).filter(function(x){return x.date===d&&x.kg;})[0],o=[];if(!HL.rows.length)return '';
+  if(!HL.rows.length)return '';var t=todayStr();if(d>t)return '';
+  var h=hlAt('hr',d),w=((DB.health&&DB.health.weights)||[]).filter(function(x){return x.date===d&&x.kg;})[0],o=[],S=hlOf('steps'),k=d===t?addDays(t,-1):d,s=hlAt('steps',k),n=d===t?'어제 걸음':'걸음';
+  if(s)o.push('<span>'+n+' <b>'+comma(Math.round(s.v))+'</b>'+hlTag(s)+'</span>');else if(S.length&&k>=S[0].day)o.push('<span>'+n+' 기록 없음</span>');
   if(h)o.push('<span>'+(h.x.m==='sleep'?'수면 평균 심박':'안정 심박')+' <b>'+Math.round(h.v)+'</b></span>');if(w)o.push('<span>체중 <b>'+w.kg+'kg</b></span>');
-  return o.length?'<div class="hlline">'+o.join('')+'</div>':'';
+  return o.length?'<button type="button" class="hlline" onclick="hlGo()" title="움직임 보기">'+o.join('')+'</button>':'';
 }
+function hlGo(){if(DB.ui)delete DB.ui.emrSel;gotoTab('emr');emrSetPerson('me');var n=0,f=function(){var e=document.querySelector('.hlmv');if(e)e.scrollIntoView({block:'center'});else if(n++<12)setTimeout(f,150);};f();}
 /* 최근 30일 — 이어진 날끼리, 같은 기기 · 같은 방법끼리만 선을 잇는다 */
 function hlChart(a,base,f){
   var t=todayStr(),from=addDays(t,-29),P=a.filter(function(x){return x.day>=from&&x.day<=t;});if(!P.length)return '';
@@ -12288,13 +12306,23 @@ function hlHrGap(L){var t=todayStr();return hlOf('steps').filter(function(x){ret
 function hlStale(n){return n>=3?'<div class="hlgap">'+n+'일째 안 들어옴</div>':'';}
 /* 이번 주 체크 — 월~일. 걸린 날을 루틴 요일대로 센다(쉬는 날은 분모에서 빠진다) */
 function hlWeek(r){var t=todayStr(),m=addDays(t,-((dowOf(t)+6)%7)),n=0,k=0;for(var i=0;i<7;i++){var d=addDays(m,i);if(dueOf(d).indexOf(r.code)>=0){n++;if(checkGet(d,r.code))k++;}}return n?[k,n]:null;}
+/* 최근 14일 막대 — 밴드는 꽉 찬 색, 폰은 빗금, 덜 찬 날은 흐리게, 없는 날은 빈자리. 누르면 그 날 값 */
+function hlBars(){
+  var t=todayStr(),D=[],mx=0;for(var i=14;i>=1;i--){var d=addDays(t,-i),x=hlAt('steps',d);D.push([d,x]);if(x)mx=Math.max(mx,x.v);}if(!mx)return '';
+  var say=function(d,x){return wkMD(d)+' '+DOW_KO[dowOf(d)]+' · '+(x?comma(Math.round(x.v))+(hlTag(x)||' 밴드'):'기록 없음');},ph=D.some(function(q){return q[1]&&q[1].src!=='band';}),pt=D.some(function(q){return hlPart(q[1]);});
+  return '<div class="hlbs">'+D.map(function(q){var x=q[1],s=say(q[0],x);return '<button type="button" aria-label="'+s+'" title="'+s+'" onclick="hlTap(this)">'+(x?'<i class="'+(x.src==='band'?'':'ph')+(hlPart(x)?' pt':'')+'" style="height:'+Math.max(3,Math.round(x.v/mx*100))+'%"></i>':'')+'</button>';}).join('')+'</div>'
+    +'<div class="hlk"><span>'+wkMD(D[0][0])+'</span><span class="hlsay"><i></i>밴드'+(ph?' <i class="ph"></i>폰':'')+(pt?' <i class="pt"></i>덜 참':'')+'</span><span>'+wkMD(D[13][0])+'</span></div>';
+}
+function hlTap(b){var e=b.closest('.hlc').querySelector('.hlsay');if(e)e.textContent=b.getAttribute('aria-label');}
 function hlMove(){
-  var t=todayStr(),a=hlOf('steps').filter(function(x){return x.day<t;}),cut=function(x,y){return a.filter(function(r){return r.day>=addDays(t,-x)&&r.day<=addDays(t,-y);});},A=cut(7,1),B=cut(14,8),ph=A.filter(function(x){return x.src!=='band';}).length,o=[];
-  [['어깨',function(r){return r.code==='B1';}],['근력',function(r){return /근력/.test(r.title||'');}]].forEach(function(q){var r=(DB.routines||[]).filter(function(x){return x.status!=='retired'&&q[1](x);})[0],w=r&&hlWeek(r);if(!w)return;
+  var t=todayStr(),S=hlOf('steps'),a=S.filter(function(x){return x.day<t;}),cut=function(x,y){return a.filter(function(r){return r.day>=addDays(t,-x)&&r.day<=addDays(t,-y);});},full=function(l){return l.filter(function(x){return !hlPart(x);});},A=cut(7,1),B=full(cut(14,8)),F=full(A),ph=A.filter(function(x){return x.src!=='band';}).length,o=[];
+  [['어깨',function(r){return /어깨/.test(r.title||'')||r.code==='B1';}],['근력',function(r){return /근력/.test(r.title||'');}]].forEach(function(q){var w=null,L=(DB.routines||[]).filter(function(x){return x.status!=='retired'&&q[1](x);});
+    L.sort(function(x,y){return (x.code==='B1')-(y.code==='B1');}).some(function(r){return (w=hlWeek(r));});if(!w)return;   /* 새 어깨 루틴이 열리면 그것을 먼저 본다 */
     var min=q[0]==='근력'?hlOf('move').filter(function(x){return x.day>=addDays(t,-((dowOf(t)+6)%7));}).reduce(function(s,x){return s+((x.x.l||[]).filter(function(e){return /strength|weight/.test(e.n||'');}).reduce(function(p,e){return p+(+e.m||0);},0));},0):0;
     o.push('<div class="hlr"><span>'+q[0]+'</span><b>이번 주 '+w[0]+'/'+w[1]+'</b>'+(min?'<small>'+min+'분</small>':'')+'</div>');});
-  if(A.length)o.push('<div class="hlr"><span>걸음</span><b>하루 '+comma(Math.round(hlAvg(A)))+'</b><small>최근 7일 중 '+A.length+'일 기록'+(ph?' · 폰 '+ph+'일':'')+(B.length?' · 그 전 7일 '+comma(Math.round(hlAvg(B))):'')+'</small></div>');
-  return o.length||a.length?'<div class="hlc"><h4>움직임</h4>'+o.join('')+hlStale(hlGap(hlOf('steps')))+'</div>':'';
+  if(A.length)o.push('<div class="hlr"><span>걸음</span><b>'+(F.length?'하루 '+comma(Math.round(hlAvg(F))):'평균 없음')+'</b><small>최근 7일 중 '+A.length+'일 기록'+(ph?' · 폰 '+ph+'일':'')+(A.length>F.length?' · 덜 찬 '+(A.length-F.length)+'일 뺌':'')+(B.length?' · 그 전 7일 '+comma(Math.round(hlAvg(B))):'')+'</small></div>');
+  var g=S.length?hlMiss(S[S.length-1]):0,b=hlMiss(hlBand()),gap=g>=3?g+'일째 안 들어옴':b>=2?'밴드 '+b+'일째 안 들어옴':'';
+  return o.length||a.length?'<div class="hlc hlmv"><h4>움직임</h4>'+o.join('')+hlBars()+(gap?'<div class="hlgap">'+gap+'</div>':'')+'</div>':'';
 }
 function emrHlHtml(){
   if(!HL.rows.length)return '';var h=hlHr(),o='';
@@ -18776,7 +18804,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.62';
+var APP_VERSION='5.63';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -18790,6 +18818,7 @@ function footWho(){
    예: 기능 추가 v1.0 → v1.1, 그 뒤 세부 수정 v1.1 → v1.11 → v1.12.
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 var CHANGELOG=[
+  {v:'5.63',date:'2026-12-30',note:'<b>⌚ 어제 걸음과 14일 막대.</b> 데일리에 어제 걸음이 한 줄로 보이고, 누르면 진료 화면의 「움직임」으로 간다. 폰 값이 들어와도 밴드가 끊긴 것을 따로 알리고, 덜 찬 날은 평균에서 뺀다. 체중에는 잰 날짜가 붙는다.'},
   {v:'5.62',date:'2026-12-30',note:'<b>💳 할부는 이번 달 몫만.</b> 월 손익에서 할부를 산 달에 전액 빼지 않고 회차가 걸린 달에 나눠 센다. 수입 · 지출 · 할부 몫 · 손익을 따로 보이고, 과목별 합계와 예산도 같은 숫자를 쓴다. 「할부 몫」을 누르면 물건과 회차가 나온다.'},
   {v:'5.61',date:'2026-12-30',note:'<b>👩‍💼 홍연 페이지.</b> 맨 위에서 홍연이 가장 밀린 것을 숫자로 찌르고, 오늘 할 것 · 답할 것 · 방들의 진행을 한 화면에서 본다. 했다 · 미룸 · 핑계로 답한다.'},
   {v:'5.60',date:'2026-12-30',note:'<b>🔔 선불 지갑 충전 알림.</b> 은행의 충전 알림을 「반영」 한 번으로 이체에 넣는다. 쓴 돈은 결제 알림에서 따로 적는다.'},
