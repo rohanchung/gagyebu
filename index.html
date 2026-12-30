@@ -2385,6 +2385,22 @@ html.tch .wkfloat{right:auto;left:max(10px,env(safe-area-inset-left));bottom:cal
 .mdul li{margin:3px 0}
 .mdbody code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:12px}
 /* 🎨 v4.69 마크다운 v2 — 표·인용·코드 블록·하이라이트·색 띠 */
+/* 👩‍💼 홍연(v5.61) */
+.hyg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}.hyg>div{min-width:0;display:grid;gap:14px}
+.hyc{margin:0;overflow-wrap:anywhere}.hyc h3{font-size:14px;font-weight:600;margin:0 0 6px}.hyc h3 .mut{font-size:12px;font-weight:400}
+.hyr{list-style:none;margin:0;padding:0;counter-reset:hy}.hyr li{counter-increment:hy;position:relative;padding:11px 0 11px 26px;border-top:1px solid var(--line)}.hyr li:first-child{border-top:0}
+.hyr li:before{content:counter(hy);position:absolute;left:4px;top:11px;font-size:13px;color:var(--muted)}
+.hyq,.hyw,.hye,.hyd{font-size:12px;color:var(--muted);line-height:1.55}.hya{font-size:14px;font-weight:600;line-height:1.5;margin:1px 0 2px}.hyi{font-size:13px}
+.hyt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;padding:10px 0;border-top:1px solid var(--line);align-items:baseline}.hyt:nth-of-type(1){border-top:0}
+.hyn{font-size:13px}.hyv{font-size:16px;font-weight:600;text-align:right;white-space:nowrap}.hyl{font-size:12px;text-align:right;grid-column:2;grid-row:2;white-space:nowrap}.hyd{grid-column:1;grid-row:2}
+.hyx{display:flex;gap:10px;font-size:13px;padding:8px 0;border-top:1px solid var(--line);line-height:1.5}.hyx>div{flex:1;min-width:0}.hyx>span{font-size:12px;flex:none;max-width:40%}.hy0{font-size:13px;line-height:1.6}
+.hys{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--neg);border-radius:12px;padding:16px 18px;margin:0 0 14px;overflow-wrap:anywhere}.hys.ok{border-left-color:var(--pos)}
+.hysl{font-size:12px;color:var(--muted)}.hysl span{margin-left:4px}.hyst{font-size:18px;line-height:1.5;font-weight:600;margin:4px 0 2px}.hysg{font-size:14px;margin:4px 0 0;color:var(--neg)}
+.hysb{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.hysb button{min-height:36px}.hywi{width:100%;margin-top:8px;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-family:inherit}.hysc{font-size:12px;color:var(--muted);margin-top:10px}
+.hyz{width:54px;max-width:54px!important}.hyp{color:var(--muted)}.hyk{cursor:pointer}.hyk:hover .hyi{color:var(--accent)}.hyc .hyx:first-of-type{border-top:0}.hysub{font-size:12px;color:var(--muted);margin:12px 0 2px;padding-top:8px;border-top:1px solid var(--line)}.hysub+.hyx{border-top:0}.hym1{margin-top:8px}
+@media(min-width:900px){.hyg{column-gap:36px}}@media(max-width:899px){.hyg{display:flex;flex-direction:column;align-items:stretch}.hyg>div{display:contents}.hyz2{order:2}}
+.hydt{margin-top:14px}.hydt summary{cursor:pointer;font-size:14px;font-weight:600}.hydt summary .mut{font-size:12px;font-weight:400}
+@media(max-width:900px){.hyg{grid-template-columns:minmax(0,1fr)}.hysb button,.hym1{min-height:44px}.hydt summary{min-height:44px;line-height:44px}.hyk{min-height:44px}}
 .mdtw{overflow-x:auto;margin:8px 0}
 .mdtb{border-collapse:collapse;font-size:12px;width:100%;min-width:max-content}
 .mdtb th,.mdtb td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
@@ -2714,6 +2730,7 @@ article.gcard header{flex-wrap:nowrap;gap:6px}article.gcard h3{flex:1;min-width:
     <div class="m" data-v="work">💼 업무</div>
     <div class="hub" data-h="goal" role="button" tabindex="0"></div>
     <div class="m" data-v="goal">🎯 목표·루틴</div>
+    <div class="m" data-v="hong">👩‍💼 홍연</div>
     <div class="m" data-v="study">🎓 학습</div>
     <div class="m" data-v="reward">🎁 보상</div>
     <div class="sub">⚜ 재정</div>
@@ -2752,6 +2769,7 @@ article.gcard header{flex-wrap:nowrap;gap:6px}article.gcard h3{flex:1;min-width:
     <div class="view on" id="v-daily"></div>
     <div class="view" id="v-work"></div>
     <div class="view" id="v-goal"></div>
+    <div class="view" id="v-hong"></div>
     <div class="view" id="v-study"></div>
     <div class="view" id="v-reward"></div>
     <div class="view" id="v-dash"></div>
@@ -4136,7 +4154,7 @@ function topupNeed(bal,amt){
    🔒 판정: 「누르면 무엇이 바뀌나」 — 다른 화면=L1 · 같은 화면의 범위/대상/숫자=L2 · 카드 하나=그 카드 안.
    🔒 틀은 각 화면(.view) **안의 맨 위**에 그린다 — 렌더 한 번에 틀과 본문이 같이 새로 그려져 엇갈릴 수 없다.
    🔒 부품은 하나씩: uiTabs · uiSeg · uiChips · uiPnav · uiKpi. 같은 역할에 다른 모양을 만들지 않는다. */
-var HUBS={goal:{i:'🎯',t:'목표',v:['goal','reward']},money:{i:'📜',t:'재정',v:['cal','dash','cashflow','budget','acct','tax']},
+var HUBS={goal:{i:'🎯',t:'목표',v:['goal','reward','hong']},money:{i:'📜',t:'재정',v:['cal','dash','cashflow','budget','acct','tax']},
   health:{i:'🩺',t:'건강',v:['emr','labs','weight','insu']},note:{i:'📖',t:'기록',v:['journal','agora','life']},store:{i:'📂',t:'보관',v:['items','fridge','src','log']}};
 var HUB_LAST={};
 function hubOf(v){for(var k in HUBS)if(HUBS[k].v.indexOf(v)>=0)return k;return '';}
@@ -18743,7 +18761,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.60';
+var APP_VERSION='5.61';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -18757,6 +18775,7 @@ function footWho(){
    예: 기능 추가 v1.0 → v1.1, 그 뒤 세부 수정 v1.1 → v1.11 → v1.12.
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 var CHANGELOG=[
+  {v:'5.61',date:'2026-12-30',note:'<b>👩‍💼 홍연 페이지.</b> 맨 위에서 홍연이 가장 밀린 것을 숫자로 찌르고, 오늘 할 것 · 답할 것 · 방들의 진행을 한 화면에서 본다. 했다 · 미룸 · 핑계로 답한다.'},
   {v:'5.60',date:'2026-12-30',note:'<b>🔔 선불 지갑 충전 알림.</b> 은행의 충전 알림을 「반영」 한 번으로 이체에 넣는다. 쓴 돈은 결제 알림에서 따로 적는다.'},
   {v:'5.59',date:'2026-12-29',note:'<b>🎯 목표 취소.</b> 그만두기로 한 목표는 목표판에서 빠지고, 기록은 연간 달력과 맨 아래 「취소한 목표」에 남는다. 되돌릴 수 있다.'},
   {v:'5.58',date:'2026-12-29',note:'편의점 결제는 지난 기록으로 채우지 않는다. 살 때마다 다르기 때문이다.'},
@@ -19121,7 +19140,7 @@ function mdRender(src){
   cl();return out.join('');
 }
 function hoModal(id){
-  var h=null;(HANDOFFS||[]).forEach(function(x){if(String(x.id)===String(id))h=x;});
+  var h=null;(HANDOFFS||[]).concat(Object.keys(HG.d||{}).map(function(k){return HG.d[k];})).forEach(function(x){if(String(x.id)===String(id))h=x;});
   if(!h)return;
   openModal('<div class="mtop"><h3 style="font-size:16px;line-height:1.4">'+mdEsc(h.title)+'</h3><span class="x" onclick="closeModal()">×</span></div>'
    +'<div class="mut" style="font-size:12px;margin:-2px 0 10px;line-height:1.55">'
@@ -21574,9 +21593,156 @@ function renderSources(){
   });
   el.innerHTML=h+'</div>';
 }
+/* ══ 👩‍💼 v5.61 홍연 — 총괄비서의 하루가 한 화면에(기획 id 227) ══
+   맨 위는 홍연의 한마디. 아래 칸은 모두 그 한마디를 고르는 재료다.
+   🔒 홍연이 쓰는 곳은 handoffs 다(새 version 을 넣는다). 앱은 slug 마다 가장 큰 version 한 줄만 읽고, 고치거나 복사해 두지 않는다
+      hongyeon-board — 「## 한마디」 때|말|할 것 · 「## 숙제」 무엇|방|언제부터 · 「## 지시」 언제|누구|무엇|회신 · 「## 어긋난 것」 무엇|한쪽|다른 쪽 · 「## 지출 상한」 이름|상한|부터|까지|빼는 분류
+      rohan-judgment-criteria — 「## 원칙」 1. A vs B → A. 이유: C. (예: D) · 「## 목표」 목표|지금|목표|재는 법(제목에 「제안」 = 확정 전) · 「## 실험」 날짜|아이디어|실험|결과
+   🔒 숫자는 문서의 글자가 아니라 로한북 값이다. 홍연이 안 써도 한마디는 로한북에서 저절로 나온다
+   🔒 로한의 응답만 앱이 적는다 — DB.hongyeon.r [{at,k,t,a,m}] (홍연은 app_kv 의 hongyeon 을 읽는다)
+   🔒 찌르는 것은 행동뿐이다. 약은 다그치지 않고, 밤 11시부터는 자라고 한다(원칙: 잠이 먼저) */
+var HG={d:null,st:'',at:0};
+var HG_SLUG={board:'hongyeon-board',rule:'rohan-judgment-criteria',alert:'hongyeon-alerts',biz:'hongyeon-business-ledger'};
+function hongOpen(){hongDraw();hongLoad();if(typeof payLoad==='function')payLoad();}
+function hongLoad(force){
+  if(typeof SB==='undefined'||!SB||!SB.from||!USER||HG.st==='load'||(!force&&HG.d&&Date.now()-HG.at<60000)||(!force&&HG.st==='err'))return;
+  HG.st='load';var K=Object.keys(HG_SLUG),t=todayStr(),tn=agTurn(),C='id,slug,version,room,title,status,doc_date,updated_at';
+  var soft=function(q){return Promise.resolve(q).then(function(r){return r&&!r.error?r.data||[]:null;},function(){return null;});};   /* 곁다리가 안 와도 화면은 뜬다 */
+  new Promise(function(ok){ok(Promise.all([Promise.all(K.map(function(k){return SB.from('handoffs').select(C+',body').eq('slug',HG_SLUG[k]).order('version',{ascending:false}).limit(1);})),
+    soft(SB.from('handoffs').select(C).order('updated_at',{ascending:false}).limit(80)),
+    soft(SB.from('cal_events').select('src,uid,title,cat,all_day,d0,d1,t0,t1').is('gone_at',null).lte('d0',addDays(t,1)).gte('d1',t).limit(200)),
+    soft(SB.from('agora_members').select('slug,name,title,active').order('sort')),
+    soft(SB.from('agora_posts').select('member,ym,kind,phase').eq('ym',tn.ym).eq('kind','review').limit(60))]));})
+    .then(function(r){var d={};r[0].forEach(function(x,i){if(x.error)throw new Error(x.error.message);if(x.data&&x.data[0])d[K[i]]=x.data[0];});
+      HG.d=d;HG.list=r[1]||[];HG.cal=r[2];HG.mem=r[3];HG.posts=r[4];HG.day=t;HG.st='ok';HG.at=Date.now();})
+    .catch(function(){HG.st='err';}).then(function(){var v=document.getElementById('v-hong');if(v&&v.classList.contains('on')&&!(document.activeElement&&document.activeElement.id==='hyWhy'))hongDraw();});
+}
+/* 밀린 것 — 센 것부터. 기록이 없는 것과 안 한 것은 다르니 「기록」이라고 말한다 */
+function hgLate(){
+  var t=todayStr(),o=[],w=wkLate(t),i,d;
+  if(w.length)o.push({k:'work',g:'업무',n:w.length+'건',l:'날짜 지난 업무',s:w.map(function(x){return x.title;}).join(' · '),p:60+w.length*5+wkDiff(w[0].day,t),say:'날짜 지난 업무가 '+w.length+'건이다. 「'+w[0].title+'」은 '+wkDiff(w[0].day,t)+'일째 그대로다. 적어 두기만 하면 누가 하나.',go:'「'+w[0].title+'」부터 시작한다',v:'work'});
+  routinesForDay(t).forEach(function(r){var due=0,dn=0,md=/약/.test(r.title);for(i=1;i<=14;i++){d=addDays(t,-i);if(!routineActiveOn(r,d))continue;due++;if(checkGet(d,r.code))dn++;}
+    if(due<3||dn/due>=.7)return;var x=r.title;
+    o.push({k:'rt:'+r.id,g:'루틴',n:due+'번 중 '+dn+'번',l:x,s:'지난 14일 기록',p:(md?20:50)*(1-dn/due)+due-dn,say:md?'「'+x+'」 '+due+'번 중 기록이 '+dn+'번이다. 먹었으면 찍는다. 기록이 없으면 진료 때 할 말도 없다.':'「'+x+'」 '+due+'번 예정에 '+dn+'번 기록이다. '+(dn?'이건 루틴이 아니라 가끔 하는 일이다.':'한 번도 없다. 안 할 거면 목록에서 지워라.'),go:md?'오늘 것을 찍는다':'「'+x+'」을 한다',v:'daily'});});
+  yearGoals(t.slice(0,4)).forEach(function(g){if(goalDropped(g))return;var j=goalPace(g,t);if(['late','big','behind','old'].indexOf(j.k)<0)return;
+    var nm=goalMsTitle(g);o.push({k:'goal:'+g.id,g:'목표',n:j.l,l:nm,s:goalBin(g)?'':'지금 '+goalPct(g)+'%',p:({late:75,big:65,behind:45,old:35})[j.k],say:j.k==='old'?'「'+nm+'」 값이 한 달 넘게 그대로다. 재지 않는 목표는 목표가 아니다.':'「'+nm+'」 '+j.l+'. '+(goalBin(g)?'':'지금 '+goalPct(g)+'%다. ')+'해가 바뀐다고 저절로 되지 않는다.',go:j.k==='old'?'지금 값을 적는다':'한 단계만 끝낸다',v:'goal'});});
+  return o.sort(function(a,b){return b.p-a.p;});
+}
+function hgResp(ds){return ((DB.hongyeon&&DB.hongyeon.r)||[]).filter(function(x){return x&&x.at&&wkLocalDay(x.at)===ds;});}
+/* 「12/30 14:00」 → 시각. 해는 문서를 고친 날에 맞춘다 */
+function hgWhen(x,ref){var m=/(\d{1,2})\/(\d{1,2})(?:\D+(\d{1,2}):(\d{2}))?/.exec(x||'');if(!m)return null;var r=new Date(ref),y=r.getFullYear();if(+m[1]===1&&r.getMonth()===11)y++;return new Date(y,m[1]-1,+m[2],+(m[3]||0),+(m[4]||0)).getTime();}
+/* 다음에 할 시각 — 30분 뒤의 정각·반. 밤 10시 반이 넘으면 내일 아침 */
+function hgSlot(now){var h=now.getHours()*60+now.getMinutes();if(h>=1350||h<360)return (h<360?'오늘':'내일')+' 아침 8시에';var z=Math.ceil((h+20)/30)*30;return Math.floor(z/60)+'시'+(z%60?' 30분':'')+'에';}
+/* 지금 할 한마디: 홍연이 오늘 쓴 것이 먼저(여섯 시간), 없거나 「했다」면 밀린 것에서 고른다. 아침·점심·저녁에 바뀐다 */
+function hgSay(L){
+  var now=new Date(),t=todayStr(),A=hgResp(t),last=function(k){var a=A.filter(function(x){return x.k===k;});return a[a.length-1];},done=function(k){var a=last(k);return a&&a.a==='했다';},b=HG.d&&HG.d.board,h=now.getHours(),x=null;
+  if(h>=23||h<5)return {k:'',say:'지금은 자는 시간이다. 밀린 것은 내일도 그 자리에 있다. 화면을 꺼라.',go:'',by:''};
+  hgRows(hgSec(b&&b.body,'한마디')).forEach(function(r){var w=hgWhen(r[0],b.updated_at),k='hy:'+r[0]+':'+(r[1]||'').slice(0,20);if(w&&w<=+now&&+now-w<216e5&&wkLocalDay(new Date(w).toISOString())===t&&!done(k)&&(!x||w>x.w))x={w:w,k:k,say:r[1]||'',go:r[2]||'',by:calHM(new Date(w).toISOString())};});
+  if(!x){var P=L.filter(function(q){return !done(q.k);});if(!P.length)return {k:'',say:L.length?'오늘 찌를 것은 다 끝냈다. 내일 또 본다.':'밀린 것이 없다. 이대로 간다.',go:'',by:'',ok:1};
+    x=P[(h<12?0:h<18?1:2)%Math.min(3,P.length)];x={k:x.k,say:x.say,go:hgSlot(now)+' '+x.go,by:'로한북 숫자',v:x.v};}
+  var a=last(x.k);if(a){x.r=a;x.say=(a.a==='핑계'?'「'+(a.m||'이유 없음')+'」. 들었다. 그래도 남은 일은 그대로다. ':'미룬다고 했지. 미룬 것도 센다. ')+x.say;}
+  return x;
+}
+function hgAnswer(a){
+  var x=HG.say;if(!x||!x.k)return;var m='';
+  if(a==='핑계'){var e=document.getElementById('hyWhy');if(!e){HG.why=true;hongDraw();e=document.getElementById('hyWhy');if(e)e.focus();return;}m=e.value.trim();if(!m){e.focus();return;}}
+  HG.why=false;var H=DB.hongyeon=DB.hongyeon&&typeof DB.hongyeon==='object'?DB.hongyeon:{};H.r=(Array.isArray(H.r)?H.r:[]).concat([{at:new Date().toISOString(),k:x.k,t:(x.go||x.say).slice(0,120),a:a,m:m.slice(0,200)}]).slice(-300);
+  logAct('👩‍💼 홍연에게 '+a+(m?' · '+m:''));save();hongDraw();
+}
+/* 상한에서 남은 돈 — 개인 지출만, 대출 상환은 뺀다. 뺄 분류는 홍연 문서에 적는다 */
+function hgCaps(){
+  var b=HG.d&&HG.d.board,t=todayStr();return hgRows(hgSec(b&&b.body,'지출 상한')).map(function(r){
+    var cap=+String(r[1]||'').replace(/[^\d.]/g,'')*(/만/.test(r[1]||'')?10000:1),D=function(x){return /^\d{4}-\d{2}-\d{2}$/.test(x||'')?x:'';},a=D(r[2]),z=D(r[3]),no=(r[4]||'').split(/[·,]/).map(function(x){return x.trim();}).filter(Boolean);
+    if(!cap||!a||!z||t>z)return null;var s=0;DB.transactions.forEach(function(x){if(x.type==='expense'&&x.scope!=='business'&&!x.debtId&&x.date>=a&&x.date<=z&&no.indexOf(x.cat)<0)s+=+x.amt||0;});
+    return {n:r[0],left:cap-s,used:s,cap:cap,z:z,no:no,d:wkDiff(t,z)};}).filter(Boolean);
+}
+function hgDoc(id){   /* 목록에는 본문이 없다 — 누를 때 받는다 */
+  if((HANDOFFS||[]).some(function(h){return h.id===id;}))return hoModal(id);
+  SB.from('handoffs').select('id,slug,version,room,title,status,doc_date,body,updated_at').eq('id',id).limit(1).then(function(r){if(r.error||!r.data||!r.data[0])return navToast('불러오지 못했다');HG.d=HG.d||{};HG.d.open=r.data[0];hoModal(id);},function(){navToast('불러오지 못했다');});
+}
+/* 「## 이름」 아래의 줄들과 제목 */
+function hgSec(body,name){
+  var L=String(body||'').split(/\r?\n/),o={h:'',l:[]},on=false;
+  L.forEach(function(x){var m=/^##\s+(.*)$/.exec(x);if(m){on=m[1].indexOf(name)===0&&!o.h;if(on)o.h=m[1];return;}if(on)o.l.push(x);});return o;
+}
+function hgRows(sec){
+  return sec.l.filter(function(x){return /^\s*\|.*\|\s*$/.test(x);}).slice(1).filter(function(x){return !/^[\s|:\-]+$/.test(x);})
+    .map(function(x){return x.trim().replace(/\\\|/g,'\u0001').replace(/^\||\|$/g,'').split('|').map(function(c){return c.replace(/\u0001/g,'|').trim();});}).filter(function(r){return r[0]&&!/^\(?없음\)?$/.test(r[0]);});
+}
+function hgRules(body){
+  return hgSec(body,'원칙').l.map(function(x){var m=/^\s*\d+\.\s+(.*)$/.exec(x);if(!m)return null;
+    var k=/^(.+?)\s*→\s*(.+?)\s*이유:\s*(.+?)\s*(?:\(예:\s*(.+)\)\s*)?$/.exec(m[1]);return k?{q:k[1],a:k[2].replace(/\.$/,''),why:k[3].replace(/\.$/,''),ex:k[4]||''}:{q:'',a:m[1],why:'',ex:''};}).filter(Boolean);
+}
+/* 목표 한 줄의 지금 값과 남은 만큼. 모르는 목표는 문서에 적힌 대로 */
+function hgNow(r){
+  var n=r[0],t=r[2]||'',m,v;
+  if(/대출|빚/.test(n)){v=DB.debts.reduce(function(s,d){return s+debtBalance(d);},0);m=/([\d,]+)\s*만/.exec(t);m=m&&v/10000-(+m[1].replace(/,/g,''));
+    return {v:comma(Math.round(v/10000))+'만원',s:DB.debts.filter(debtBalance).map(function(d){return mdEsc(d.name)+' '+comma(Math.round(debtBalance(d)/10000))+'만';}).join(' · '),left:m==null?'':m>0?comma(Math.ceil(m))+'만원 남음':'목표 안',ok:m!=null&&m<=0};}
+  if(/체중|몸무게/.test(n)){v=((DB.health&&DB.health.weights)||[]).filter(function(w){return +w.kg;}).sort(function(a,b){return a.date<b.date?1:-1;})[0];if(!v)return {v:'기록 없음',s:'',left:''};m=/([\d.]+)\s*kg/i.exec(t);m=m&&Math.round((v.kg-m[1])*10)/10;
+    return {v:v.kg+'kg',s:(+v.date.slice(5,7))+'/'+(+v.date.slice(8))+' 기록',left:m==null?'':m>=0?(m?m+'kg 남음':'선에 닿음'):'목표 안',ok:m!=null&&m<0};}
+  if(/공부|학습|행정사/.test(n)){var a=todayStr(),d=a.slice(0,8)+'01',k=0;while(d<=a){k+=stStudyMins(d);d=addDays(d,1);}m=/월\s*([\d.]+)\s*시간/.exec(t);m=m&&m[1]*60-k;
+    var f=function(x){return Math.floor(x/60)+'시간'+(x%60?' '+Math.round(x%60)+'분':'');};return {v:f(k),s:(+a.slice(5,7))+'월 학습 전체',left:m==null?'':m>0?f(m)+' 남음':'목표 안',ok:m!=null&&m<=0};}
+  return {v:mdEsc(r[1]||''),s:'문서에 적힌 값',left:''};
+}
+function hongDraw(){
+  var el=document.getElementById('v-hong');if(!el)return;var act='<button class="ghost sm" onclick="hongLoad(true);hongDraw()">새로고침</button>',D=HG.d||{},R=D.rule,B=D.board,E=mdEsc,t=todayStr();
+  if(!USER){el.innerHTML=pf('hong',{status:'총괄비서',actions:act})+'<div class="emrnotice">로그인하면 열린다.</div>';return;}
+  var bs=function(n){return hgRows(hgSec(B&&B.body,n));},day=function(h){var d=new Date(h.updated_at);return (d.getMonth()+1)+'/'+d.getDate();};
+  var card=function(h,n,b,z){return '<section class="card hyc'+(z?' hyz2':'')+'"><h3>'+h+(n?' <span class="mut">'+n+'</span>':'')+'</h3>'+b+'</section>';},none=function(x){return '<div class="mut hy0">'+x+'</div>';};
+  var row=function(a,m,s,z,js){return '<div class="hyx'+(js?' hyk" role="button" tabindex="0" onclick="'+js+'" onkeydown="if(event.key===\'Enter\')this.click()':'')+'">'+(a?'<span class="mut hyz">'+a+'</span>':'')+'<div><div class="hyi">'+m+'</div>'+(s?'<div class="hyw">'+s+'</div>':'')+'</div>'+(z?'<span class="hyp">'+z+'</span>':'')+'</div>';};
+  var wait=!HG.d?none(HG.st==='err'?'불러오지 못했다. 「새로고침」을 누른다.':'불러오는 중…'):'';
+  var L=hgLate(),X=HG.say=hgSay(L),A=hgResp(t),caps=hgCaps();
+  /* 0 한마디 */
+  var al=hgRows(hgSec(D.alert&&D.alert.body,'알림')).filter(function(r){return r[3]!=='시험';}),call=al.filter(function(r){return /전화/.test((r[2]||'')+(r[3]||''));});
+  var top='<section class="hys'+(X.ok?' ok':'')+'"><div class="hysl">홍연'+(X.by?' <span>'+E(X.by)+'</span>':'')+'</div><p class="hyst">'+E(X.say)+'</p>'+(X.go?'<p class="hysg">'+E(X.go)+'.</p>':'')
+    +(X.k?'<div class="hysb"><button class="btn" onclick="hgAnswer(\'했다\')">했다</button><button class="ghost" onclick="hgAnswer(\'미룸\')">미룸</button><button class="ghost" onclick="hgAnswer(\'핑계\')">'+(HG.why?'핑계 보내기':'핑계')+'</button>'+(X.v?'<button class="ghost" onclick="gotoTab(\''+X.v+'\')">그 화면 열기</button>':'')+'</div>'+(HG.why?'<input id="hyWhy" class="hywi" maxlength="200" aria-label="핑계" placeholder="왜 못 했나" onkeydown="if(event.key===\'Enter\')hgAnswer(\'핑계\')">':''):'')
+    +(call.length?'<div class="hysc">피클 전화 요청 · '+call.map(function(r){return E((r[1]||'')+' '+(r[4]||''));}).join(' / ')+'</div>':'')+'</section>';
+  /* 1 오늘 */
+  var ev=(HG.cal||[]).filter(function(e){return calShown(e.src);}).sort(function(a,b){return a.all_day!==b.all_day?(a.all_day?-1:1):(a.t0||a.d0)<(b.t0||b.d0)?-1:1;}),on=function(ds){return ev.filter(function(e){return e.d0<=ds&&e.d1>=ds;});},evr=function(e,ds){return row(e.all_day||e.d0!==ds?'종일':calHM(e.t0),E(calLabel(e)));};
+  var td=on(t),tm=on(addDays(t,1)).filter(function(e){return !e.all_day;})[0],W=wkOn(t),wd=W.sched.concat(W.todo),soon=wkLive().filter(function(x){return x.status==='todo'&&x.due&&x.due>=t&&x.due<=addDays(t,7)&&wd.indexOf(x)<0;}).sort(function(a,b){return a.due<b.due?-1:1;}),rt=routinesForDay(t),rl=rt.filter(function(r){return !checkGet(t,r.code);}),sj=sjTitle(((DB.saju&&DB.saju.readings||{})['day:'+t]||{}).text);
+  var h1=(HG.d?(HG.cal===null||HG.day!==t?none('일정을 불러오지 못했다.'):td.length?td.map(function(e){return evr(e,t);}).join(''):row('일정','없음')):wait)
+    +(tm?row('내일','첫 일정 '+calHM(tm.t0)+' '+E(calLabel(tm))):'')
+    +wd.map(function(x){return row(x.at?E(x.at):'업무',E(x.title),'','','wkModal(\''+E(x.id)+'\')');}).join('')
+    +soon.map(function(x){return row('D-'+wkDiff(t,x.due),E(x.title),'','','wkModal(\''+E(x.id)+'\')');}).join('')
+    +(rt.length?row('루틴',(rt.length-rl.length)+'/'+rt.length+' 함',rl.map(function(r){return E(r.title);}).join(' · '),'','gotoTab(\'daily\')'):'')
+    +(caps.length?caps.map(function(q){return row('상한',E(q.n)+' <b class="'+(q.left<0?'neg':'')+'">'+comma(Math.round(q.left))+'원</b> '+(q.left<0?'넘음':'남음'),comma(Math.round(q.used))+' / '+comma(q.cap)+'원 씀 · '+(q.d?q.d+'일 남음':'오늘까지')+(q.no.length?' · '+q.no.map(E).join('·')+' 뺌':''),'','gotoTab(\'cal\')');}).join(''):HG.d?row('상한','기록 없음'):'')
+    +(sj?row('사주',E(sj),'','','gotoTab(\'saju\')'):'');
+  /* 2 밀린 것 */
+  var h2=(L.length?L.slice(0,HG.all?99:6).map(function(x){return row(x.g,E(x.l),E(x.s),E(x.n),'gotoTab(\''+x.v+'\')');}).join('')+(L.length>6?'<button class="ghost sm hym1" onclick="HG.all=!HG.all;hongDraw()">'+(HG.all?'접기':'나머지 '+(L.length-6)+'개 더 보기')+'</button>':''):none('밀린 것이 없다.'))
+    +(A.length?'<div class="hysub">오늘 응답</div>'+A.slice().reverse().map(function(a){return row(calHM(a.at),E(a.t||''),a.m?'「'+E(a.m)+'」':'',E(a.a));}).join(''):'');
+  /* 3 로한 숙제 */
+  var seen={},docs=(HG.list||[]).slice().sort(function(a,b){return b.version-a.version;}).filter(function(h){if(seen[h.slug])return false;seen[h.slug]=1;return true;}).sort(function(a,b){return a.updated_at<b.updated_at?1:-1;}),own=Object.keys(HG_SLUG).map(function(k){return HG_SLUG[k];});
+  docs=docs.filter(function(h){return own.indexOf(h.slug)<0;});var hw=bs('숙제'),ask=docs.filter(function(h){return /로한[^·]*(기다|대기|선택 전|답 전|확인 전|승인 전)/.test(h.status||'');}),pay=PAY.at?payList().length:0,np=hw.length+ask.length+(pay?1:0);
+  var h3=!HG.d?wait:np?hw.map(function(r){return row(E(r[2]||''),E(r[0]),'',E(r[1]||''));}).join('')+(pay?row('가계부','결제 '+pay+'건을 확인한다','','','gotoTab(\'cal\')'):'')+ask.map(function(h){return row(day(h),E(h.title),E(h.status||''),E(h.room||''),'hgDoc('+(+h.id)+')');}).join(''):none('답할 것이 없다.');
+  /* 4 방 */
+  var ord=bs('지시'),q=docs.filter(function(h){return /제작/.test(h.room||'')||/요청|지시/.test(h.title||'');}).filter(function(h){return /대기|접수|요청|남음/.test(h.status||'');}),nw=docs.filter(function(h){return q.indexOf(h)<0;}).slice(0,4),tn=agTurn(),mem=(HG.mem||[]).filter(function(m){return m.active!==false;}),got={};
+  (HG.posts||[]).forEach(function(x){if((x.phase||'full')===tn.phase)got[x.member]=1;});var nt=mem.filter(function(m){return !got[m.slug];}),op=agFullOpens(+t.slice(0,4),+t.slice(5,7)),od=(op.getMonth()+1)+'/'+op.getDate();
+  var h4=!HG.d?wait:ord.map(function(r){return row(E(r[0]),E(r[2]||''),E(r[1]||''),E(r[3]||'기다림'));}).join('')
+    +q.slice(0,6).map(function(h){return row(day(h),E(h.title),E(h.status||''),'대기','hgDoc('+(+h.id)+')');}).join('')
+    +nw.map(function(h){return row(day(h),E(h.title),E([h.room,h.status].filter(Boolean).join(' · ')),'','hgDoc('+(+h.id)+')');}).join('')
+    +CHANGELOG.slice(0,2).map(function(v){return row(wkMD(v.date),'v'+E(v.v)+' '+E((/<b>(.*?)<\/b>/.exec(v.note)||['',''])[1].replace(/<[^>]*>/g,'')),'','배포');}).join('')
+    +(mem.length&&HG.posts?row('아고라',E(tn.ym.slice(5).replace(/^0/,''))+'월 '+(tn.phase==='mid'?'중간':'월말')+' · '+(mem.length-nt.length)+'/'+mem.length+' 냄',(nt.length&&nt.length<mem.length?'안 낸 곳 '+nt.map(function(m){return E(m.title||m.name);}).join(' · '):'')+(tn.phase==='mid'?(nt.length&&nt.length<mem.length?' · ':'')+'월말은 '+od+'에 열린다':''),'','gotoTab(\'agora\')'):'');
+  /* 5 어긋난 것 · 6 비즈니스 */
+  var df=bs('어긋난 것'),bz=D.biz?String(D.biz.body||''):'',bi=bz?hgRows(hgSec(bz,(/^##\s+(.*후보.*)$/m.exec(bz)||['','후보'])[1])).filter(function(r){return !/^[✕xX]$/.test(r[0]);}):[];
+  var h6=!HG.d?wait:bi.length?bi.slice(0,5).map(function(r){return row(E(r[0]),E(r[1]||''),r[4]&&!/^[—-]$/.test(r[4])?'확인할 것 · '+E(r[4]):'');}).join('')+'<button class="ghost sm hym1" onclick="hoModal('+(+D.biz.id)+')">원장 전체</button>':none('아직 없다.');
+  /* 7 판단기준 */
+  var P=R?hgRules(R.body):[],gs=hgSec(R&&R.body,'목표'),G=hgRows(gs),Y=hgRows(hgSec(R&&R.body,'실험')).reverse(),plan=/제안/.test(gs.h);
+  var h7=!HG.d?wait:P.length?'<ol class="hyr">'+P.map(function(p){return '<li><div class="hyq">'+E(p.q)+'</div><div class="hya">'+E(p.a)+'</div>'+(p.why?'<div class="hyw">'+E(p.why)+'</div>':'')+(p.ex?'<div class="hye">예 · '+E(p.ex)+'</div>':'')+'</li>';}).join('')+'</ol>':none('아직 없다.');
+  var hg=!HG.d?wait:G.length?G.map(function(r){var n=hgNow(r);return '<div class="hyt"><div class="hyn">'+E(r[0])+'</div><div class="hyv">'+n.v+'</div><div class="hyl'+(n.ok?' pos':'')+'">'+n.left+'</div><div class="hyd">목표 '+E(r[2]||'')+(n.s?'<br>'+n.s:'')+(r[3]?'<br>재는 법 · '+E(r[3]):'')+'</div></div>';}).join(''):none('아직 없다.');
+  var hx=!HG.d?wait:Y.length?Y.map(function(r){return row(E(r[0]),E(r[1]||''),E(r[2]||''),E(r[3]||'진행 중'));}).join(''):none('아직 없다. 새 아이디어를 홍연에게 말하면 일주일 실험으로 정해 여기에 남긴다.');
+  var said=hgSec(D.alert&&D.alert.body,'전한 기록').l.map(function(x){return x.replace(/^\s*[-*]\s*/,'').trim();}).filter(function(x){return x&&!/^\|/.test(x);});
+  var h8=!HG.d?wait:(al.length?al.map(function(r){return row(E((r[1]||'').replace(/\s*이후$/,'')),E((r[4]||'').replace(/^「|」$/g,'')),'',E({'지':'지연','듀':'듀엣','둘':'둘 다'}[r[2]]||r[2]||''));}).join(''):none('지금은 없다.'))+(said.length?'<div class="hysub">전한 기록</div>'+said.slice(-3).reverse().map(function(x){return '<div class="hyw">'+E(x)+'</div>';}).join(''):'');
+  var c0=caps[0],due=td.length+wd.length+rl.length;
+  el.innerHTML=pf('hong',{status:wkMD(t)+' '+DOW_KO[dowOf(t)]+'요일'+(B?' · 홍연이 '+day(B)+' 고침':''),actions:act,
+      kpi:[{l:'오늘',v:HG.d?due+'개':'…'},{l:'밀린 것',v:L.length+'개'},{l:'답할 것',v:HG.d?np+'개':'…'},c0?{l:'상한 남은 돈',v:comma(Math.round(c0.left))+'원',cls:c0.left<0?'neg':''}:null]})
+    +(HG.st==='err'&&HG.d?'<div class="emrnotice emrbad">새로 읽지 못해 지난번 내용을 보인다.</div>':'')+top
+    +'<div class="hyg"><div>'+card('오늘','',h1)+card('밀린 것',L.length?'센 것부터':'',h2)+card('목표',plan?'<span class="pill">제안 · 확정 전</span>':'',hg,1)+card('실험','',hx,1)+'</div>'
+    +'<div>'+card('로한이 답할 것','',h3)+card('방 돌아가는 판','',h4)+card('어긋난 것','',!HG.d?wait:df.length?df.map(function(r){return row('',E(r[0]),[r[1],r[2]].filter(Boolean).map(E).join('<br>'));}).join(''):none('홍연이 적은 것이 없다.'))+card('비즈니스','',h6)+card('알림판',D.alert?day(D.alert)+' 판':'',h8)+'</div></div>'
+    +'<details class="card hyc hydt"><summary>판단기준 <span class="mut">원칙 '+P.length+' · 부딪히면 이렇게 고른다</span></summary>'+h7+'</details>';
+}
 var VIEW_RENDER={emr:emrOpen,daily:renderDaily,goal:renderGoal,reward:renderReward,dash:renderDash,cal:renderCal,cashflow:renderCashflow,
   acct:renderAcct,tax:renderTax,budget:renderBudget,weight:renderWeight,labs:renderLabs,insu:renderInsu,
-  saju:sajuOpen,journal:renderJournal,life:renderLife,work:renderWork,agora:agoraOpen,items:renderItems,fridge:renderFridge,log:renderLog,study:renderStudy,src:renderSources};
+  saju:sajuOpen,journal:renderJournal,life:renderLife,work:renderWork,agora:agoraOpen,items:renderItems,fridge:renderFridge,log:renderLog,study:renderStudy,src:renderSources,hong:hongOpen};
 
 /* ====== 이벤트 ====== */
 /* v2.5 ⇔ 메뉴 텍스트를 아이콘/글자로 가른다. 접을 때 글자만 숨기면 된다.
