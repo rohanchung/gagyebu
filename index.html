@@ -12277,9 +12277,9 @@ function hlHr(){
   return o;
 }
 /* ⌚ v5.63 덜 찬 날 — 밴드 마지막 수신이 21시 전이고 그 뒤로 밴드 값이 하나도 없는 날(id 237).
-   🔒 나중 날의 밴드 값이 들어와 있으면 그 날은 이미 다 맞춰진 것이다 — 일찍 벗은 날이지 끊긴 날이 아니다 */
+   나중 날의 밴드 값이 들어와 있으면 이미 맞춰진 날이다. 그래도 마지막 값이 18시 전이면 일찍 벗은 날이라 덜 참이다(외과 id 239) */
 function hlBand(){var b=hlOf('steps').filter(function(x){return x.src==='band';});return b.length?b[b.length-1]:null;}
-function hlPart(x){var L=hlBand();return !!(x&&L&&x.src==='band'&&x.day===L.day&&x.day<todayStr()&&x.x.to&&x.x.to<'21:00');}
+function hlPart(x){var L=hlBand();return !!(x&&L&&x.src==='band'&&x.day<todayStr()&&x.x.to&&(x.x.to<'18:00'||x.day===L.day&&x.x.to<'21:00'));}
 /* 밴드 값이 없는 꽉 찬 날의 수. 오늘은 세지 않는다 · 폰 값이 들어와도 가려지지 않는다 */
 function hlMiss(L){return L?Math.max(0,daysBetween(L.day,todayStr())-1):0;}
 function hlTag(x){return (x.src==='band'?'':' 폰')+(hlPart(x)?' 덜 참':'');}
@@ -12288,7 +12288,7 @@ function hlLine(d){
   if(!HL.rows.length)return '';var t=todayStr();if(d>t)return '';
   var h=hlAt('hr',d),w=((DB.health&&DB.health.weights)||[]).filter(function(x){return x.date===d&&x.kg;})[0],o=[],S=hlOf('steps'),k=d===t?addDays(t,-1):d,s=hlAt('steps',k),n=d===t?'어제 걸음':'걸음';
   if(s)o.push('<span>'+n+' <b>'+comma(Math.round(s.v))+'</b>'+hlTag(s)+'</span>');else if(S.length&&k>=S[0].day)o.push('<span>'+n+' 기록 없음</span>');
-  if(h)o.push('<span>'+(h.x.m==='sleep'?'수면 평균 심박':'안정 심박')+' <b>'+Math.round(h.v)+'</b></span>');if(w)o.push('<span>체중 <b>'+w.kg+'kg</b></span>');
+  if(w)o.push('<span>체중 <b>'+w.kg+'kg</b></span>');if(h)o.push('<span>'+(h.x.m==='sleep'?'수면 평균 심박':'안정 심박')+' <b>'+Math.round(h.v)+'</b></span>');
   return o.length?'<button type="button" class="hlline" onclick="hlGo()" title="움직임 보기">'+o.join('')+'</button>':'';
 }
 function hlGo(){if(DB.ui)delete DB.ui.emrSel;gotoTab('emr');emrSetPerson('me');var n=0,f=function(){var e=document.querySelector('.hlmv');if(e)e.scrollIntoView({block:'center'});else if(n++<12)setTimeout(f,150);};f();}
@@ -12314,13 +12314,14 @@ function hlBars(){
     +'<div class="hlk"><span>'+wkMD(D[0][0])+'</span><span class="hlsay"><i></i>밴드'+(ph?' <i class="ph"></i>폰':'')+(pt?' <i class="pt"></i>덜 참':'')+'</span><span>'+wkMD(D[13][0])+'</span></div>';
 }
 function hlTap(b){var e=b.closest('.hlc').querySelector('.hlsay');if(e)e.textContent=b.getAttribute('aria-label');}
+/* 🔒 평균은 하루를 채운 밴드 날만, 3일 이상일 때만(외과 id 239). 폰 날은 막대에만 남고 폰 값으로 채우지 않는다 */
 function hlMove(){
-  var t=todayStr(),S=hlOf('steps'),a=S.filter(function(x){return x.day<t;}),cut=function(x,y){return a.filter(function(r){return r.day>=addDays(t,-x)&&r.day<=addDays(t,-y);});},full=function(l){return l.filter(function(x){return !hlPart(x);});},A=cut(7,1),B=full(cut(14,8)),F=full(A),ph=A.filter(function(x){return x.src!=='band';}).length,o=[];
+  var t=todayStr(),S=hlOf('steps'),a=S.filter(function(x){return x.day<t;}),cut=function(x,y){return a.filter(function(r){return r.day>=addDays(t,-x)&&r.day<=addDays(t,-y);});},full=function(l){return l.filter(function(x){return x.src==='band'&&!hlPart(x);});},A=cut(7,1),B=full(cut(14,8)),F=full(A),o=[];
   [['어깨',function(r){return /어깨/.test(r.title||'')||r.code==='B1';}],['근력',function(r){return /근력/.test(r.title||'');}]].forEach(function(q){var w=null,L=(DB.routines||[]).filter(function(x){return x.status!=='retired'&&q[1](x);});
     L.sort(function(x,y){return (x.code==='B1')-(y.code==='B1');}).some(function(r){return (w=hlWeek(r));});if(!w)return;   /* 새 어깨 루틴이 열리면 그것을 먼저 본다 */
     var min=q[0]==='근력'?hlOf('move').filter(function(x){return x.day>=addDays(t,-((dowOf(t)+6)%7));}).reduce(function(s,x){return s+((x.x.l||[]).filter(function(e){return /strength|weight/.test(e.n||'');}).reduce(function(p,e){return p+(+e.m||0);},0));},0):0;
     o.push('<div class="hlr"><span>'+q[0]+'</span><b>이번 주 '+w[0]+'/'+w[1]+'</b>'+(min?'<small>'+min+'분</small>':'')+'</div>');});
-  if(A.length)o.push('<div class="hlr"><span>걸음</span><b>'+(F.length?'하루 '+comma(Math.round(hlAvg(F))):'평균 없음')+'</b><small>최근 7일 중 '+A.length+'일 기록'+(ph?' · 폰 '+ph+'일':'')+(A.length>F.length?' · 덜 찬 '+(A.length-F.length)+'일 뺌':'')+(B.length?' · 그 전 7일 '+comma(Math.round(hlAvg(B))):'')+'</small></div>');
+  if(A.length)o.push('<div class="hlr"><span>걸음</span><b>'+(F.length>2?'하루 '+comma(Math.round(hlAvg(F))):'평균 낼 날이 모자람')+'</b><small>최근 7일 중 밴드 '+F.length+'일'+(F.length>2?' 평균'+(B.length>2?' · 그 전 7일 '+comma(Math.round(hlAvg(B))):''):'')+'</small></div>');
   var g=S.length?hlMiss(S[S.length-1]):0,b=hlMiss(hlBand()),gap=g>=3?g+'일째 안 들어옴':b>=2?'밴드 '+b+'일째 안 들어옴':'';
   return o.length||a.length?'<div class="hlc hlmv"><h4>움직임</h4>'+o.join('')+hlBars()+(gap?'<div class="hlgap">'+gap+'</div>':'')+'</div>':'';
 }
@@ -18804,7 +18805,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.63';
+var APP_VERSION='5.64';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -18818,6 +18819,7 @@ function footWho(){
    예: 기능 추가 v1.0 → v1.1, 그 뒤 세부 수정 v1.1 → v1.11 → v1.12.
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 var CHANGELOG=[
+  {v:'5.64',date:'2026-12-30',note:'<b>⌚ 걸음 평균은 하루를 채운 밴드 날만.</b> 폰 값인 날과 밴드를 일찍 벗은 날은 막대에만 남는다. 채운 날이 3일 미만이면 평균을 내지 않는다.'},
   {v:'5.63',date:'2026-12-30',note:'<b>⌚ 어제 걸음과 14일 막대.</b> 데일리에 어제 걸음이 한 줄로 보이고, 누르면 진료 화면의 「움직임」으로 간다. 폰 값이 들어와도 밴드가 끊긴 것을 따로 알리고, 덜 찬 날은 평균에서 뺀다. 체중에는 잰 날짜가 붙는다.'},
   {v:'5.62',date:'2026-12-30',note:'<b>💳 할부는 이번 달 몫만.</b> 월 손익에서 할부를 산 달에 전액 빼지 않고 회차가 걸린 달에 나눠 센다. 수입 · 지출 · 할부 몫 · 손익을 따로 보이고, 과목별 합계와 예산도 같은 숫자를 쓴다. 「할부 몫」을 누르면 물건과 회차가 나온다.'},
   {v:'5.61',date:'2026-12-30',note:'<b>👩‍💼 홍연 페이지.</b> 맨 위에서 홍연이 가장 밀린 것을 숫자로 찌르고, 오늘 할 것 · 답할 것 · 방들의 진행을 한 화면에서 본다. 했다 · 미룸 · 핑계로 답한다.'},
