@@ -95,6 +95,9 @@ const OUT=process.argv[3];
   t=await wt([k(5,60),k(3,62.1),k(1,62)]);ok(T+'K1 늘고 그대로면 다시 보기 · 잰 날짜',/2.0kg 늘었고/.test(t[0])&&/1\/5 잼/.test(t[1])&&!/정상/.test(t[1]),t);
   t=await wt([k(5,60),k(3,62.1)]);ok(T+'K2 다음 측정이 없으면 말 없음',!t[0],t[0]);t=await wt([k(5,60),k(3,62.1),k(1,60.5)]);ok(T+'K3 돌아오면 말 없음',!t[0],t[0]);t=await wt([k(9,60),k(3,62.1),k(1,62)]);ok(T+'K4 나흘 넘게 걸리면 말 없음',!t[0],t[0]);
   t=await wt([k(29,65),k(1,62)]);ok(T+'K5 30일 3kg 감소',/3.0kg 줄었다/.test(t[0]),t[0]);t=await wt([k(31,65),k(1,62)]);ok(T+'K6 30일 밖은 안 본다',!t[0],t[0]);t=await wt([k(1,62)]);ok(T+'K7 한 번만 쟀으면 말 없음',!t[0],t[0]);t=await wt([]);ok(T+'K8 기록이 없어도 그려진다',!t[0]&&/기록 없음/.test(t[1]),t[0]);
+  /* 새 어깨 루틴 — 2027-01-06(수). 옛 B1 은 12/29 에 끝났다 */
+  t=await p.evaluate(()=>{const R=DB.routines,C=DB.checks;DB.routines=[{id:'b',code:'B1',title:'가짜 옛 스트레칭',freq:'daily',days:[1,2,3,4,5],start:'2026-08-18',end:'2026-12-29',status:'active'},{id:'z',code:'Z1',title:'가짜 어깨',freq:'weekly',days:[1,2,3,4,5],start:'2027-01-01',end:'',status:'active'}];DB.checks={'2027-01-04':{done:['Z1'],due:['Z1'],miss:{}}};
+    const o=[hlMove().replace(/<[^>]+>/g,' ').replace(/\s+/g,' '),dueOf('2026-12-31').join(),dueOf('2027-01-01').join(),dueOf('2027-01-02').join()];DB.routines=R;DB.checks=C;return o;});ok(T+'L1 어깨 줄이 새 루틴을 찾는다 · 1/1부터 · 주말 제외',/어깨 이번 주 1\/5/.test(t[0])&&t[1]===''&&t[2]==='Z1'&&t[3]==='',t);
   await p.evaluate(()=>{window.__HERR=1;HL.at=0;HL.sig='';HL.rows=[];hlLoad();renderEmr();});ok(T+'E1 못 읽어도 화면은 그대로',!(await txt('.hlg')));
   ok(T+'E2 오류 없음',!errs.length,errs);await c.close();}));
  console.log('t133 '+(n-bad)+'/'+n);await b.close();process.exit(bad?1:0);})().catch(e=>{console.log('  ✗ 멈춤 '+e.message.slice(0,500));process.exit(1);});
