@@ -4,12 +4,17 @@
 const OTP = /인증\s*(번호|코드|문자)|본인\s*(인증|확인)|OTP|일회용|비밀번호|보안\s*코드|verification|passcode/i;
 /* 광고 — 진짜 결제를 놓치는 쪽이 더 나쁘다. 금액과 거래 말(승인·입금·결제 완료…)이 함께 있으면 낱말만 보고 버리지 않는다 */
 const AD_MARK = /^\s*[\[(<]?\s*광고|\(광고\)/, AD_WORD = /이벤트|쿠폰|혜택받|응모|알림\s*해지|수신\s*거부/, AD_SOFT = /혜택|리워드|캐시백/;
-const MONEY = /\d[\d,]*\s*원|(USD|JPY|EUR|GBP|CNY|HKD|TWD|THB|VND|\$|¥|€)\s*\d|\d\s*(USD|JPY|EUR|GBP|CNY|HKD|TWD|THB|VND)/, DEAL = /승인|입금|출금|이체|취소|결제\s*(가\s*)?(완료|되었|됐|했)/;
+const MONEY = /\d[\d,]*\s*원|(USD|JPY|EUR|GBP|CNY|HKD|TWD|THB|VND|\$|¥|€)\s*\d|\d\s*(USD|JPY|EUR|GBP|CNY|HKD|TWD|THB|VND)/, DEAL = /승인|입금|출금|이체|취소|결제\s*(가\s*)?(완료|되었|됐|했)|\d\s*원\s*(을|이)?\s*결제(?!\s*(하|시|할|금액|마다))/;
+const SAVE = /[\d,]+\s*원\s*적립(?!금)/g;
 export function isAd(t: string) {
-  if (AD_MARK.test(t) || /^\s*[\d,]+\s*원\s*적립(?!금)/.test(t)) return true;   /* 「○원 적립」 꼴 = 결제에 딸려 오는 보상 알림 */
+  if (AD_MARK.test(t)) return true;
+  /* 「○원 적립」 꼴 = 결제에 딸려 오는 보상 알림. 적립을 뺀 나머지에 금액과 거래 말이 있으면 결제를 함께 알린 것이다 */
+  if (/^\s*[\d,]+\s*원\s*적립(?!금)/.test(t)) { const r = t.replace(SAVE, ' '); return !(MONEY.test(r) && DEAL.test(r)); }
   const money = MONEY.test(t);
   return (AD_WORD.test(t) && !(money && DEAL.test(t))) || (AD_SOFT.test(t) && !money);
 }
+/* 환율·시세 — 소수점이 있는 원 금액은 거래가 아니다 */
+export function isQuote(t: string) { return /\d\.\d+\s*원/.test(t) && !DEAL.test(t); }
 export function isOtp(t: string) { return OTP.test(t); }
 
 const num = (s: string) => Number(s.replace(/,/g, ''));
@@ -17,7 +22,7 @@ export function parse(title: string, text: string) {
   const all = (title + '\n' + text).replace(/\r/g, '');
   const out: Record<string, unknown> = { amount: null, currency: 'KRW', kind: null, merchant: null, method: null, inst: null };
   /* 잔액·누적·한도 금액을 먼저 지운다 — 결제 금액으로 잘못 읽는 일을 막는다 */
-  const body = all.replace(/(잔액|누적|한도|잔여|이용가능|포인트|적립)[^\d\n]{0,8}[\d,]+\s*원?/g, ' ');
+  const body = all.replace(SAVE, ' ').replace(/(잔액|누적|한도|잔여|이용가능|포인트|적립)[^\d\n]{0,8}[\d,]+\s*원?/g, ' ');
   const won = body.match(/(\d{1,3}(?:,\d{3})+|\d+)\s*원/);
   const fx = body.match(/(USD|JPY|EUR|GBP|CNY|HKD|TWD|THB|VND|US\$|\$|¥|€)\s*([\d,]+(?:\.\d+)?)/) || null;
   if (fx) { out.currency = ({ 'US$': 'USD', '$': 'USD', '¥': 'JPY', '€': 'EUR' } as Record<string, string>)[fx[1]] || fx[1]; out.amount = num(fx[2]); }
@@ -62,11 +67,16 @@ export async function handle(req: Request, token: string, put: (r: Row) => Promi
   if (CHAT.test(app)) { if (!chatOk(title, text, apps)) return j(200, { ok: true, skip: 'chat' }); }   /* 이름도 이유도 남기지 않는다 */
   else if (!apps.includes(app)) { console.log('skip app: ' + app.replace(/[^\w가-힣 .\-]/g, '').slice(0, 40)); return j(200, { ok: true, skip: 'app', app }); }   /* 앱 이름만 — 본문은 남기지 않는다 */
   const all = title + '\n' + text;
-  if (isOtp(all)) return j(200, { ok: true, skip: 'otp' });
-  if (isAd(all)) return j(200, { ok: true, skip: 'ad' });
+  /* 버린 까닭을 남긴다(12/30 — 놓친 결제를 되짚지 못했다). 받는 앱 이름 · 까닭 · 금액과 거래 말이 있었는지만. 문장과 금액은 쓰지 않는다 */
+  const drop = (why: string) => { console.log('skip ' + why + ': ' + app + (why === 'otp' ? '' : ' · 금액 ' + (MONEY.test(all) ? '있음' : '없음') + ' · 거래말 ' + (DEAL.test(all) ? '있음' : '없음'))); return j(200, { ok: true, skip: why }); };
+  if (isOtp(all)) return drop('otp');
+  if (isAd(all)) return drop('ad');
+  if (isQuote(all)) return drop('quote');
   const p = parse(title, text);
-  if (p.amount == null && !p.kind) return j(200, { ok: true, skip: 'not-pay' });
+  if (p.amount == null && !p.kind) return drop('not-pay');
   const at = Number(g('at')) * (Number(g('at')) < 1e11 ? 1000 : 1);   /* 초·밀리초 둘 다 */
   const when = at > now - 7 * 864e5 && at < now + 6e5 ? at : now;
-  return j(200, { ok: true, saved: await put({ ...p, app, raw_title: title, raw_text: text, phone_at: new Date(when).toISOString() }) });
+  const saved = await put({ ...p, app, raw_title: title, raw_text: text, phone_at: new Date(when).toISOString() });
+  if (saved === 'dup') console.log('skip dup: ' + app);
+  return j(200, { ok: true, saved });
 }

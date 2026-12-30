@@ -23,6 +23,13 @@ const path=require('path'),{pathToFileURL}=require('url');let n=0,bad=0;const ok
   for(const [b,w] of [['가짜카드 승인 12,300원 가짜식당 캐시백 100원',12300],['가짜카드 승인 9,000원 01/06 가짜쿠폰가게',9000],['입금 700원 가짜캐시백',700],['결제완료 4,500원 가짜카페 이벤트 응모 가능',4500]]){r=await send({...base,text:b});const g=S.pop();ok('B8 진짜 거래는 남긴다 · '+b,r.b.saved&&g&&g.amount===w&&S.length===k,[r,g]);}
   r=await send({...base,text:'가짜카드 승인 가짜식당'});ok('B9 금액을 못 읽어도 광고 표시가 없으면 남긴다',!!r.b.saved,r);S.length=k;}
  {const k=S.length;r=await send({...base,title:'33원 적립',text:'가짜페이 결제 혜택'});ok('B10 적립 알림은 결제가 아니다',S.length===k&&r.b.skip==='ad',r);r=await send({...base,title:'4,400원 결제',text:'가짜페이 · 가짜은행 · 가짜간식 · 포인트 30원 사용'});const g=S.pop();ok('B11 통장 연결 페이 결제는 받는다',g&&g.amount===4400&&g.kind==='승인'&&g.merchant==='가짜간식',g);S.length=k;}
+ /* 12/30 — 버린 까닭은 남기고 문장은 남기지 않는다 */
+ {const k=S.length,lg=[],L0=console.log;console.log=(...x)=>lg.push(x.join(' '));const R=[];
+  for(const [a,b] of [['가짜 엔 812.34원','어제보다 1.23원 내렸어요.'],['가짜 소식','가짜 쿠폰을 받으세요'],['가짜 안내','앱이 새로워졌습니다'],['가짜 인증','인증번호 445566'],['가짜 특가','5,555원 결제하면 가짜 쿠폰']])R.push((await send({...base,title:a,text:b})).b.skip);
+  const k2=S.length;for(const [a,b] of [['가짜페이','가짜커피에서 4,300원 결제 · 이벤트 응모 가능'],['43원 적립','가짜커피 4,300원 결제완료']])await send({...base,title:a,text:b});
+  const d=await handle(new Request('http://x/',{method:'POST',headers:{'x-pay-token':T},body:new URLSearchParams(base)}),T,async()=>'dup',APPS,NOW);console.log=L0;
+  ok('F1 까닭대로 버린다',R.join()==='quote,ad,not-pay,otp,ad'&&k2===k,R);ok('F2 결제 문장은 광고 말이 섞여도 남고 금액은 적립이 아니라 결제',S.length===k+2&&S.slice(k).every(x=>x.amount===4300&&x.kind==='승인'),S.slice(k));
+  ok('F3 버린 까닭이 기록에 남는다',lg.length===6&&/^skip quote: /.test(lg[0])&&/^skip dup: /.test(lg[5])&&/금액 있음 · 거래말 없음/.test(lg[4]),lg);ok('F4 기록에 문장 · 금액 · 인증번호가 없다',!/812|445566|5,555|쿠폰|새로워|내렸/.test(lg.join()),lg);S.length=k;}
  r=await send(base,{'x-pay-token':'wrong'});ok('C1 토큰이 틀리면 401',r.s===401&&S.length===1,r);r=await send(base,{});ok('C2 토큰이 없으면 401',r.s===401,r);
  const e=await handle(new Request('http://x/',{method:'POST',headers:{'x-pay-token':''},body:'app=x'}),'',put,APPS);ok('C3 서버에 토큰이 없으면 아무것도 안 받는다',e.status===503&&S.length===1,e.status);
  const q=await handle(new Request('http://x/'),T,put,APPS);ok('C4 보내기만 받는다',q.status===405,q.status);
