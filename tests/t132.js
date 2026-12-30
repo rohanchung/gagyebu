@@ -26,4 +26,9 @@ const path=require('path'),{pathToFileURL}=require('url'),C=require('crypto');le
  await handle(new Request('http://x/',{method:'POST',headers:{'x-signature':sig(hs)},body:hs}),K,put,NOW,c=>nt.push(c));
  ok('D3 심박은 기기 · 한국 시각마다 횟수만 · 저장 없음',JSON.stringify(nt)===JSON.stringify([{[B+' 2027-01-06T10']:2,[B+' 2027-01-07T00']:5}])&&S.length===n0&&!/88|89/.test(JSON.stringify(nt)),nt);
  boom=true;let e=null;try{await send(full);}catch(x){e=x;}ok('E1 저장에 실패하면 던진다(500 → 폰이 다시 보낸다)',!!e);
+ /* 진단 — 권한과 건수만, 심박 값은 없다 */
+ boom=false;{const G=[],run=async o=>{const h=JSON.stringify(o);await handle(new Request('http://x/',{method:'POST',headers:{'x-signature':sig(h)},body:h}),K,put,NOW,(c,d)=>G.push(d));return G[G.length-1];};
+  let g=await run({...full,_diagnostics:{steps:{permission_granted:true,raw_record_count:40,filtered_record_count:2,raw_max_time:'2027-01-06T08:12:34Z',error:null},heart_rate:{permission_granted:false,raw_record_count:0,filtered_record_count:0,error:'가짜 비밀 오류'},sleep:null}});
+  ok('G1 권한 · 건수 · 마지막 시각',g.steps==='ok read 40 sent 2 last 2027-01-06T08Z'&&g.heart_rate==='no-permission read 0 sent 0 error'&&g.sleep==='off'&&g.exercise==='off',g);ok('G2 값과 오류 글은 남지 않는다',!/88|비밀/.test(JSON.stringify(g)),g);
+  g=await run(full);ok('G3 진단이 없으면 null',g===null,g);g=await run({...full,_diagnostics:'x'});ok('G4 이상한 진단에도 안 깨진다',g===null,g);}
  console.log('t132 '+(n-bad)+'/'+n);process.exit(bad?1:0);})();

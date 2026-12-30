@@ -40,7 +40,18 @@ export function hrCount(p: Rec) {
   }
   return o;
 }
-export async function handle(req: Request, secret: string, put: (p: { at: string; rows: Row[]; gone: string[] }) => Promise<unknown>, now = Date.now(), note: (c: Record<string, number>) => void = () => {}) {
+/* 왜 안 오는지 — 앱이 같이 보내는 진단에서 권한 · 건수 · 마지막 시각(시까지)만. 줄이 없으면 앱에서 그 항목이 꺼져 있는 것이다. 값은 남기지 않는다 */
+export function diag(p: Rec) {
+  const d = p._diagnostics as Record<string, Rec> | undefined; if (!d || typeof d !== 'object') return null;
+  const o: Record<string, string> = {};
+  for (const k of ['steps', 'heart_rate', 'resting_heart_rate', 'sleep', 'exercise']) {
+    const q = d[k]; if (!q || typeof q !== 'object') { o[k] = 'off'; continue; }
+    const n = (v: unknown) => (typeof v === 'number' ? v : 0), t = String(q.raw_max_time || '');
+    o[k] = (q.permission_granted === true ? 'ok' : 'no-permission') + ' read ' + n(q.raw_record_count) + ' sent ' + n(q.filtered_record_count) + (/^\d{4}-\d\d-\d\dT\d\d/.test(t) ? ' last ' + t.slice(0, 13) + 'Z' : '') + (q.error ? ' error' : '');
+  }
+  return o;
+}
+export async function handle(req: Request, secret: string, put: (p: { at: string; rows: Row[]; gone: string[] }) => Promise<unknown>, now = Date.now(), note: (c: Record<string, number>, d: Record<string, string> | null) => void = () => {}) {
   const j = (s: number, o: unknown) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json' } });
   if (req.method !== 'POST') return j(405, { ok: false });
   if (!secret || secret.length < 24) return j(503, { ok: false, why: 'no-secret' });
@@ -51,7 +62,7 @@ export async function handle(req: Request, secret: string, put: (p: { at: string
   if (!p || typeof p !== 'object') return j(400, { ok: false });
   if (p.test === true) return j(200, { ok: true, test: true });
   if (p.source !== 'health_connect') return j(200, { ok: true, skip: 'source' });
-  note(hrCount(p));
+  note(hrCount(p), diag(p));
   const at = Date.parse(String(p.timestamp)), s = shrink(p, now);
   if (s.rows.length || s.gone.length) await put({ at: new Date(at < now + 6e5 ? at : now).toISOString(), rows: s.rows, gone: s.gone });
   return j(200, { ok: true, saved: s.rows.length, gone: s.gone.length, bad: s.bad });
