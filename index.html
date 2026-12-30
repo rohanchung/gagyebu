@@ -2510,6 +2510,7 @@ html.tch .wkfloat{right:auto;left:max(10px,env(safe-area-inset-left));bottom:cal
 .ccg{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.ccg i{display:block;height:100%;border-radius:3px;background:#9db4dc}.ccg i.over{background:#e39b95}
 .ccp1{font-size:12px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}.ccp1.over{color:var(--neg)}.ccp1.warn{color:var(--warn)}
 .ccm{width:100%;border:0;background:none;color:var(--accent);font:inherit;font-size:12px;padding:6px 0 0;cursor:pointer}.ccf{font-size:12px;color:var(--muted);text-align:right;margin-top:2px}
+.instln{display:block;border:0;background:none;font:inherit;font-size:12px;color:var(--muted);padding:0 0 8px;text-align:left;cursor:pointer}.instln:hover{color:var(--accent)}
 .ccl{display:grid;grid-template-columns:34px 1fr auto;gap:8px;width:100%;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:12px;padding:7px 0;text-align:left;cursor:pointer;color:var(--ink)}
 .cell.off{opacity:.45}
 @media(min-width:601px){.side .m[data-hub]{display:none}.side .sub{display:none}.hub{display:flex}}
@@ -4059,7 +4060,20 @@ function totalDebt(){return DB.debts.reduce(function(s,d){return s+debtBalance(d
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function usageBy(field){var m={};DB.transactions.forEach(function(t){var k=t[field];if(k)m[k]=(m[k]||0)+1;});return m;}
 function monthTxns(m){return DB.transactions.filter(function(t){return monthOf(t.date)===m});}
-function monthPL(m){var i=0,e=0;monthTxns(m).forEach(function(t){if(t.type==='income')i+=t.amt;else if(t.type==='expense')e+=t.amt});return {inc:i,exp:e,net:i-e};}
+/* 💳 v5.62 할부는 산 달에 전액이 아니라 회차가 걸린 달에 그 몫만 센다(로한 12/30 · id 226).
+   🔒 월 손익 · 과목별 합계 · 예산이 모두 이것을 쓴다. 거래는 그대로 두고 화면에서만 나눈다. 「산 것 전부」는 buy */
+function isInst(t){return t.type==='expense'&&instN(t)>1&&txnIsCredit(t);}
+function instMonth(m){var o=[];(DB.transactions||[]).forEach(function(t){if(!isInst(t))return;for(var k=1,n=instN(t);k<=n;k++)if(instCycle(t,k)===m)o.push({t:t,k:k,n:n,a:instAmt(t,k)});});return o;}
+function instAhead(m){var s=0;(DB.transactions||[]).forEach(function(t){if(!isInst(t)||monthOf(t.date)>m)return;for(var k=1,n=instN(t);k<=n;k++)if(instCycle(t,k)>m)s+=instAmt(t,k);});return s;}
+function monthPL(m){var i=0,e=0,nw=0,q=instMonth(m).reduce(function(a,x){return a+x.a;},0);
+  monthTxns(m).forEach(function(t){if(t.type==='income')i+=t.amt;else if(isInst(t))nw+=t.amt;else if(t.type==='expense')e+=t.amt;});
+  return {inc:i,exp:e,inst:q,net:i-e-q,fresh:nw,buy:e+nw};}
+function instModal(m){
+  var L=instMonth(m).sort(function(a,b){return b.a-a.a;}),pl=monthPL(m);
+  openModal('<div class="mtop"><h3>할부 · '+(+m.slice(5))+'월 몫 '+won(pl.inst)+'</h3><span class="x" onclick="closeModal()">×</span></div>'
+    +(L.map(function(x){return '<button class="ccl" data-edit="'+x.t.id+'"><span class="mut">'+x.k+'/'+x.n+'</span><span class="ccn">'+sajuEsc(x.t.memo||x.t.food||x.t.cat||'')+'<br><small class="mut">'+sajuEsc(x.t.cat||'')+' · '+wkMD(x.t.date)+'에 '+comma(x.t.amt)+'원</small></span><span class="cca">'+comma(x.a)+'</span></button>';}).join('')||'<div class="mut">이 달에 걸린 할부가 없다.</div>')
+    +'<div class="mut" style="font-size:12px;margin-top:10px">이 달에 새로 긁은 할부 '+won(pl.fresh)+' · 다음 달부터 남은 할부 '+won(instAhead(m))+'</div>');
+}
 /* ══════ 발생 / 카드결제 두 층 (v1.4) ══════
    두 질문의 답이 다르다. 하나만 보여주면 반드시 헷갈린다.
      Q1 "8월에 뭘 얼마나 샀나"      → 발생 · 거래일 기준 · 435,100
@@ -4295,7 +4309,7 @@ function renderDash(){
 /* v5.36 이 달 한눈에 — 가계부와 같은 숫자(monthPL · catMonth). 과목을 누르면 가계부로 간다 */
 function dashMonth(){
   var m=todayStr().slice(0,7),pl=monthPL(m);
-  return '<h4>이 달 <span class="mut">'+(+m.slice(5))+'월</span></h4>'+uiKpi([{l:'수입',v:signWon(pl.inc),cls:'pos'},{l:'지출',v:signWon(-pl.exp),cls:'neg'},{l:'손익',v:signWon(pl.net),cls:pl.net<0?'neg':'pos'}])+calCatPanel(m,true);
+  return '<h4>이 달 <span class="mut">'+(+m.slice(5))+'월</span></h4>'+uiKpi([{l:'수입',v:signWon(pl.inc),cls:'pos'},{l:'지출',v:signWon(-pl.exp),cls:'neg'},{l:'할부 몫',v:signWon(-pl.inst),cls:pl.inst?'neg':''},{l:'손익',v:signWon(pl.net),cls:pl.net<0?'neg':'pos'}])+calCatPanel(m,true);
 }
 
 /* 좁은 칸용 금액 축약 — 77,500 → 7.8만 · 3,000 → 3천 */
@@ -4392,15 +4406,15 @@ function renderCal(){
     cells+='<div class="cell'+(_pick&&!tx.length?' off':'')+(ds===today?' today':'')+(ds===selDate?' sel':'')+(calView()==='life'?' life':'')+'" data-date="'+ds+'">'+hdr+lines+'</div>';
   }
   var _cash=monthCashPL(m), _md=plMode(), _show=(_md==='cash')?_cash:pl;
-  var _alt=(_md==='cash')?pl.exp:_cash.exp;
+  var _alt=(_md==='cash')?pl.buy:_cash.exp;
   /* 🧭 v4.81 — 💰가계부/🩺생활은 **본문이 다른 화면**이라 L1 · 월·기준은 L2 · 손익은 KPI */
-  var plToggle=uiSeg([{k:'accrual',label:'발생',tip:'거래일 기준 — 이 달에 뭘 얼마나 샀나'},{k:'cash',label:'카드결제',tip:'카드 결제월 기준 — 이 달에 통장에서 얼마 나가나'}],_md,"setPlMode('%')",'plmode','발생=거래일 기준 · 카드결제=카드 결제월 기준');
-  var _tm=todayStr().slice(0,7);
+  var plToggle=uiSeg([{k:'accrual',label:'발생',tip:'거래일 기준 — 할부는 이번 달 몫만 센다'},{k:'cash',label:'카드결제',tip:'카드 결제월 기준 — 이 달에 통장에서 얼마 나가나'}],_md,"setPlMode('%')",'plmode','발생=거래일 기준 · 카드결제=카드 결제월 기준');
+  var _tm=todayStr().slice(0,7),_ah=instAhead(m);
   var _msg=(calView()==='life'
         ? '☀🌙 복약 · 체중 · 식사 — <b>검사일 앞뒤로 뭘 먹었는지</b> 대조하는 화면'
         : (_md==='cash'
-        ? '이 달 <b>통장에서 나가는</b> 돈'+((_show.exp!==_alt)?(' · 이 달에 <b>산</b> 것은 '+won(pl.exp)):'')
-        : '이 달에 <b>산</b> 것'+((_show.exp!==_alt)?(' · 통장에서 <b>나가는</b> 돈은 '+won(_cash.exp)):'')));
+        ? '이 달 <b>통장에서 나가는</b> 돈'+((_show.exp!==_alt)?(' · 이 달에 <b>산</b> 것은 '+won(pl.buy)):'')
+        : '이 달에 <b>산</b> 것 · 할부는 이번 달 몫만'+((_show.exp+_show.inst!==_alt)?(' · 통장에서 <b>나가는</b> 돈은 '+won(_cash.exp)):'')));
   document.getElementById('v-cal').innerHTML=pf('cal',{
       status:'<span class="plmsg">'+_msg+'</span>',
       actions:'<button class="ghost sm" onclick="settleModal()">💳 선결제</button><button class="btn sm" onclick="txnModal(null)">+ 거래</button>',
@@ -4409,7 +4423,9 @@ function renderCal(){
         +(calView()==='money'?plToggle:''),
       kpi:calView()==='money'?[{l:'수입',v:signWon(_show.inc),cls:'pos'},
            {l:'지출'+(_md==='cash'?' · 결제 기준':''),v:signWon(-_show.exp),cls:'neg'},
-           {l:'월 손익',v:signWon(_show.net),cls:(_show.net<0?'neg':'pos')}]:[]})
+           _md==='cash'?null:{l:'할부 몫',v:signWon(-pl.inst),cls:pl.inst?'neg':'',tip:'누르면 어느 물건의 몇 회차인지 보인다',attr:'id="instKpi" role="button" tabindex="0" style="cursor:pointer" onclick="instModal(\''+m+'\')" onkeydown="if(event.key===\'Enter\')this.click()"'},
+           {l:'월 손익',v:signWon(_show.net),cls:(_show.net<0?'neg':'pos')}].filter(Boolean):[]})
+   +(calView()==='money'&&_md!=='cash'&&(pl.fresh||_ah)?'<button class="instln" onclick="instModal(\''+m+'\')">'+(pl.fresh?'이 달에 새로 긁은 할부 '+won(pl.fresh)+' · ':'')+'다음 달부터 남은 할부 '+won(_ah)+'</button>':'')
    +(calView()==='money'?'<div id="payBox"></div>':'')+'<div class="calwrap"><div class="calmain">'
    +'<div class="cal" style="--rows:'+Math.ceil((first+dim)/7)+'">'+cells+'</div></div>'
    +'<div class="calside">'+(calView()==='money'?calCatPanel(m):'')+'<div id="dayPanel"></div></div></div>';
@@ -4600,7 +4616,7 @@ function payUndo(){var L=PAY.undo||[];PAY.undo=null;L.forEach(function(x){PAY.ro
    과목을 누르면 달력에는 그 과목만 남고 아래 칸에 이 달 내역이 선다. */
 var CAL_CAT='',CAL_CATALL=false;
 function calWatch(){return (DB.ui.watchCats&&DB.ui.watchCats.length)?DB.ui.watchCats:['식비','카페','간식/편의점'];}
-function catMonth(m){var s={};monthTxns(m).forEach(function(t){if(t.type==='expense')s[t.cat]=(s[t.cat]||0)+t.amt;});return s;}
+function catMonth(m){var s={};monthTxns(m).forEach(function(t){if(t.type==='expense'&&!isInst(t))s[t.cat]=(s[t.cat]||0)+t.amt;});instMonth(m).forEach(function(x){s[x.t.cat]=(s[x.t.cat]||0)+x.a;});return s;}
 function calCatPanel(m,ro){
   var s=catMonth(m),W=ro?[]:calWatch(),known={};DB.categories.forEach(function(c){known[c.name]=1;});
   var ns=Object.keys(s).filter(function(n){return s[n]>0||W.indexOf(n)>=0;});
@@ -4623,9 +4639,10 @@ function calCatPanel(m,ro){
 function calCatPick(n){CAL_CAT=(CAL_CAT===n)?'':n;renderCal();}
 function calPin(n){var W=calWatch().slice(),i=W.indexOf(n);if(i>=0)W.splice(i,1);else W.push(n);DB.ui.watchCats=W;save();renderCal();}
 function calCatList(m){
-  var L=monthTxns(m).filter(function(t){return t.type==='expense'&&t.cat===CAL_CAT;}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;});
-  document.getElementById('dayPanel').innerHTML='<div class="detail"><div class="dhd"><h4>'+sajuEsc(CAL_CAT)+' <span class="mut">'+L.length+'건 · '+won(L.reduce(function(a,t){return a+t.amt;},0))+'</span></h4><button class="ghost sm" onclick="calCatPick(CAL_CAT)">닫기</button></div>'
-    +(L.map(function(t){return '<button class="ccl" data-edit="'+t.id+'"><span class="mut">'+(+t.date.slice(8))+'일</span><span class="ccn">'+sajuEsc(t.memo||t.food||t.method||'')+'</span><span class="cca">'+comma(t.amt)+'</span></button>';}).join('')||'<div class="mut">이 달에는 없다.</div>')+'</div>';
+  var L=monthTxns(m).filter(function(t){return t.type==='expense'&&t.cat===CAL_CAT&&!isInst(t);}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;}).map(function(t){return {t:t,a:t.amt};});
+  L=instMonth(m).filter(function(x){return x.t.cat===CAL_CAT;}).concat(L);   /* 할부는 이번 달 몫으로 */
+  document.getElementById('dayPanel').innerHTML='<div class="detail"><div class="dhd"><h4>'+sajuEsc(CAL_CAT)+' <span class="mut">'+L.length+'건 · '+won(L.reduce(function(a,x){return a+x.a;},0))+'</span></h4><button class="ghost sm" onclick="calCatPick(CAL_CAT)">닫기</button></div>'
+    +(L.map(function(x){var t=x.t;return '<button class="ccl" data-edit="'+t.id+'"><span class="mut">'+(x.k?x.k+'/'+x.n:(+t.date.slice(8))+'일')+'</span><span class="ccn">'+sajuEsc(t.memo||t.food||t.method||'')+(x.k?' <small class="mut">할부</small>':'')+'</span><span class="cca">'+comma(x.a)+'</span></button>';}).join('')||'<div class="mut">이 달에는 없다.</div>')+'</div>';
 }
 function renderDay(ds){
   selDate=ds;
@@ -5688,10 +5705,8 @@ function budUnfreeze(){
 }
 
 function renderBudget(){
-  var m=budMonth(), actual={}, cnt={};
-  monthTxns(m).forEach(function(t){
-    if(t.type!=='expense')return;
-    actual[t.cat]=(actual[t.cat]||0)+t.amt; cnt[t.cat]=(cnt[t.cat]||0)+1;});
+  var m=budMonth(), actual=catMonth(m), cnt={};
+  monthTxns(m).filter(function(t){return t.type==='expense'&&!isInst(t);}).concat(instMonth(m).map(function(x){return x.t;})).forEach(function(t){cnt[t.cat]=(cnt[t.cat]||0)+1;});
   var _bu=usageBy('cat');
   var fixed=budFixed(m);
   var rowOf=function(c){
@@ -5715,7 +5730,7 @@ function renderBudget(){
   var totBud=inB.reduce(function(s,r){return s+r.bud;},0);   /* 0원 예산은 더해도 0 — 해도 맞는다 */
   var inAct =inB.reduce(function(s,r){return s+r.act;},0);
   var outAct=outB.reduce(function(s,r){return s+r.act;},0);
-  var pl=monthPL(m), tot=pl.exp;
+  var pl=monthPL(m), tot=pl.exp+pl.inst;
   var left=totBud-inAct;                       /* 🔒 '예산 잔여'는 예산 **안** 실적으로만 잰다 */
   /* ⚠️ 옛 화면은 예산 밖 지출까지 빼고 '예산 잔여'라고 불렀다 — 숫자는 맞지만 이름이 거짓이었다.
      예산을 다 지켜도 예산 밖 지출 때문에 '초과'로 뜬다. 그래서 둘을 갈라 놓는다. */
@@ -6217,7 +6232,7 @@ function renderCashflow(){
       status:(_warn.length?_warn.join(' · ')+' · ':'')+'<span class="plmsg">'+_cmsg+'</span>',
       cond:(per==='month'?uiPnav(ymLabel(DB.ui.month),'onclick="pfMonth(-1,\'renderCashflow\')"','onclick="pfMonth(1,\'renderCashflow\')"',{today:'onclick="pfMonth(0,\'renderCashflow\')"',isToday:DB.ui.month===_tm}):'<b class="pn-l">'+perLabel+'</b>')
         +uiSeg([{k:'month',label:'월'},{k:'year',label:'올해'},{k:'all',label:'전체'}],per,"setCfPeriod('%')",'cfper')
-        +uiSeg([{k:'cash',label:'현금',tip:'통장에서 실제 움직인 것'},{k:'accrual',label:'발생',tip:'거래일 기준(가계부와 같은 숫자)'}],_cm,"setCfMode('%')",'plmode'),
+        +uiSeg([{k:'cash',label:'현금',tip:'통장에서 실제 움직인 것'},{k:'accrual',label:'발생',tip:'거래일 기준 — 할부도 산 날에 전액'}],_cm,"setCfMode('%')",'plmode'),
       kpi:[{l:'유입',v:won(tin),cls:'pos'},{l:'유출',v:won(tout),cls:'neg'},{l:'순증',v:signWon(tin-tout),cls:((tin-tout)<0?'neg':'pos')},
            (altOut!==tout?{l:(_cm==='cash'?(per==='month'?'이 달에 산 것':'산 것'):'통장에서 나간 돈'),v:won(altOut)}:null)]})
    +'<div class="sec"><h4>🌊 흐름</h4>'
@@ -18761,7 +18776,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.61';
+var APP_VERSION='5.62';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -18775,6 +18790,7 @@ function footWho(){
    예: 기능 추가 v1.0 → v1.1, 그 뒤 세부 수정 v1.1 → v1.11 → v1.12.
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 var CHANGELOG=[
+  {v:'5.62',date:'2026-12-30',note:'<b>💳 할부는 이번 달 몫만.</b> 월 손익에서 할부를 산 달에 전액 빼지 않고 회차가 걸린 달에 나눠 센다. 수입 · 지출 · 할부 몫 · 손익을 따로 보이고, 과목별 합계와 예산도 같은 숫자를 쓴다. 「할부 몫」을 누르면 물건과 회차가 나온다.'},
   {v:'5.61',date:'2026-12-30',note:'<b>👩‍💼 홍연 페이지.</b> 맨 위에서 홍연이 가장 밀린 것을 숫자로 찌르고, 오늘 할 것 · 답할 것 · 방들의 진행을 한 화면에서 본다. 했다 · 미룸 · 핑계로 답한다.'},
   {v:'5.60',date:'2026-12-30',note:'<b>🔔 선불 지갑 충전 알림.</b> 은행의 충전 알림을 「반영」 한 번으로 이체에 넣는다. 쓴 돈은 결제 알림에서 따로 적는다.'},
   {v:'5.59',date:'2026-12-29',note:'<b>🎯 목표 취소.</b> 그만두기로 한 목표는 목표판에서 빠지고, 기록은 연간 달력과 맨 아래 「취소한 목표」에 남는다. 되돌릴 수 있다.'},

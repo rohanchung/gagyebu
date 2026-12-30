@@ -58,7 +58,7 @@ const FAKE=()=>{
   await p.route('**/*supabase*',r=>r.abort());await p.goto('file://'+file,{timeout:60000});await p.waitForTimeout(1500);await p.evaluate(RICH);return p;};
  const p=await open(1536,760);
  const A=await p.evaluate(()=>{const s=document.querySelector('.side'),v=[...s.querySelectorAll('.m,.hub')].filter(e=>e.offsetHeight);return {n:v.length,all:s.querySelectorAll('.m[data-v]').length,over:s.scrollHeight-s.clientHeight,w:s.offsetWidth};});
- ok('A1 옆 메뉴 9줄 · 화면 23개(v5.44 냉장고) · 스크롤 없음',A.n===9&&A.all===23&&A.over<=0&&A.w<=90,A);
+ ok('A1 옆 메뉴 9줄 · 화면 24개(v5.61 홍연) · 스크롤 없음',A.n===9&&A.all===24&&A.over<=0&&A.w<=90,A);
  await p.click('.side .hub[data-h="money"]');ok('A2 재정을 누르면 가계부',await p.evaluate(()=>navCur())==='cal');
  await p.click('#v-cal .ph-n button:has-text("예산")');ok('A3 제목 줄에서 예산으로 · 묶음은 켜진 채',await p.evaluate(()=>navCur()==='budget'&&document.querySelector('.hub[data-h="money"]').classList.contains('on')));
  await p.evaluate(()=>gotoTab('daily'));await p.click('.side .hub[data-h="money"]');ok('A4 다시 누르면 마지막에 본 화면',await p.evaluate(()=>navCur())==='budget');
@@ -70,7 +70,7 @@ const FAKE=()=>{
  ok('B1 이름과 값이 붙어 있다(20px 안) · 숫자 줄은 화면의 반을 넘지 않는다',K.k.every(x=>x>=0&&x<20)&&K.w<768,K);
  ok('B2 과목 세 칸은 없어졌다 · 한 달이 760 높이에 다 들어온다 · 가로 넘침 없음',!K.wb&&K.bot<=760&&K.ov<=0,K);
  const C=await p.evaluate(()=>{const m=DB.ui.month,s=catMonth(m),r=[...document.querySelectorAll('#v-cal .ccr')].map(e=>({n:e.querySelector('.ccn').textContent,a:+e.querySelector('.cca').textContent.replace(/,/g,''),s:e.querySelector('.ccs').classList.contains('on'),p:e.querySelector('.ccp1').textContent}));
-  return {r,okSum:r.every(x=>x.a===(s[x.n]||0)),okPct:r.every(x=>!budVal(m,x.n)||x.p===Math.round(x.a/budVal(m,x.n)*100)+'%'),tot:document.querySelector('#v-cal .cch .mut').textContent===won(monthPL(m).exp)};});
+  return {r,okSum:r.every(x=>x.a===(s[x.n]||0)),okPct:r.every(x=>!budVal(m,x.n)||x.p===Math.round(x.a/budVal(m,x.n)*100)+'%'),tot:document.querySelector('#v-cal .cch .mut').textContent===won(monthPL(m).exp+monthPL(m).inst)};});
  ok('C1 지켜볼 과목이 위 · 나머지는 많이 쓴 순',C.r.slice(0,3).every(x=>x.s)&&C.r.slice(3).every((x,i,a)=>!x.s&&(!i||a[i-1].a>=x.a)),C.r);
  ok('C2 과목 합 = 그 달 거래 합 · % = 예산 대비 · 합계 = 이 달 지출',C.okSum&&C.okPct&&C.tot,C);
  await p.click('#v-cal .ccb[data-cat="배달"]');

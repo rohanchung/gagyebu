@@ -146,7 +146,7 @@ console.log('\n=== 회차는 순서대로만 확정한다 ===');
 console.log('\n=== 발생 / 카드결제 토글 ===');
 {const {c,p,errs}=await boot(b,ST);
  const r=await p.evaluate(()=>{
-   const acc=monthPL('2026-08').exp, cash8=monthCashPL('2026-08').exp,
+   const acc=monthPL('2026-08').buy, cash8=monthCashPL('2026-08').exp,
          cash9=monthCashPL('2026-09').exp, cash11=monthCashPL('2026-11').exp;
    return {acc,cash8,cash9,cash11};});
  ok(r.acc===438822,'발생(8월) = 그 달 산 것 전부 = 438,822', r.acc);
