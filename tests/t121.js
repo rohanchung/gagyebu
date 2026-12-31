@@ -80,6 +80,16 @@ const FAKE=()=>{
    const s=daySpend(d),m=c.querySelector('.dwg-mn');if(s.length?!m.textContent.includes(comma(s.reduce((a,x)=>a+x.amt,0))):m)out.push(d+' 돈');if(mealHas(d,'a')&&!c.querySelector('.dwg-ml'))out.push(d+' 식사');
    if(d<t&&routinesForDay(d).length&&!doneOf(d).length&&(c.querySelector('.dwmiss')||!/기록 없음/.test(c.textContent)))out.push(d+' 루틴');}return out;});
  ok('E1 주간 기둥: 식사·쓴 돈 · 안 적은 날은 한 줄',!W.length,W);
+ /* v5.68 안 적음과 안 함 — 지난주 하루에 하나만 체크 / 하나는 안 했다고 적음 */
+ const M=await p.evaluate(()=>{const R=DB.routines,C=DB.checks,S=save;save=()=>{};const d=addDays(weekStart(todayStr()),-5);DB.ui.dweek=weekStart(d);
+  DB.routines=['가짜 하나','가짜 둘','가짜 셋'].map((x,i)=>({id:'q'+i,code:'Q'+i,title:x,freq:'daily',start:'2020-01-01',end:'',status:'active',order:i}));
+  const see=c=>{DB.checks={[d]:c};renderDaily();const e=[...document.querySelectorAll('.dwc')].find(x=>x.querySelector('.dvh').dataset.gcal===d);return {x:[...e.querySelectorAll('.dwmiss')].map(q=>q.textContent).join('|'),un:(e.querySelector('.dwun')||{}).textContent||'',t:e.textContent,log:tlPanel(d)};};
+  const due=['Q0','Q1','Q2'],o={part:see({due,done:['Q0'],miss:{}}),no:see({due,done:['Q0'],miss:{Q1:{tag:'안 함',memo:''}}}),memo:see({due,done:[],miss:{Q1:{tag:'',memo:'가짜 이유'}}}),all:see({due,done:due,miss:{}}),none:see({due,done:[],miss:{}})};
+  DB.routines=R;DB.checks=C;DB.ui.dweek=weekStart(todayStr());save=S;renderDaily();return o;});
+ ok('G1 하나만 체크한 날 — 나머지는 ✗ 가 아니라 「2개 안 적음」',!M.part.x&&M.part.un==='2개 안 적음'&&/1개 완료/.test(M.part.t)&&!/안 한 루틴|못 한/.test(M.part.log),M.part.t);
+ ok('G2 안 했다고 적은 것만 ✗',/가짜 둘/.test(M.no.x)&&!/셋/.test(M.no.x)&&M.no.un==='1개 안 적음'&&/안 한 루틴/.test(M.no.log)&&!/가짜 셋/.test(M.no.log),M.no.t);
+ ok('G3 이유만 적은 것도 안 한 것',/가짜 둘/.test(M.memo.x)&&!/기록 없음/.test(M.memo.t),M.memo.t);
+ ok('G4 다 하면 완전달성 · 하나도 없으면 기록 없음',/완전달성/.test(M.all.t)&&!M.all.un&&/기록 없음/.test(M.none.t)&&!M.none.x,[M.all.t,M.none.t]);
  ok('Z 오류 없음',!p.errs.length,p.errs);
  for(const [w,h] of [[390,844],[854,1280],[1000,760],[1280,720]]){const q=await open(w,h);const r=await q.evaluate(()=>({ov:document.documentElement.scrollWidth-innerWidth,one:document.querySelectorAll('#tdcard').length,side:!!document.querySelector('.tdside'),low:innerWidth<600?[...document.querySelectorAll('#tdcard button,#tdcard input')].filter(e=>e.offsetParent&&!e.matches('.tdck')&&e.getBoundingClientRect().height<43.5).length:0}));
   ok('F '+w+' 하나만 · 안 넘침 · 폰 단추 44px',r.ov<=0&&r.one===1&&r.side===(w>=1200)&&!r.low,r);ok('F '+w+' 오류 없음',!q.errs.length,q.errs);}

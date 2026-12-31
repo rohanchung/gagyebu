@@ -12305,7 +12305,8 @@ function hlTap(b){var e=b.closest('.hlc').querySelector('.hlsay');if(e)e.textCon
 /* 🔒 평균은 값이 있는 날 모두(오늘 제외), 3일 이상일 때만(외과 id 243) */
 function hlMove(){
   var t=todayStr(),S=hlOf('steps'),a=S.filter(function(x){return x.day<t;}),cut=function(x,y){return a.filter(function(r){return r.day>=addDays(t,-x)&&r.day<=addDays(t,-y);});},A=cut(7,1),B=cut(14,8),o=[];
-  [['어깨',function(r){return /어깨/.test(r.title||'')||r.code==='B1';}],['근력',function(r){return /근력/.test(r.title||'');}]].forEach(function(q){var w=null,L=(DB.routines||[]).filter(function(x){return x.status!=='retired'&&q[1](x);});
+  [['어깨',function(r){return /어깨/.test(r.title||'')||r.code==='B1';}],['근력',function(r){return /근력/.test(r.title||'');}]].forEach(function(q){var w=null,L=(DB.routines||[]).filter(function(x){return x.status!=='retired'&&!(x.end&&x.end<t)&&q[1](x);});   /* 끝난 루틴의 0/2 를 되살리지 않는다 */
+
     L.sort(function(x,y){return (x.code==='B1')-(y.code==='B1');}).some(function(r){return (w=hlWeek(r));});if(!w)return;   /* 새 어깨 루틴이 열리면 그것을 먼저 본다 */
     var min=q[0]==='근력'?hlOf('move').filter(function(x){return x.day>=addDays(t,-((dowOf(t)+6)%7));}).reduce(function(s,x){return s+((x.x.l||[]).filter(function(e){return /strength|weight/.test(e.n||'');}).reduce(function(p,e){return p+(+e.m||0);},0));},0):0;
     o.push('<div class="hlr"><span>'+q[0]+'</span><b>이번 주 '+w[0]+'/'+w[1]+'</b>'+(min?'<small>'+min+'분</small>':'')+'</div>');});
@@ -16569,7 +16570,7 @@ function missRows(ds){
   for(var i=0;i<due.length;i++){
     var c=due[i]; if(done.indexOf(c)>=0)continue;
     var r=routineByCode(c), m=ms[c];
-    out.push({code:c,title:(r&&r.title)||c,tag:(m&&m.tag)||''});
+    out.push({code:c,title:(r&&r.title)||c,tag:(m&&m.tag)||'',no:!!m});   /* 🔒 v5.68 no = 안 했다고 적은 것. 나머지는 「안 적음」이지 「못 함」이 아니다(내과·외과) */
   }
   return out;
 }
@@ -17263,10 +17264,11 @@ function dvDayList(ds){
   if(rs.length){
     if(fut)rh='<div class="dwi mut">'+rs.length+'개 예정</div>';
     else if(ds===t)rh=rs.map(function(rr){return dvRow(ds,'rt',rr.code,checkGet(ds,rr.code),mdEsc(rr.title),'');}).join('');
-    else if(!doneOf(ds).length&&!missRows(ds).some(function(m){return m.tag;}))rh='<div class="dwi mut" onclick="dayOpenTab(\''+ds+'\',\'routine\')">기록 없음</div>';   /* v5.37 — 하나도 안 적은 날을 ✗ 일곱 줄로 채우지 않는다 */
-    else{var mr=missRows(ds), dn=doneOf(ds);
+    else if(!doneOf(ds).length&&!missRows(ds).some(function(m){return m.no;}))rh='<div class="dwi mut" onclick="dayOpenTab(\''+ds+'\',\'routine\')">기록 없음</div>';   /* v5.37 — 하나도 안 적은 날을 ✗ 일곱 줄로 채우지 않는다 */
+    else{var ma=missRows(ds), mr=ma.filter(function(m){return m.no;}), un=ma.length-mr.length, dn=doneOf(ds);
       rh=mr.map(function(m){return '<div class="dwi dwmiss" onclick="dayOpenTab(\''+ds+'\',\'routine\')">✗ '+mdEsc(m.title)+(m.tag?' <b>'+mdEsc(m.tag)+'</b>':'')+'</div>';}).join('')
-        +(dn.length?'<div class="dwi dwdone">✓ '+(mr.length?dn.length+'개 완료':'완전달성')+'</div>':'');}
+        +(dn.length?'<div class="dwi dwdone">✓ '+(ma.length?dn.length+'개 완료':'완전달성')+'</div>':'')
+        +(un?'<div class="dwi mut dwun" title="'+sajuEsc(ma.filter(function(m){return !m.no;}).map(function(m){return m.title;}).join(', '))+'" onclick="dayOpenTab(\''+ds+'\',\'routine\')">'+un+'개 안 적음</div>':'');}
   }
   h+=dvGrp('rt','루틴',rh);
   var sl=fut?'':dvStudyLine(ds);
@@ -17497,10 +17499,10 @@ function renderDaily(){
     +'<span class="rsort'+(_gm==='order'?' on':'')+'" onclick="setRtGroupMode(\'order\')" title="루틴 설계의 ▲▼ 순서 그대로">↕ 순서대로</span>'
     +'<span class="rsort'+(_gm==='goal'?' on':'')+'" onclick="setRtGroupMode(\'goal\')" title="목표별로 묶어서 — 순서는 그룹째 움직인다">🎯 목표별</span>'
     +'</div>'):'';
-  var nMiss=missRows(d).length;
+  var nMiss=missRows(d).filter(function(m){return m.no;}).length;
   var fut=dayFut(d);
   var routinePane=(fut?'<div class="dfutnote">🔮 아직 오지 않은 날 — 이 날 걸릴 루틴이다. 체크는 그 날에 한다.</div>':'')+sortBar+tasks
-   +(nMiss&&!fut?('<div class="tlnudge" data-dtab="log">⏳ 못 한 게 '+nMiss+'개다 — <b>그 시간에 뭘 했는지</b> 적어라</div>'):'')
+   +(nMiss&&!fut?('<div class="tlnudge" data-dtab="log">⏳ 안 한 게 '+nMiss+'개다 — <b>그 시간에 뭘 했는지</b> 적어라</div>'):'')
    +'<div style="margin-top:10px"><button class="ghost sm" onclick="gotoTab(\'goal\')">⚙ 루틴 설계</button>'
    +' <span class="mut" id="rwHistBtn" style="font-size:12px;margin-left:8px;cursor:pointer">🎁 사용 '+usedCards().length+'건</span></div>';
 
@@ -17618,8 +17620,8 @@ function tlPanel(ds){
   var bars=TL_TAGS.filter(function(x){return sum[x.k];})
     .sort(function(a,b){return sum[b.k]-sum[a.k];})
     .map(function(x){return '<span class="tlsum"><i style="background:'+x.c+'"></i>'+x.label+' <b>'+hrs(sum[x.k])+'</b></span>';}).join('');
-  var miss=missRows(ds);
-  var missBox=miss.length?('<div class="tlmiss"><b>못 한 루틴</b> '
+  var miss=missRows(ds).filter(function(m){return m.no;});
+  var missBox=miss.length?('<div class="tlmiss"><b>안 한 루틴</b> '
     +miss.map(function(m){return '<span class="chip check">'+sajuEsc(m.title)+(m.tag?' · '+sajuEsc(m.tag):'')+'</span>';}).join('')
     +'<div class="mut" style="font-size:12px;margin-top:5px">그 시간에 실제로 뭘 했는지 적어라. 그게 반성의 재료다.</div></div>'):'';
   return '<div class="mut tlstat">기록 <b>'+hrs(used)+'</b> · 미기록 <b>'+hrs(TL_N-used)+'</b></div>'
@@ -18789,7 +18791,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.67';
+var APP_VERSION='5.68';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -18803,6 +18805,7 @@ function footWho(){
    예: 기능 추가 v1.0 → v1.1, 그 뒤 세부 수정 v1.1 → v1.11 → v1.12.
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 var CHANGELOG=[
+  {v:'5.68',date:'2026-12-31',note:'<b>✍️ 루틴 「안 적음」과 「안 함」을 가른다.</b> 하나만 체크한 날에 나머지가 ✗로 뜨지 않고 「n개 안 적음」으로 보인다. ✗는 안 했다고 적은 것에만 붙는다. 끝난 루틴은 이번 주 횟수에 나오지 않는다.'},
   {v:'5.67',date:'2026-12-31',note:'<b>🛌 루틴에 쉬는 날.</b> 루틴 수정에서 날짜를 고르면 그날은 뜨지 않고 달성률에서도 빠진다.'},
   {v:'5.66',date:'2026-12-31',note:'<b>🔔 폰에서 처리한 결제를 PC 가 다시 묻지 않는다.</b> 거래를 다 받은 뒤에 창을 띄우고, 「나중에」로 닫은 것은 모든 기기에서 다시 띄우지 않는다. 피검사 표의 약 용량은 숨김이 기본이다.'},
   {v:'5.65',date:'2026-12-30',note:'<b>⌚ 하루 걸음은 밴드와 폰 중 큰 값.</b> 밴드는 외출할 때만 차므로 밴드가 없는 날도 폰 값으로 평균에 넣는다. 「덜 참」과 밴드 끊김 알림, 심박 칸은 없앴다.'},
