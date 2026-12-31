@@ -15,11 +15,15 @@ export function isAd(t: string) {
 }
 /* 환율·시세 — 소수점이 있는 원 금액은 거래가 아니다 */
 export function isQuote(t: string) { return /\d\.\d+\s*원/.test(t) && !DEAL.test(t); }
+/* 혜택 안내문(「무이자할부 적용 · 혜택내역 안내」) — 이미 온 승인을 다시 설명하는 글이다. 유의 사항의 「결제 취소 등의 사유로」가 취소로 읽혔다(12/31).
+   🔒 유의 사항을 뺀 나머지에 승인 · 취소 · 입출금 말이 있으면 진짜 거래로 보고 남긴다 */
+const FINE = /\n\s*[■※▶][^\n]*(꼭\s*확인|유의\s*사항)[\s\S]*$/;
+export function isNotice(t: string) { const b = t.replace(/\r/g, '').replace(FINE, ''); return /혜택\s*내역|무이자\s*할부\s*(적용|혜택)/.test(b) && !/승인|취소|환불|입금|출금|이체/.test(b); }
 export function isOtp(t: string) { return OTP.test(t); }
 
 const num = (s: string) => Number(s.replace(/,/g, ''));
 export function parse(title: string, text: string) {
-  const all = (title + '\n' + text).replace(/\r/g, '');
+  const all = (title + '\n' + text).replace(/\r/g, '').replace(FINE, '');
   const out: Record<string, unknown> = { amount: null, currency: 'KRW', kind: null, merchant: null, method: null, inst: null };
   /* 잔액·누적·한도 금액을 먼저 지운다 — 결제 금액으로 잘못 읽는 일을 막는다 */
   const body = all.replace(SAVE, ' ').replace(/(잔액|누적|한도|잔여|이용가능|포인트|적립)[^\d\n]{0,8}[\d,]+\s*원?/g, ' ');
@@ -33,7 +37,7 @@ export function parse(title: string, text: string) {
   const me = all.match(/([가-힣A-Za-z]*(?:카드|뱅크|은행|페이|통장)[가-힣A-Za-z]*)\s*(?:\(?\*?(\d{4})\)?)?/); if (me) out.method = me[1] + (me[2] ? ' ' + me[2] : '');
   /* 가맹점 — 아는 낱말을 다 지우고 남는 조각 중 마지막 것 */
   const left = (text.trim() ? body.split('\n').slice(1).join('\n') : body)
-    .replace(/\[[^\]]*\]/g, '\n').replace(/(이번\s*달\s*)?이용\s*내역\s*(조회|보기)/g, '\n').replace(/(USD|JPY|EUR|GBP|CNY|HKD|TWD|THB|VND|US\$|\$|¥|€)\s*[\d,.]+/g, '\n').replace(/[\d,]+\s*원/g, '\n')
+    .replace(/무이자\s*할부\s*(적용|혜택)[^\n]*/g, '\n').replace(/\[[^\]]*\]/g, '\n').replace(/(이번\s*달\s*)?이용\s*내역\s*(조회|보기)/g, '\n').replace(/(USD|JPY|EUR|GBP|CNY|HKD|TWD|THB|VND|US\$|\$|¥|€)\s*[\d,.]+/g, '\n').replace(/[\d,]+\s*원/g, '\n')
     .replace(/\d{2,4}[\/.\-]\d{1,2}([\/.\-]\d{1,2})?/g, '\n').replace(/\d{1,2}:\d{2}(:\d{2})?/g, '\n').replace(/\d{1,2}\s*개월|일시불|할부/g, '\n')
     .replace(/[가-힣]\*[가-힣]?님?|[가-힣]{2,4}님/g, '\n').replace(/[가-힣A-Za-z]*(카드|뱅크|은행|통장)[가-힣A-Za-z]*\s*(\(?\*?\d{4}\)?)?/g, '\n')
     .replace(/(해외)?\s*(승인|결제|사용|출금|입금|이체)\s*(취소|완료)?(되었습니다|됐어요|했어요|했습니다|\.)*|취소|환불|잔액|누적/g, '\n')
@@ -72,6 +76,7 @@ export async function handle(req: Request, token: string, put: (r: Row) => Promi
   if (isOtp(all)) return drop('otp');
   if (isAd(all)) return drop('ad');
   if (isQuote(all)) return drop('quote');
+  if (isNotice(all)) return drop('notice');
   const p = parse(title, text);
   if (p.amount == null && !p.kind) return drop('not-pay');
   const at = Number(g('at')) * (Number(g('at')) < 1e11 ? 1000 : 1);   /* 초·밀리초 둘 다 */

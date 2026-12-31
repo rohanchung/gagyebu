@@ -99,7 +99,7 @@ async function boot(st){
   /* 🔒 단위가 다르면 비교하지 않는다 */
   const p2=await p.evaluate(()=>medCellHtml('pm',2));
   ok('B6 100mg → 1정 은 비교 안 함',p2.indexOf('medup')<0&&p2.indexOf('meddn')<0,p2);
-  ok('B7 이름·용량이 분리 렌더',c1.indexOf('medn')>=0&&c1.indexOf('medd')>=0);
+  ok('B7 이름·용량이 분리 렌더',await p.evaluate(()=>{setMedDose(true);const c=medCellHtml('am',1);return c.indexOf('medn')>=0&&c.indexOf('medd"')>=0;}));
   /* 🔒 저장 구조 불변 */
   const raw=await p.evaluate(()=>DB.health.labMeds[1].am);
   ok('B8 저장은 문자열 배열 그대로',Array.isArray(raw)&&typeof raw[0]==='string'&&raw[0]==='엔트레스토 100mg',JSON.stringify(raw));
@@ -241,7 +241,7 @@ async function boot(st){
   const ws=await p.$eval('.medcell',e=>getComputedStyle(e).whiteSpace);
   ok('K1 줄바꿈 금지',ws==='nowrap',ws);
   ok('K2 max-width 제거',(await p.$eval('.medcell',e=>e.style.maxWidth))==='');
-  ok('K3 기본은 용량 켬',(await p.evaluate(()=>medDoseOn()))===true);
+  ok('K3 기본은 숨김',(await p.evaluate(()=>medDoseOn()))===false&&(await p.$eval('.medcell',e=>e.textContent)).indexOf('mg')<0);await p.evaluate(()=>setMedDose(true));await p.waitForTimeout(300);
   ok('K4 용량이 보인다',(await p.$eval('.medcell',e=>e.textContent)).indexOf('mg')>=0);
   ok('K5 툴팁에 이름+용량',(await p.$eval('.medw',e=>e.getAttribute('title'))).indexOf('mg')>=0);
   await p.evaluate(()=>setMedDose(false));await p.waitForTimeout(500);
@@ -249,7 +249,7 @@ async function boot(st){
   ok('K7 꺼도 툴팁엔 남는다',(await p.$eval('.medw',e=>e.getAttribute('title'))).indexOf('mg')>=0);
   /* 🔒 ▲▼ 는 끄지 않는다 */
   ok('K8 꺼도 증감 표시는 유지',(await p.$$('.medup,.meddn,.mednew')).length>0);
-  ok('K9 상태 저장',(await p.evaluate(()=>DB.ui.medDose))===false);
+  ok('K9 상태 저장',(await p.evaluate(()=>DB.ui.medShow))===false);
   ok('K10 콘솔 에러 0',errs.length===0,errs.join('|'));
   await b.close();
  }

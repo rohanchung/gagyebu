@@ -30,6 +30,10 @@ const path=require('path'),{pathToFileURL}=require('url');let n=0,bad=0;const ok
   const d=await handle(new Request('http://x/',{method:'POST',headers:{'x-pay-token':T},body:new URLSearchParams(base)}),T,async()=>'dup',APPS,NOW);console.log=L0;
   ok('F1 까닭대로 버린다',R.join()==='quote,ad,not-pay,otp,ad'&&k2===k,R);ok('F2 결제 문장은 광고 말이 섞여도 남고 금액은 적립이 아니라 결제',S.length===k+2&&S.slice(k).every(x=>x.amount===4300&&x.kind==='승인'),S.slice(k));
   ok('F3 버린 까닭이 기록에 남는다',lg.length===6&&/^skip quote: /.test(lg[0])&&/^skip dup: /.test(lg[5])&&/금액 있음 · 거래말 없음/.test(lg[4]),lg);ok('F4 기록에 문장 · 금액 · 인증번호가 없다',!/812|445566|5,555|쿠폰|새로워|내렸/.test(lg.join()),lg);S.length=k;}
+ /* 12/31 — 혜택 안내문의 유의 사항이 취소로 읽혔다 */
+ {const k=S.length,N='무이자할부 적용! 받은 혜택을 확인해 보세요.\r\n\r\n■ 혜택내용\r\n- 이용처: 가짜약방\r\n- 결제금액: 45,600원\r\n- 무이자할부: 3개월\r\n\r\n■ 꼭 확인하세요\r\n• 결제 취소 등의 사유로 혜택이 달라질 수 있습니다.';
+  r=await send({...base,title:'[가짜카드] 무이자할부 혜택내역 안내',text:N});ok('G1 혜택 안내문은 버린다',S.length===k&&r.b.skip==='notice',r);
+  for(const [b,kd] of [['가짜카드 승인취소 45,600원 01/06 12:40 가짜약방\n무이자할부 적용 취소','취소'],['가짜카드 승인 45,600원 3개월 01/06 12:40 가짜약방\n무이자할부 적용\n■ 꼭 확인하세요\n결제 취소 시 달라집니다','승인']]){r=await send({...base,text:b});const g=S.pop();ok('G2 진짜 거래는 남는다 · '+kd,S.length===k&&g&&g.kind===kd&&g.amount===45600&&g.merchant==='가짜약방',g);}r=await send({...base,text:'결제 내역을 꼭 확인하세요\n가짜카드 승인 7,700원 01/06 12:40 가짜약방'});const g3=S.pop();ok('G3 확인하라는 말 뒤의 결제는 자르지 않는다',g3&&g3.amount===7700&&g3.kind==='승인',g3);S.length=k;}
  r=await send(base,{'x-pay-token':'wrong'});ok('C1 토큰이 틀리면 401',r.s===401&&S.length===1,r);r=await send(base,{});ok('C2 토큰이 없으면 401',r.s===401,r);
  const e=await handle(new Request('http://x/',{method:'POST',headers:{'x-pay-token':''},body:'app=x'}),'',put,APPS);ok('C3 서버에 토큰이 없으면 아무것도 안 받는다',e.status===503&&S.length===1,e.status);
  const q=await handle(new Request('http://x/'),T,put,APPS);ok('C4 보내기만 받는다',q.status===405,q.status);

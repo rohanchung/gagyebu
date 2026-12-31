@@ -115,8 +115,19 @@ const OUT=process.argv[3];
   await bt('나중에');await p.evaluate(()=>gotoTab('cal'));await p.waitForTimeout(400);await pop();ok(W+' G14 나중에로 닫으면 다시 안 뜬다',!(await box())&&(await row('외화점').count())===1);
   await p.evaluate(()=>__P.push(Object.assign({},__P[0],{id:300,merchant:'새 결제',amount:7100,status:'대기',tx_id:null,phone_at:new Date('2027-01-06T17:00:00+09:00').toISOString()})));await pop();ok(W+' G15 새 결제가 오면 뜬다',/2건 남음/.test(await box()));
   await p.evaluate(()=>closeModal());await p.locator('.pbx header .btn').click();ok(W+' G16 단추로 다시 연다',/2건 남음/.test(await box()));const small=await p.evaluate(()=>Math.min(...[...document.querySelectorAll('#payStepBox button')].map(e=>e.offsetHeight)));ok(W+' G17 폰 단추 44px',W>600||small>=44,small);await bt('무시');await bt('무시');ok(W+' G18 다 하면 닫힌다',await p.evaluate(()=>!ov.classList.contains('on')&&!PAY.q));
+  /* J — 폰에서 처리한 것을 PC 가 다시 묻지 않는다(12/31) */
+  {const z=(id,o)=>p.evaluate(([i,o])=>__P.push(Object.assign({id:i,phone_at:new Date('2027-01-06T16:00:00+09:00').toISOString(),app:'가짜체크앱',raw_title:'가짜체크앱',raw_text:'폰',amount:5100,currency:'KRW',kind:'승인',merchant:'폰에서 넣은 곳',method:null,inst:null,status:'반영',tx_id:'ph'+i,pair_id:null,grp:null,done_at:new Date('2027-01-06T17:00:00+09:00').toISOString()},o||{})),[id,o]),old=new Date('2027-01-06T17:00:00+09:00').toISOString();
+   await p.evaluate(()=>{closeModal();__P.length=0;PAY.hold={};});await p.waitForTimeout(1800);await z(401);
+   /* 거래는 서버에만 있다 — 이 기기는 아직 못 받았다 */
+   await p.evaluate(()=>{const r=__S.kv.transactions;__S.kv.transactions={data:r.data.concat([{id:'ph401',type:'expense',date:'2027-01-06',amt:5100,cat:'교통비',method:'가짜체크'}]),rev:r.rev+1,at:new Date().toISOString()};});
+   await pop();await p.waitForTimeout(300);ok(W+' J1 거래가 늦게 와도 다시 묻지 않는다',!(await box())&&await p.evaluate(()=>DB.transactions.some(t=>t.id==='ph401')&&!payList().length),await box());
+   await z(402,{done_at:await p.evaluate(()=>new Date().toISOString())});await pop();await p.waitForTimeout(200);ok(W+' J2 막 넣은 것은 거래가 올 때까지 기다린다',!(await box()));
+   await z(403,{done_at:old});await pop();await p.waitForTimeout(200);ok(W+' J3 정말 없으면 알린다',/반영했던 거래가 가계부에 없다/.test(await box())&&/1건 남음/.test(await box()),await box());
+   await bt('나중에');await p.waitForTimeout(1500);ok(W+' J4 「나중에」가 서버로 간다',await p.evaluate(()=>!!((__S.kv.pref.data||{}).payHold||{})[403]),await p.evaluate(()=>__S.kv.pref.data));
+   await p.evaluate(()=>{PAY.hold={};});await pop();ok(W+' J5 다른 기기에서도 안 뜬다 · 목록에는 있다',!(await box())&&await p.evaluate(()=>payList().length===1));
+   await z(404,{status:'대기',tx_id:null,done_at:null,merchant:'새로 온 곳'});await pop();ok(W+' J6 새 결제는 뜬다',/2건 남음/.test(await box()));await p.evaluate(()=>closeModal());}
   /* I — 늘 하던 결제는 지난번 그대로 */
-  await p.evaluate(()=>{__P.length=0;PAY.hist=null;PAY.hold={};PAY.undo=null;DB.categories.push({id:'간식',name:'가짜간식류',type:'expense',isFood:true});
+  await p.evaluate(()=>{__P.length=0;PAY.hist=null;PAY.hold={};DB.ui.payHold={};PAY.undo=null;DB.categories.push({id:'간식',name:'가짜간식류',type:'expense',isFood:true});
    const X=(id,date,amt,o)=>DB.transactions.push(Object.assign({id,type:'expense',scope:'personal',date,amt,cat:'가짜간식류',method:'이체',acct:'m2',card:false,memo:''},o));
    X('h1','2026-12-20',2948.5-.5+3,{food:'가짜빵 15알',slot:'s'});X('h2','2026-12-21',4700,{food:'가짜면',slot:'l',method:'가짜체크',acct:undefined});X('h3','2026-12-22',5813,{cat:'교통비',memo:'가짜 추정 (대사)'});X('h4','2026-12-23',6911,{food:'가'});X('h5','2026-12-24',6911,{food:'나'});X('h6','2026-12-25',9000,{cat:'교통비',memo:'가짜 적요',method:'가짜체크',acct:undefined});
    let i=400;const a=(at,app,kind,m,amt,o)=>__P.push(Object.assign({id:++i,phone_at:new Date('2027-01-06T'+at+':00+09:00').toISOString(),app,raw_title:'가짜',raw_text:m,amount:amt,currency:'KRW',kind,merchant:m,method:null,inst:null,status:'대기',tx_id:null,pair_id:null,grp:null},o||{}));
