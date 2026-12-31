@@ -107,6 +107,7 @@ console.log('\n=== ③ 카드결제는 지출 루트가 아니다 ===');
    settleModal('c1|2026-08');
    doSettle();
    const st=DB.transactions.filter(x=>x.type==='settle')[0];
+   DB.ui.month='2026-08';   /* v5.70 켜면 이 달로 온다 */
    const g=cfBuildSankey(cfTxns('month'));
    const ks=Object.keys(g.K).sort();
    return {mix:st.catMix, amt:st.amt, keys:ks,

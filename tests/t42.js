@@ -267,6 +267,7 @@ async function boot(st){
   const t=await p.evaluate(()=>stWeekTally('2026-09-09'));
   ok('I8 주간 총량은 backlog 제외',t.n===5&&t.done===1,JSON.stringify(t));
   ok('I9 주간 분 합계',t.mins===65,String(t.mins));
+  await p.evaluate(()=>setGoalDate('2026-09-09'));   /* v5.70 메뉴를 누르면 오늘이라 다시 고른다 */
   const txt=await p.$eval('#v-daily',e=>e.textContent);
   ok('I10 탭 진입점 노출',txt.indexOf('🎓 학습')>=0||txt.indexOf('학습')>=0);
   ok('I11 밀린 것 문구',txt.indexOf('밀린 것 1건')>=0,txt.slice(0,300));

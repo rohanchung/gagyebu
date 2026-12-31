@@ -16894,6 +16894,27 @@ function dailyGo(k){
   if(k==='hj'){DB.ui=DB.ui||{};DB.ui.stView='hj';DB.ui.hjTab='home';DB.ui.hjSub='';kvUiWrite();return gotoTab('study');}
   if(k==='list'){DB.ui=DB.ui||{};DB.ui.stView='n4';DB.ui.studyTab='list';save();return gotoTab('study');}
 }
+/* 📅 v5.70 — 로한: 「항상 누르는 순간 그 당일로 보여지게 해줘」. 고른 날·주·달·해는 그 화면에 있는 동안만 산다.
+   메뉴를 누를 때 · 앱을 켤 때 · 날이 바뀐 뒤 돌아왔을 때 모두 여기 한 곳에서 오늘로 되돌린다.
+   🔒 날짜를 기억하는 자리를 새로 만들면 여기에 넣는다. 보기 방식(주/월 · 생활/가계부)은 날짜가 아니라 그대로 둔다
+   🔒 뒤로가기와 「그 날로 가기」(calGoDay)는 되돌리지 않는다 */
+var NAV_KEEP=false, DAY_AT=todayStr();
+function dayReset(){
+  var t=todayStr(),u=DB.ui=DB.ui||{}; DAY_AT=t;
+  u.goalDate=t;u.goalMonth=t.slice(0,7);u.dweek=weekStart(t);u.tlPick=null;   /* 펼친 하루 표는 닫지 않는다 — 오늘 것으로 바뀔 뿐 */
+  u.month=t.slice(0,7);selDate=t;CAL_CAT='';
+  ['sjSel','sjM','sjD','sjSub','sajuTab','tjYear','goalYear','stCalYM','wkWeek','agYm','agPhase'].forEach(function(k){delete u[k];});
+  SJ.unit='day';SJ.py=null;ST_CAL_SEL=null;
+  if(AG.ym||AG.phase){AG.ym=null;AG.phase=null;AG.facts=null;}
+  kvUiWrite();
+}
+/* 켜 둔 채 날을 넘긴 기기 — 쓰던 창·드릴이 있으면 건드리지 않고 다음 기회로 미룬다 */
+function dayRoll(){
+  if(!DB||!USER||document.hidden||DAY_AT===todayStr()||ov.classList.contains('on')||stDrilling())return;
+  var a=document.activeElement; if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value)return;
+  dayReset(); var v=navCur(); if(v!=='study'&&VIEW_RENDER[v])VIEW_RENDER[v]();
+}
+document.addEventListener('visibilitychange',dayRoll);window.addEventListener('focus',dayRoll);
 function gotoTab(v){var m=document.querySelector('.side .m[data-v="'+v+'"]');if(m)m.click();}
 function dailyTab(){var t=(DB.ui&&DB.ui.dailyTab);if(t==='study'&&!stToolsOn())t='';return (t==='log'||t==='meal'||t==='study'||t==='work')?t:'routine';}
 /* ══ 📅 v4.97 서랍 — 달력이 주인, 그 날 표는 날짜를 누르면 나온다(work-design.md §4-0 · 수정 1) ══
@@ -17454,7 +17475,7 @@ function tdMoney(t){
 }
 /* 오른쪽 칸 = 평소엔 「오늘」, 날짜를 누르면 그 날 표. 폭이 같아서 달력이 흔들리지 않는다 */
 function tdSide(){return dvW()==='l';}
-function calGoDay(ds){DB.ui.calView='money';CAL_CAT='';DB.ui.month=ds.slice(0,7);selDate=ds;gotoTab('cal');}
+function calGoDay(ds){DB.ui.calView='money';CAL_CAT='';DB.ui.month=ds.slice(0,7);selDate=ds;NAV_KEEP=true;try{gotoTab('cal');}finally{NAV_KEEP=false;}}
 function tdCard(t){
   var a=tdItems(t), ev=calOn(t).filter(function(e){return e.all_day;}).map(function(e){return calLabel(e);}).concat(calTimed(t).map(function(g){return (g.hm?g.hm+' ':'')+g.label+(g.n>1?' ×'+g.n:'');}));
   return '<div class="tdc" id="tdcard"><h4 class="tdh">'+(+t.slice(5,7))+'월 '+(+t.slice(8))+'일 '+DOW_KO[dowOf(t)]+'요일</h4><div class="tdl">'+(a.pick.length?a.pick.map(function(x){
@@ -18916,7 +18937,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.69';
+var APP_VERSION='5.70';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -18930,6 +18951,7 @@ function footWho(){
    예: 기능 추가 v1.0 → v1.1, 그 뒤 세부 수정 v1.1 → v1.11 → v1.12.
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 var CHANGELOG=[
+  {v:'5.70',date:'2026-12-31',note:'<b>📅 메뉴를 누르면 늘 오늘.</b> 가계부·사주·데일리·업무·예산·학습 달력·아고라가 지난번에 보던 날짜를 기억하지 않는다. 뒤로가기로 돌아올 때만 보던 자리가 남는다.'},
   {v:'5.69',date:'2026-12-31',note:'<b>📷 일지에 사진.</b> 기록 창에서 사진을 고르거나 캡처를 Ctrl+V 로 붙인다(한 기록에 10장). 카드의 사진을 누르면 크게 보인다. 사진은 줄여서 올리고 위치 정보는 남기지 않는다.'},
   {v:'5.68',date:'2026-12-31',note:'<b>✍️ 루틴 「안 적음」과 「안 함」을 가른다.</b> 하나만 체크한 날에 나머지가 ✗로 뜨지 않고 「n개 안 적음」으로 보인다. ✗는 안 했다고 적은 것에만 붙는다. 끝난 루틴은 이번 주 횟수에 나오지 않는다.'},
   {v:'5.67',date:'2026-12-31',note:'<b>🛌 루틴에 쉬는 날.</b> 루틴 수정에서 날짜를 고르면 그날은 뜨지 않고 달성률에서도 빠진다.'},
@@ -21979,6 +22001,7 @@ window.addEventListener('popstate',function(e){
 });
 for(var i=0;i<navs.length;i++)(function(m){m.addEventListener('click',function(){
   var _prev=navCur();
+  if(!NAV_POP&&!NAV_KEEP&&DB)dayReset();
   if(!NAV_POP&&_prev!==m.dataset.v){try{history.pushState({rb:m.dataset.v},'');}catch(e){}}
   var all=document.querySelectorAll('.side .m');for(var j=0;j<all.length;j++)all[j].classList.remove('on');m.classList.add('on');
   var vs=document.querySelectorAll('.view');for(var j=0;j<vs.length;j++)vs[j].classList.remove('on');
@@ -22171,7 +22194,7 @@ function enter(){
     syncSetBase(d);
     DB=migrateDB(d);
     /* 📅 v4.74 — 앱을 열면 데일리는 **오늘**에서 시작한다. 지난번에 눌러 둔 날(11/2)이 남아 있었다(로한) */
-    try{ DB.ui=DB.ui||{}; DB.ui.goalDate=todayStr(); DB.ui.goalMonth=todayStr().slice(0,7); DB.ui.tlPick=null; DB.ui.dayOpen=false; DB.ui.dweek=weekStart(todayStr()); }catch(e){}   /* 📅 v4.97 앱을 열면 서랍은 늘 닫힘 */
+    try{ dayReset(); DB.ui.dayOpen=false; }catch(e){}   /* 📅 v4.97 앱을 열면 서랍은 늘 닫힘 · v5.70 모든 화면이 오늘에서 */
     /* 🔒 저장 못 한 변경이 남아 있으면 **무엇보다 먼저** 건져 올린다.
        아래 save() 들이 돌면 pendWrite 가 덮어써서 증거가 사라진다 */
     try{ pendRescue(srvRaw); }catch(e){}
