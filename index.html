@@ -1864,6 +1864,28 @@ html.tch .dwr{min-height:40px}html.tch .dwck{flex-basis:36px;min-height:40px;fon
 @media(max-width:680px){.jgrid{column-count:1}}
 .jentry{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 12px;cursor:pointer;background:var(--card);break-inside:avoid;-webkit-column-break-inside:avoid;display:inline-block;width:100%;vertical-align:top}
 .jentry:hover{border-color:var(--gold)}
+/* v5.69 일지 사진 */
+.jnp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 0 8px}
+.jnp.one{grid-template-columns:minmax(0,1fr)}
+.jnp.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.jnp button{position:relative;display:block;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:6px;overflow:hidden;background:#eef1f6;cursor:zoom-in}
+.jnp.one button{aspect-ratio:4/3}
+.jnp img{display:block;width:100%;height:100%;object-fit:cover;font-size:12px;color:var(--muted)}
+.jnp .jnpmore{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,30,50,.55);color:#fff;font-size:16px;font-weight:600}
+.jnpe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.jnpe>div{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#eef1f6}
+.jnpe img{display:block;width:100%;height:100%;object-fit:cover;cursor:zoom-in;font-size:12px}
+.jnpe .jnpx{position:absolute;top:0;right:0;width:32px;height:32px;padding:0;border:0;border-radius:0 0 0 8px;background:rgba(20,30,50,.6);color:#fff;font-size:16px;line-height:1;cursor:pointer}
+.jnpe .jnpadd{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0;border:1px dashed var(--line);border-radius:8px;color:var(--muted);font-size:12px;cursor:pointer}
+.jnpe .jnpadd:hover{border-color:var(--gold)}
+.jnpmsg{font-size:12px;color:var(--neg,#d64545);margin-top:4px}
+.jnpmsg:empty{display:none}
+.jnpv{position:fixed;inset:0;z-index:130;background:rgba(12,18,30,.93);display:flex;align-items:center;justify-content:center}
+.jnpv img{max-width:100vw;max-height:100vh;max-height:100dvh;object-fit:contain;color:#fff;font-size:13px}
+.jnpv button{position:absolute;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.jnpv .jnpvc{top:12px;right:12px}.jnpv .jnpvl{left:12px;top:calc(50% - 24px)}.jnpv .jnpvr{right:12px;top:calc(50% - 24px)}
+.jnpv span{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#fff;font-size:13px}
+@media(max-width:680px){.jnpe{grid-template-columns:repeat(3,minmax(0,1fr))}.jnpe .jnpx{width:44px;height:44px}}
 .jtag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:4px;margin-right:4px;font-weight:600}
 .wtabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
 .wtab{font-family:var(--serif);font-size:12px;padding:4px 11px;border:1px solid #e3d8bd;border-radius:999px;color:#7a5c12;cursor:pointer;background:#faf7ee}
@@ -18518,6 +18540,90 @@ function jnKind(e){return e&&(e.kind==='meet'||e.kind==='review')?e.kind:'diary'
 function jnKindCur(){var k=DB.ui&&DB.ui.jnKind;return (k==='diary'||k==='meet'||k==='review')?k:'all';}
 function jnKindSet(k){DB.ui=DB.ui||{};DB.ui.jnKind=k;kvUiWrite();renderJournal();}
 function jnKindPick(b){var p=b.parentNode;[].forEach.call(p.querySelectorAll('.sg'),function(x){x.classList.toggle('on',x===b);});}
+/* 📷 v5.69 일지 사진 — 기록에는 자리(imgs:[{p,w,h}])만 두고, 그림은 서버의 비공개 보관함 `journal` 에 둔다.
+   🔒 줄여서 다시 그린 것만 올린다(긴 변 1600 · 목록용 480) — 원본의 위치 정보(EXIF)가 남지 않고 가볍다.
+   🔒 올리기는 저장을 누를 때 — 쓰다 닫으면 서버에 아무것도 안 남는다. 다 올라간 뒤에만 기록에 적는다 */
+var JNP_MAX=10, JNP_URL={}, JNP=null;
+function jnpBox(){return SB.storage.from('journal');}
+function jnpT(p){return p.replace(/\.jpg$/,'_t.jpg');}
+function jnpFiles(L){var o=[];(L||[]).forEach(function(x){o.push(x.p,jnpT(x.p));});return o;}
+function jnpDrop(L){var f=jnpFiles(L);if(f.length)jnpBox().remove(f).then(function(){},function(){});}
+/* 비공개라 볼 때마다 한 시간짜리 주소를 받는다 — 한 번에 묶어서, 받은 것은 다시 쓴다 */
+function jnpFill(root){
+  var now=Date.now(), els=[].slice.call((root||document).querySelectorAll('img[data-jnp]')), need=[];
+  els.forEach(function(i){var u=JNP_URL[i.dataset.jnp];if(!(u&&u.t>now)&&need.indexOf(i.dataset.jnp)<0)need.push(i.dataset.jnp);});
+  var put=function(){els.forEach(function(i){var u=JNP_URL[i.dataset.jnp];if(u)i.src=u.u;else i.alt='사진을 못 불러왔다';i.removeAttribute('data-jnp');});};
+  if(!els.length)return Promise.resolve();
+  if(!need.length){put();return Promise.resolve();}
+  return Promise.resolve().then(function(){return jnpBox().createSignedUrls(need,3600);}).then(function(r){
+    ((r&&r.data)||[]).forEach(function(x){if(x&&x.signedUrl&&!x.error)JNP_URL[x.path]={u:x.signedUrl,t:now+3300000};});put();},put);
+}
+function jnpCard(e){
+  var L=e.imgs||[]; if(!L.length)return '';
+  return '<div class="jnp'+(L.length===1?' one':L.length===2?' two':'')+'">'+L.slice(0,6).map(function(x,i){
+    return '<button type="button" data-jnpv="'+e.id+':'+i+'" aria-label="사진 '+(i+1)+' 크게 보기"><img loading="lazy" alt="" data-jnp="'+sajuEsc(jnpT(x.p))+'">'+(i===5&&L.length>6?'<span class="jnpmore">+'+(L.length-6)+'</span>':'')+'</button>';}).join('')+'</div>';
+}
+/* 크게 보기 — L 은 {p}(서버) 또는 {url}(아직 안 올린 것) */
+function jnpView(L,i){
+  jnpViewClose(); var v=document.createElement('div');v.className='jnpv';v.id='jnpv';v._L=L;v._i=i;document.body.appendChild(v);jnpViewDraw();
+}
+function jnpViewDraw(){
+  var v=document.getElementById('jnpv');if(!v)return;var L=v._L,x=L[v._i];
+  v.innerHTML=(x.p?'<img alt="" data-jnp="'+sajuEsc(x.p)+'">':'<img alt="" src="'+x.url+'">')+'<button class="jnpvc" aria-label="닫기" onclick="jnpViewClose()">×</button>'
+    +(L.length>1?'<button class="jnpvl" aria-label="앞 사진" onclick="jnpViewMv(-1)">‹</button><button class="jnpvr" aria-label="다음 사진" onclick="jnpViewMv(1)">›</button><span>'+(v._i+1)+' / '+L.length+'</span>':'');
+  v.onclick=function(e){if(e.target===v)jnpViewClose();};
+  jnpFill(v);
+}
+function jnpViewMv(n){var v=document.getElementById('jnpv');if(!v)return;v._i=(v._i+n+v._L.length)%v._L.length;jnpViewDraw();}
+function jnpViewClose(){var v=document.getElementById('jnpv');if(v)v.remove();}
+/* 크게 보기가 떠 있으면 Esc·화살표는 거기서만 먹는다 — 뒤의 작성 창이 닫히면 쓰던 글이 날아간다 */
+document.addEventListener('keydown',function(e){
+  if(!document.getElementById('jnpv'))return;
+  var k=e.key; if(k==='Escape')jnpViewClose();else if(k==='ArrowLeft')jnpViewMv(-1);else if(k==='ArrowRight')jnpViewMv(1);else return;
+  e.preventDefault();e.stopImmediatePropagation();
+},true);
+/* 작성 창 */
+function jnpEdit(){
+  var b=document.getElementById('j_imgs');if(!b||!JNP)return;
+  b.innerHTML=JNP.L.map(function(x,i){return '<div>'+(x.p?'<img alt="" data-jnp="'+sajuEsc(jnpT(x.p))+'"':'<img alt="" src="'+x.url+'"')+' onclick="jnpView(JNP.L,'+i+')"><button type="button" class="jnpx" aria-label="사진 '+(i+1)+' 빼기" onclick="jnpOut('+i+')">×</button></div>';}).join('')
+    +(JNP.L.length<JNP_MAX?'<label class="jnpadd"><b style="font-size:18px;font-weight:500;line-height:1">+</b>사진<input type="file" id="j_file" accept="image/*" multiple style="display:none" onchange="jnpAdd(this.files);this.value=\'\'"></label>':'');
+  jnpFill(b);
+}
+function jnpMsg(t){var m=document.getElementById('j_imsg');if(m)m.textContent=t||'';}
+function jnpOut(i){if(!JNP||JNP.busy)return;var x=JNP.L.splice(i,1)[0];if(x.p)JNP.out.push(x);else URL.revokeObjectURL(x.url);jnpMsg('');jnpEdit();}
+function jnpShrink(src,W,H,max,q){
+  var k=Math.min(1,max/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));
+  var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(src,0,0,c.width,c.height);
+  return new Promise(function(ok,no){c.toBlob(function(b){b?ok({b:b,w:c.width,h:c.height}):no(new Error('toBlob'));},'image/jpeg',q);});
+}
+function jnpRead(f){
+  return new Promise(function(ok,no){var u=URL.createObjectURL(f),i=new Image();i.onload=function(){ok([i,u]);};i.onerror=function(){URL.revokeObjectURL(u);no(new Error('decode'));};i.src=u;})
+    .then(function(a){var i=a[0],W=i.naturalWidth,H=i.naturalHeight;
+      return jnpShrink(i,W,H,1600,.82).then(function(big){return jnpShrink(i,W,H,480,.78).then(function(sm){return {b:big.b,t:sm.b,w:big.w,h:big.h,url:URL.createObjectURL(big.b)};});})
+        .finally(function(){URL.revokeObjectURL(a[1]);});});
+}
+function jnpAdd(files){
+  var me=JNP, F=[].slice.call(files||[]); if(!me||me.busy||!F.length)return Promise.resolve();
+  var room=JNP_MAX-me.L.length, over=Math.max(0,F.length-room), bad=0; me.busy=true; jnpMsg('');
+  return F.slice(0,room).reduce(function(p,f){return p.then(function(){return jnpRead(f).then(function(x){me.L.push(x);},function(){bad++;});});},Promise.resolve()).then(function(){
+    me.busy=false; if(JNP!==me)return; jnpEdit();
+    jnpMsg([bad?bad+'장은 열 수 없는 형식이다(JPG·PNG로 올려라)':'',over?'한 기록에 '+JNP_MAX+'장까지라 '+over+'장은 뺐다':''].filter(Boolean).join(' · '));});
+}
+/* 새 사진을 올리고 기록에 적을 목록을 준다. 하나라도 실패하면 올린 것을 거두고 실패로 끝낸다 */
+function jnpUpload(me){
+  var done=[];
+  return me.L.reduce(function(p,x){return p.then(function(){
+    if(x.p)return; var path=USER.id+'/'+uid()+Date.now().toString(36)+'.jpg', opt={contentType:'image/jpeg',cacheControl:'31536000'};
+    var up=function(n,b){return jnpBox().upload(n,b,opt).then(function(r){if(r&&r.error)throw r.error;});};
+    done.push({p:path}); return up(path,x.b).then(function(){return up(jnpT(path),x.t);}).then(function(){x._p=path;});});},Promise.resolve())
+  .then(function(){return me.L.map(function(x){return {p:x.p||x._p,w:x.w,h:x.h};});},function(e){me.L.forEach(function(x){delete x._p;});jnpDrop(done);throw e;});
+}
+/* 작성 창이 떠 있을 때 Ctrl+V 로 캡처를 바로 붙인다 — 글을 붙이는 것은 그대로 둔다 */
+document.addEventListener('paste',function(e){
+  if(!JNP||!document.getElementById('j_imgs'))return;
+  var F=[].slice.call((e.clipboardData&&e.clipboardData.files)||[]).filter(function(f){return /^image\//.test(f.type);});
+  if(F.length){e.preventDefault();jnpAdd(F);}
+});
 function renderJournal(){
   var JA=(DB.journal||[]).slice().sort(function(a,b){return (a.date||'')<(b.date||'')?1:-1;});
   var jk=jnKindCur(), J=jk==='all'?JA:JA.filter(function(e){return jnKind(e)===jk;});
@@ -18525,7 +18631,7 @@ function renderJournal(){
   var rows=J.map(function(e){
     var tags=(e.moods||[]).map(function(mn){var c=moodColor(mn);return '<span class="jtag" style="background:'+c+'1f;color:'+c+'">'+mn+'</span>';}).join('');
     var kb=jnKind(e)!=='diary'?'<span class="jkind">'+(jnKind(e)==='meet'?'만남':'회고')+'</span> ':'';
-    return '<div class="jentry" data-editjournal="'+e.id+'"><div style="margin-bottom:5px"><div style="font-family:var(--serif);font-weight:700;font-size:14px">'+kb+(e.title||'(무제)')+'</div><div class="mut" style="font-size:12px">'+fmtJ(e.date)+(e.place?' · '+e.place:'')+'</div></div>'+(tags?'<div style="margin-bottom:6px">'+tags+'</div>':'')+((e.body||'')?'<div style="font-size:12px;color:#41506a;line-height:1.65;white-space:pre-wrap">'+sajuEsc(e.body)+'</div>':'')+'</div>';
+    return '<div class="jentry" data-editjournal="'+e.id+'"><div style="margin-bottom:5px"><div style="font-family:var(--serif);font-weight:700;font-size:14px">'+kb+(e.title||'(무제)')+'</div><div class="mut" style="font-size:12px">'+fmtJ(e.date)+(e.place?' · '+e.place:'')+'</div></div>'+(tags?'<div style="margin-bottom:6px">'+tags+'</div>':'')+jnpCard(e)+((e.body||'')?'<div style="font-size:12px;color:#41506a;line-height:1.65;white-space:pre-wrap">'+sajuEsc(e.body)+'</div>':'')+'</div>';
   }).join('');
   var grid=rows?'<div class="jgrid">'+rows+'</div>':(JA.length?'<div class="mut" style="padding:10px 0">이 종류의 기록은 아직 없다.</div>':'<div class="mut" style="padding:10px 0">아직 기록이 없다. 생각·마음·흔들림·기쁨을 그때그때 남겨라.</div>');
   document.getElementById('v-journal').innerHTML=pf('journal',{
@@ -18533,6 +18639,7 @@ function renderJournal(){
       actions:'<button class="btn sm" id="addJournalBtn">+ 기록</button>',
       cond:uiChips([{k:'all',label:'전체',n:JA.length}].concat(JN_KINDS.map(function(x){return {k:x.k,label:x.label,n:jcnt(x.k)};})),jk,"jnKindSet('%')")})
     +'<div class="sec">'+grid+'</div>';
+  jnpFill(document.getElementById('v-journal'));
 }
 function journalModal(id){
   var e=id?(DB.journal||[]).filter(function(x){return x.id===id})[0]:{date:nowLocal(),title:'',moods:[],place:'',body:'',kind:jnKindCur()==='all'?'diary':jnKindCur()};
@@ -18542,21 +18649,39 @@ function journalModal(id){
    +'<div class="field"><label>한줄 메모</label><input id="j_title" value="'+(e.title||'').replace(/"/g,'&quot;')+'" placeholder="오늘의 한 줄"></div>'
    +'<div style="display:flex;gap:8px"><div class="field" style="flex:1"><label>날짜·시간</label><input id="j_date" type="datetime-local" value="'+(e.date||nowLocal())+'"></div><div class="field" style="flex:1"><label>장소</label><input id="j_place" value="'+(e.place||'').replace(/"/g,'&quot;')+'" placeholder="선택"></div></div>'
    +'<div class="field"><label>감정 <span class="mut">(복수 선택)</span></label><div id="j_moods">'+chips+'</div></div>'
+   +'<div class="field"><label>사진 <span class="mut">('+JNP_MAX+'장까지'+(matchMedia('(pointer:coarse)').matches?'':' · 캡처는 Ctrl+V')+')</span></label><div class="jnpe" id="j_imgs"></div><div class="jnpmsg" id="j_imsg" role="alert"></div></div>'
    +'<div class="field"><label>텍스트</label><textarea id="j_body" rows="15" style="min-height:280px;line-height:1.7" placeholder="마음 가는 대로…">'+(e.body||'')+'</textarea></div>'
-   +'<button class="btn" onclick="saveJournal('+(id?"'"+id+"'":'null')+')">저장</button>'+(id?' <button class="ghost" onclick="delJournal(\''+id+'\')">삭제</button>':''));
+   +'<button class="btn" id="j_save" onclick="saveJournal('+(id?"'"+id+"'":'null')+')">저장</button>'+(id?' <button class="ghost" onclick="delJournal(\''+id+'\')">삭제</button>':''));
+  JNP={L:(e.imgs||[]).slice(),out:[],busy:false};jnpEdit();
 }
 function saveJournal(id){
+  var me=JNP; if(!me)return; if(me.busy)return jnpMsg('사진을 준비하는 중이다. 잠시 뒤 다시 눌러라');
   var title=document.getElementById('j_title').value.trim(),body=document.getElementById('j_body').value;
-  if(!title&&!body.trim())return alert('한줄 메모나 텍스트를 입력하세요');
+  if(!title&&!body.trim()&&!me.L.length)return alert('한줄 메모나 텍스트를 입력하거나 사진을 넣으세요');
   var moods=[];var ch=document.querySelectorAll('#j_moods .moodchip.on');for(var i=0;i<ch.length;i++)moods.push(ch[i].dataset.mood);
   var rec={date:document.getElementById('j_date').value||nowLocal(),title:title,moods:moods,place:document.getElementById('j_place').value.trim(),body:body};
   var kb=document.querySelector('#j_kind .sg.on'), kind=kb&&(kb.dataset.seg==='meet'||kb.dataset.seg==='review')?kb.dataset.seg:'diary';
   if(kind!=='diary')rec.kind=kind;
-  DB.journal=DB.journal||[];
-  if(id){var _je=DB.journal.filter(function(x){return x.id===id})[0];Object.assign(_je,rec);if(kind==='diary')delete _je.kind;}else{rec.id=uid();DB.journal.push(rec);}
-  logAct((id?'일지수정':'일지기록')+' · '+(title||'(무제)'));save();closeModal();renderJournal();
+  var put=function(imgs){
+    DB.journal=DB.journal||[]; if(imgs.length)rec.imgs=imgs;
+    var old=id?DB.journal.filter(function(x){return x.id===id;})[0]:null;
+    if(old){Object.assign(old,rec);if(kind==='diary')delete old.kind;if(!imgs.length)delete old.imgs;}
+    else{rec.id=id||uid();DB.journal.push(rec);}
+    me.L.forEach(function(x){if(x.url)URL.revokeObjectURL(x.url);});
+    logAct((id?'일지수정':'일지기록')+' · '+(title||'(무제)'));save();jnpDrop(me.out);JNP=null;closeModal();renderJournal();};
+  if(!me.L.some(function(x){return !x.p;}))return put(me.L.slice());
+  var sb=document.getElementById('j_save'); me.busy=true; sb.disabled=true; sb.textContent='사진 올리는 중…'; jnpMsg('');
+  return jnpUpload(me).then(function(imgs){
+    me.busy=false;
+    if(JNP!==me||!document.getElementById('j_imgs')||!ov.classList.contains('on')){jnpDrop(imgs.filter(function(x){return !me.L.some(function(y){return y.p===x.p;});}));return;}   /* 올리는 사이 창을 닫았다 = 저장 안 함 */
+    put(imgs);
+  },function(){me.busy=false;if(JNP!==me)return;sb.disabled=false;sb.textContent='저장';jnpMsg('사진을 올리지 못했다. 아직 저장되지 않았으니 다시 눌러라');});
 }
-function delJournal(id){if(!confirm('이 기록을 삭제할까요?'))return;DB.journal=DB.journal.filter(function(e){return e.id!==id});save();closeModal();renderJournal();}
+function delJournal(id){
+  var e=(DB.journal||[]).filter(function(x){return x.id===id;})[0], n=((e&&e.imgs)||[]).length;
+  if(!confirm(n?'이 기록과 사진 '+n+'장을 삭제할까요? 사진은 되살릴 수 없습니다.':'이 기록을 삭제할까요?'))return;
+  DB.journal=DB.journal.filter(function(x){return x.id!==id;});save();if(n)jnpDrop(e.imgs);JNP=null;closeModal();renderJournal();
+}
 
 /* ══ 🏵️ v5.07 연대기 — 연표 · 서약 · 율법 · 견문록 (기획방 notion-import-spec + 수정 1 · notion-import-plan.md §2-1) ══
    로한: 「로한북 자체가 중세 느낌이잖아 … 디자인이 중세스럽게 잘해야 돼. 위치는 기타에」
@@ -18791,7 +18916,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.68';
+var APP_VERSION='5.69';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -18805,6 +18930,7 @@ function footWho(){
    예: 기능 추가 v1.0 → v1.1, 그 뒤 세부 수정 v1.1 → v1.11 → v1.12.
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 var CHANGELOG=[
+  {v:'5.69',date:'2026-12-31',note:'<b>📷 일지에 사진.</b> 기록 창에서 사진을 고르거나 캡처를 Ctrl+V 로 붙인다(한 기록에 10장). 카드의 사진을 누르면 크게 보인다. 사진은 줄여서 올리고 위치 정보는 남기지 않는다.'},
   {v:'5.68',date:'2026-12-31',note:'<b>✍️ 루틴 「안 적음」과 「안 함」을 가른다.</b> 하나만 체크한 날에 나머지가 ✗로 뜨지 않고 「n개 안 적음」으로 보인다. ✗는 안 했다고 적은 것에만 붙는다. 끝난 루틴은 이번 주 횟수에 나오지 않는다.'},
   {v:'5.67',date:'2026-12-31',note:'<b>🛌 루틴에 쉬는 날.</b> 루틴 수정에서 날짜를 고르면 그날은 뜨지 않고 달성률에서도 빠진다.'},
   {v:'5.66',date:'2026-12-31',note:'<b>🔔 폰에서 처리한 결제를 PC 가 다시 묻지 않는다.</b> 거래를 다 받은 뒤에 창을 띄우고, 「나중에」로 닫은 것은 모든 기기에서 다시 띄우지 않는다. 피검사 표의 약 용량은 숨김이 기본이다.'},
@@ -21990,6 +22116,7 @@ document.addEventListener('click',function(e){
   if(e.target.id==='labAddMetric')return labMetricModal(null);
   var _lm=e.target.closest('[data-labmet]');if(_lm)return labMetricModal(_lm.dataset.labmet);
   if(e.target.id==='addJournalBtn')return journalModal(null);
+  var jv=e.target.closest('[data-jnpv]');if(jv){var ja=jv.dataset.jnpv.split(':'),je=(DB.journal||[]).filter(function(x){return x.id===ja[0];})[0];if(je)jnpView(je.imgs,+ja[1]);return;}
   var ej=e.target.closest('[data-editjournal]');if(ej)return journalModal(ej.dataset.editjournal);
   var cell=e.target.closest('.cell[data-date]');if(cell)return renderDay(cell.dataset.date);
   var mv=e.target.closest('[data-mv]');if(mv){var d=new Date(DB.ui.month+'-01');d.setMonth(d.getMonth()+parseInt(mv.dataset.mv));DB.ui.month=d.toISOString().slice(0,7);save();selDate=null;return renderCal();}
