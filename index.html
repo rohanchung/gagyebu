@@ -11517,12 +11517,16 @@ function hjLoad(){
     HJ.log=(d.log||[]).map(function(a){return {cid:a[0],at:a[1],item:a[2],card:a[3],step:a[4],ok:a[5],sure:a[6],via:a[7],dk:a[8]};});
     var have={};HJ.log.forEach(function(x){have[x.cid]=1;});
     hjQ().forEach(function(x){if(!have[x.cid])HJ.log.push({cid:x.cid,at:x.at,item:x.item,card:x.card,step:x.step,ok:x.ok,sure:x.sure,via:'app',dk:x.note==='모르겠음'});});
-    HJ.st={};HJ.log.forEach(hjApply); HJ.ok=true; hjFlush();
+    HJ.cap=hjCap();HJ.st={};HJ.log.forEach(hjApply); HJ.ok=true; hjFlush();
   }).catch(function(e){HJ.err=(e&&e.message)||String(e);})
     .then(function(){HJ.loading=false;if(hjOn()&&document.getElementById('hjroot'))renderStudy();if(navCur()==='goal')renderGoal();});
 }
 /* ── 숙달 세기 — 한 줄씩 먹인다. 순수하게 기록만 본다 ── */
-function hjTop(c){return c&&c.grade==='A'?5:3;}   /* A 는 L6(사안 적용)이 3판에 온다 — 그때까지 L5 통과 = 「L6 대기」 */
+/* 🔒 v5.71 단계 상한(id 297) — 학습부장이 hjplan.rules.capStep 으로 낮춘다. 없거나 1~5 가 아니면 등급대로 */
+function hjCap(){var n=Number(((DB.hjplan||{}).rules||{}).capStep);return n>=1&&n<=5?Math.floor(n):5;}
+/* 상한이 바뀌면 기록을 처음부터 다시 센다 — 세어 둔 졸업·날짜가 옛 상한 기준이다 */
+function hjCapSync(){var n=hjCap();if(HJ.cap===n)return;HJ.cap=n;if(HJ.ok){HJ.st={};HJ.log.forEach(hjApply);}}
+function hjTop(c){return Math.min(hjCap(),c&&c.grade==='A'?5:3);}   /* A 는 L6(사안 적용)이 3판에 온다 — 그때까지 L5 통과 = 「L6 대기」 */
 function hjApply(x){
   var day=hjDay(x.at), k=x.item?'i:'+x.item:'c:'+x.card;
   var s=HJ.st[k]||(HJ.st[k]={n:0,ok:0,un:0,lv:0,days:{},grad:false,due:null,last:null,miss:null});
@@ -11546,7 +11550,7 @@ function hjApplyCard(s,x,day){
   if(s.step==null){s.step=at;s.place=true;}
   s.step=at;
   if(!x.ok){
-    s.days={};s.miss=day;s.grad=false;
+    s.days={};s.miss=day;s.grad=false;s.pass=0;
     if(x.dk&&!s.place)s.step=Math.max(1,at-1);
     else if(s.place)s.step=at>3?3:1;
     s.due=x.dk||s.place?day:addDays(day,1);
@@ -11554,7 +11558,9 @@ function hjApplyCard(s,x,day){
     return;
   }
   s.place=false; if(x.sure)s.days[day]=1;
-  if(Object.keys(s.days).length>=2){
+  /* 통과한 칸을 상한 때문에 또 푼 기록이면 다음 칸으로 — 상한을 올린 뒤 그 칸을 다시 시키지 않는다 */
+  if(Object.keys(s.days).length>=2||(at<top&&at<=(s.pass||0))){
+    s.pass=at;
     if(at>=top){s.grad=true;s.due=addDays(day,30);}
     else{s.step=at+1;s.days={};s.due=addDays(day,1);}
   }else s.due=addDays(day,1);
@@ -11568,6 +11574,7 @@ function hjAsk(x){return x.status!=='hold'&&!(x.src==='생성'&&x.verify!=='대�
 function hjPool(part){return part==='2'?Object.keys(HJ.cards).map(function(k){return HJ.cards[k];}).filter(function(c){return c.status!=='hold';})
   :Object.keys(HJ.items).map(function(k){return HJ.items[k];}).filter(hjAsk);}
 function hjNext(part,skipRecent,c){
+  hjCapSync();
   c=c||hjSc();
   var td=todayStr(), wk=addDays(td,-7), pre=part==='2'?'c:':'i:', best=null, due=0, fresh=0;
   hjPool(part).forEach(function(x){
@@ -11692,7 +11699,7 @@ function hjRender(){
   setTimeout(bnavSync,0);
   if(!HJ.opened)hjFirst();
   var t=hjTab(), v=document.getElementById('v-study');
-  if(!HJ.ok&&!HJ.loading&&!HJ.err)hjLoad();
+  hjCapSync(); if(!HJ.ok&&!HJ.loading&&!HJ.err)hjLoad();
   var body=HJ.err?'<div class="sec"><b class="neg">행정사 자료를 못 불러왔다</b><div class="mut" style="margin:6px 0">'+mdEsc(HJ.err)+'</div><button class="btn" onclick="hjLoad();renderStudy()">다시 불러오기</button></div>'
     :!HJ.ok?'<div class="sec mut">불러오는 중</div>':t==='drill'?hjDrill():t==='book'?hjBookPage():t==='plan'?hjPlan():t==='stat'?hjStat():t==='weak'?hjWeak():t==='read'?hjRead():hjHome();
   v.innerHTML=pf('study',{status:hjHead(),actions:'<span id="hjsync">'+hjSyncTx()+'</span> <button class="ghost sm" onclick="hjView(\'n4\')" title="JLPT 결산 · 목록 암기">📦 N4 보관</button>',
@@ -11708,7 +11715,7 @@ document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.t
 function hjMon(d){return addDays(d,-((dowOf(d)+6)%7));}
 /* 기록을 처음부터 다시 먹여 이번 주 날마다 「아침의 복습 차례」를 얻는다 */
 function hjCalc(){
-  var td=todayStr(),k=td+'|'+HJ.log.length+'|'+Object.keys(HJ.cards).length;if(HJ.calcK===k&&HJ.calcL===HJ.log)return HJ.calc;
+  var td=todayStr(),k=td+'|'+HJ.log.length+'|'+Object.keys(HJ.cards).length+'|'+hjCap();if(HJ.calcK===k&&HJ.calcL===HJ.log)return HJ.calc;
   var keep=HJ.st,la=HJ.lastAt,o={first:{},ans:{},due:{}},L=HJ.log.slice().sort(function(a,b){return Date.parse(a.at)-Date.parse(b.at);}),i=0,m=hjMon(td),live={};
   hjPool('2').forEach(function(c){live[c.id]=1;});
   try{HJ.st={};var eat=function(d){for(;i<L.length&&(!d||hjDay(L[i].at)<d);i++){var x=L[i],y=hjDay(x.at),a=o.ans[y]||(o.ans[y]={c:{},i:{}});if(x.card){a.c[x.card]=1;if(!o.first[x.card])o.first[x.card]=y;}else a.i[x.item]=1;hjApply(x);}};
@@ -15641,7 +15648,7 @@ function sourceValue(src){
     if(src==='net') return totalAssets()-totalDebt();
     if(src==='debt')return totalDebt();
     if(src==='loan')return DB.debts.reduce(function(t,d){return t+debtBalance(d);},0);
-    if(src==='hjcard'){var hc=Object.keys(HJ.cards||{});if(!HJ.ok||!hc.length)return null;
+    if(src==='hjcard'){var hc=Object.keys(HJ.cards||{});if(!HJ.ok||!hc.length)return null; hjCapSync();
       return Math.round(hc.filter(function(k){return hjCardGrad(HJ.cards[k]);}).length/hc.length*1000)/10;}
     /* 🎓 v4.74 — 학습 탭 단원 완료율. JLPT 목표(C)가 binary 라 0% 에 묶여 있었다 */
     if(src==='study'){var us=(studyDB().units||[]);if(!us.length)return null;
@@ -18937,7 +18944,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.70';
+var APP_VERSION='5.71';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -18951,6 +18958,7 @@ function footWho(){
    예: 기능 추가 v1.0 → v1.1, 그 뒤 세부 수정 v1.1 → v1.11 → v1.12.
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 var CHANGELOG=[
+  {v:'5.71',date:'2026-12-31',note:'<b>🎓 2차 드릴에 단계 상한.</b> 학습 계획에 상한이 있으면 그 단계까지만 올리고 졸업으로 센다. 지금은 3단계(문장 쓰기)까지다. 상한을 올리면 통과한 논점은 다음 단계부터 이어진다.'},
   {v:'5.70',date:'2026-12-31',note:'<b>📅 메뉴를 누르면 늘 오늘.</b> 가계부·사주·데일리·업무·예산·학습 달력·아고라가 지난번에 보던 날짜를 기억하지 않는다. 뒤로가기로 돌아올 때만 보던 자리가 남는다.'},
   {v:'5.69',date:'2026-12-31',note:'<b>📷 일지에 사진.</b> 기록 창에서 사진을 고르거나 캡처를 Ctrl+V 로 붙인다(한 기록에 10장). 카드의 사진을 누르면 크게 보인다. 사진은 줄여서 올리고 위치 정보는 남기지 않는다.'},
   {v:'5.68',date:'2026-12-31',note:'<b>✍️ 루틴 「안 적음」과 「안 함」을 가른다.</b> 하나만 체크한 날에 나머지가 ✗로 뜨지 않고 「n개 안 적음」으로 보인다. ✗는 안 했다고 적은 것에만 붙는다. 끝난 루틴은 이번 주 횟수에 나오지 않는다.'},

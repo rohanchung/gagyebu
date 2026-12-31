@@ -116,6 +116,22 @@ const FAKE=()=>{
   ok('D A: 3도 막히면 1',D.Adown==='531',D.Adown);
   ok('D B: 3부터 · 이틀 확실이면 졸업 · 막히면 1',D.B==='333졸업'&&D.Bdown==='31',JSON.stringify(D));
   ok('D 모르겠음 = 한 칸 아래 · B→A 는 다음 칸부터',D.dk==='5332'&&D.up===4,JSON.stringify(D));
+  /* v5.71 단계 상한(id 297) — 기록은 HJ.log 로 두고 상한이 바뀔 때 다시 센다 */
+  const cap=await p.evaluate(()=>{const keep=[HJ.st,HJ.log,DB.hjplan,HJ.cap],c=HJ.cards.A1,set=n=>{DB.hjplan=n===null?null:{rules:{capStep:n}};hjCapSync();},r={};HJ.log=[];
+    const put=(d,ok,dk)=>{const x={at:d+'T12:00:00',card:'A1',step:hjCardStep(c),ok:!!ok,sure:!!ok,dk:!!dk};HJ.log.push(x);hjApply(x);};
+    set(3);r.first=hjCardStep(c);put('2027-01-01',1);r.one=hjCardGrad(c);put('2027-01-02',1);r.two=[hjCardGrad(c),HJ.st['c:A1'].due,hjCardStep(c)].join();
+    set(5);r.up=[hjCardStep(c),hjCardGrad(c)].join();set(3);r.back=[hjCardGrad(c),HJ.st['c:A1'].due].join();
+    put('2027-02-01',1);r.rev=HJ.st['c:A1'].due;set(null);r.upRev=[hjCardStep(c),hjCardGrad(c)].join();
+    set(3);put('2027-03-03',0);r.miss=[hjCardStep(c),hjCardGrad(c),HJ.st['c:A1'].due].join();set(5);r.upMiss=hjCardStep(c);
+    HJ.log=[];HJ.st={};set(3);put('2027-01-01',0);r.down=hjCardStep(c);r.b=hjTop(HJ.cards.B1);set(5);r.b5=hjTop(HJ.cards.B1);
+    r.bad=[0,-1,9,'x','',{},undefined].map(v=>{DB.hjplan={rules:{capStep:v}};return hjTop(c);}).join('');DB.hjplan={};r.bad+=hjTop(c);DB.hjplan={rules:{capStep:'3'}};r.str=hjTop(c);
+    [HJ.st,HJ.log,DB.hjplan,HJ.cap]=keep;return r;});
+  ok('D2 상한 3 — A 첫 출제 3 · 이틀 확실이면 30일 뒤',cap.first===3&&!cap.one&&cap.two==='true,2027-02-01,3',cap);
+  ok('D2 상한을 올리면 4부터 · 다시 내리면 졸업 그대로',cap.up==='4,false'&&cap.back==='true,2027-02-01',cap);
+  ok('D2 30일 복습까지 한 논점도 올리면 4부터',cap.rev==='2027-03-03'&&cap.upRev==='4,false',cap);
+  ok('D2 틀리면 졸업이 풀리고, 올려도 3부터 다시',cap.miss==='3,false,2027-03-04'&&cap.upMiss===3,cap);
+  ok('D2 첫 출제에서 막히면 1 · B 는 그대로 3',cap.down===1&&cap.b===3&&cap.b5===3,cap);
+  ok('D2 없거나 이상한 값이면 지금과 같다',cap.bad==='55555555'&&cap.str===3,cap);
   const E=await p.evaluate(()=>[hjSame('파란 우산','파란우산'),hjSame('파란우신','파란우산'),hjSame('노란우산옷','파란우산'),hjSame('30일 이내','20일 이내'),hjSame('','가'),hjSame('기각','각하')].map(Number).join(''));
   ok('E 띄어쓰기·한 글자는 봐주고 숫자·빈칸·다른 말은 틀림',E==='110000',E);
   const F=await p.evaluate(async()=>{const w=()=>new Promise(r=>setTimeout(r,150));HJ.st={};HJ.recent=[];localStorage.removeItem('rb_hjq');window.__HJ.got=[];window.__HJ.off=1;hjGo();
