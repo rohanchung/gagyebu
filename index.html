@@ -15481,6 +15481,7 @@ function routineActiveOn(r,ds){
   if(r.status==='paused')return false;
   if(r.start&&ds<r.start)return false;
   if(r.end&&ds>r.end)return false;
+  if((r.rest||[]).indexOf(ds)>=0)return false;   /* v5.67 쉬는 날 — 할 일에도 분모에도 없다 */
   if(r.freq==='weekly')return (r.days||[]).indexOf(dowOf(ds))>=0;
   return true;
 }
@@ -18788,7 +18789,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.66';
+var APP_VERSION='5.67';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -18802,6 +18803,7 @@ function footWho(){
    예: 기능 추가 v1.0 → v1.1, 그 뒤 세부 수정 v1.1 → v1.11 → v1.12.
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 var CHANGELOG=[
+  {v:'5.67',date:'2026-12-31',note:'<b>🛌 루틴에 쉬는 날.</b> 루틴 수정에서 날짜를 고르면 그날은 뜨지 않고 달성률에서도 빠진다.'},
   {v:'5.66',date:'2026-12-31',note:'<b>🔔 폰에서 처리한 결제를 PC 가 다시 묻지 않는다.</b> 거래를 다 받은 뒤에 창을 띄우고, 「나중에」로 닫은 것은 모든 기기에서 다시 띄우지 않는다. 피검사 표의 약 용량은 숨김이 기본이다.'},
   {v:'5.65',date:'2026-12-30',note:'<b>⌚ 하루 걸음은 밴드와 폰 중 큰 값.</b> 밴드는 외출할 때만 차므로 밴드가 없는 날도 폰 값으로 평균에 넣는다. 「덜 참」과 밴드 끊김 알림, 심박 칸은 없앴다.'},
   {v:'5.64',date:'2026-12-30',note:'<b>⌚ 걸음 평균은 하루를 채운 밴드 날만.</b> 폰 값인 날과 밴드를 일찍 벗은 날은 막대에만 남는다. 채운 날이 3일 미만이면 평균을 내지 않는다.'},
@@ -19436,6 +19438,7 @@ function routineModal(id){
    +'</div>'
    +'<div class="field"><label>빈도</label><div class="seg"><button class="'+(r.freq==='daily'?'on':'')+'" onclick="rtFreq(this,\'daily\')">매일</button><button class="'+(r.freq==='weekly'?'on':'')+'" onclick="rtFreq(this,\'weekly\')">요일 지정</button></div></div>'
    +'<div class="field" id="rt_dayswrap" style="display:'+(r.freq==='weekly'?'block':'none')+'"><label>요일</label><div id="rt_days">'+chips+'</div></div>'
+   +'<div class="field"><label for="rt_restd">쉬는 날 <span class="mut">(이 날은 뜨지 않고 달성률에서도 빠진다)</span></label><div id="rt_rest" style="display:flex;flex-wrap:wrap;gap:6px"></div><input id="rt_restd" type="date" onchange="rtRestAdd(this)"></div>'
    +'<div class="field"><label>시작일 <span class="mut">(이 날짜부터 집계 — 과거는 건드리지 않는다)</span></label><input id="rt_start" type="date" value="'+(r.start||todayStr())+'"></div>'
    +'<div class="field"><label>기간</label><div class="seg">'
      +'<button class="'+(_span==='on'?'on':'')+'" onclick="rtSpan(this,\'on\')">계속</button>'
@@ -19448,7 +19451,7 @@ function routineModal(id){
    +(id?(' <button class="ghost" onclick="retireRoutine(\''+id+'\')">'+(r.status==='retired'?'복귀':'은퇴')+'</button>'
         +' <button class="ghost" onclick="pauseRoutine(\''+id+'\')">'+(r.status==='paused'?'재개':'잠시 쉼')+'</button>'
         +(nChk?'':' <button class="ghost" style="color:var(--neg)" onclick="delRoutine(\''+id+'\')">삭제</button>')):''));
-  modal._rfreq=r.freq; modal._rspan=_span;
+  modal._rfreq=r.freq; modal._rspan=_span; modal._rrest=(r.rest||[]).slice(); rtRestPaint();
   rtSpanHint();
 }
 function rtSpan(b,v){
@@ -19478,6 +19481,9 @@ function rtSpanHint(){
   else h.textContent='';
 }
 function rtFreq(b,v){modal._rfreq=v;var bs=b.parentNode.querySelectorAll('button');for(var i=0;i<bs.length;i++)bs[i].classList.remove('on');b.classList.add('on');document.getElementById('rt_dayswrap').style.display=(v==='weekly'?'block':'none');}
+/* v5.67 쉬는 날 — 날짜를 고르면 붙고, 붙은 날짜를 누르면 빠진다 */
+function rtRestPaint(){var e=document.getElementById('rt_rest');if(e)e.innerHTML=(modal._rrest||[]).map(function(d){return '<button type="button" class="ghost sm" style="min-height:44px" aria-label="'+d+' 쉬는 날 빼기" onclick="modal._rrest=modal._rrest.filter(function(x){return x!==\''+d+'\';});rtRestPaint()">'+wkMD(d)+' '+DOW_KO[dowOf(d)]+' ×</button>';}).join('');}
+function rtRestAdd(i){var v=i.value;i.value='';if(!/^\d{4}-\d\d-\d\d$/.test(v)||modal._rrest.indexOf(v)>=0)return;modal._rrest.push(v);modal._rrest.sort();rtRestPaint();}
 function saveRoutine(id){
   var title=document.getElementById('rt_title').value.trim();
   if(!title)return alert('루틴 이름을 입력하세요');
@@ -19507,6 +19513,7 @@ function saveRoutine(id){
         +'코드를 그대로 두려면 취소하고 「코드 고정」을 켜라.'))return;
     }
     Object.assign(r,rec);
+    if(modal._rrest.length)r.rest=modal._rrest.slice(); else delete r.rest;
     if(lock)r.lockCode=true; else delete r.lockCode;
     if(move){
       r.code=issueRoutineCode(gid);
@@ -19515,6 +19522,7 @@ function saveRoutine(id){
     }else logAct('루틴수정 · '+r.code+' '+title);
   }else{
     rec.id=uid();rec.code=issueRoutineCode(gid);rec.status='active';
+    if(modal._rrest.length)rec.rest=modal._rrest.slice();
     rec.order=rtRenumber()+1;   /* 새 루틴은 항상 맨 아래 */
     DB.routines.push(rec);logAct('루틴추가 · '+rec.code+' '+title);
   }

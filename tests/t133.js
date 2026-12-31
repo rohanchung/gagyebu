@@ -98,6 +98,13 @@ const OUT=process.argv[3];
   /* 새 어깨 루틴 — 2027-01-06(수). 옛 B1 은 12/29 에 끝났다 */
   t=await p.evaluate(()=>{const R=DB.routines,C=DB.checks;DB.routines=[{id:'b',code:'B1',title:'가짜 옛 스트레칭',freq:'daily',days:[1,2,3,4,5],start:'2026-08-18',end:'2026-12-29',status:'active'},{id:'z',code:'Z1',title:'가짜 어깨',freq:'weekly',days:[1,2,3,4,5],start:'2027-01-01',end:'',status:'active'}];DB.checks={'2027-01-04':{done:['Z1'],due:['Z1'],miss:{}}};
     const o=[hlMove().replace(/<[^>]+>/g,' ').replace(/\s+/g,' '),dueOf('2026-12-31').join(),dueOf('2027-01-01').join(),dueOf('2027-01-02').join()];DB.routines=R;DB.checks=C;return o;});ok(T+'L1 어깨 줄이 새 루틴을 찾는다 · 1/1부터 · 주말 제외',/어깨 이번 주 1\/5/.test(t[0])&&t[1]===''&&t[2]==='Z1'&&t[3]==='',t);
+  /* 쉬는 날 — 1/29(금)과 2/1(월) */
+  t=await p.evaluate(()=>{const R=DB.routines,C=DB.checks,T=todayStr;DB.checks={'2027-01-25':{done:['Z2'],due:['Z2'],miss:{}}};DB.routines=[{id:'s',code:'Z2',title:'근력',freq:'weekly',days:[1,3,5],start:'2027-01-04',end:'',status:'active',rest:['2027-01-29','2027-02-01']}];
+    const w=d=>{todayStr=()=>d;const v=(hlWeek(DB.routines[0])||[]).join('/');return v;},o={jan3:w('2027-01-03'),w1:w('2027-01-06'),w4:w('2027-01-28'),w5:w('2027-02-03'),w6:w('2027-02-10'),due:['2027-01-29','2027-02-01','2027-02-03'].map(d=>dueOf(d).join())};todayStr=()=>'2027-01-28';o.line=hlMove().replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');todayStr=T;
+    routineModal('s');o.chips=document.getElementById('rt_rest').textContent;const i=document.getElementById('rt_restd');i.value='2027-02-05';i.onchange();i.value='2027-02-05';i.onchange();document.querySelector('#rt_rest button').click();o.over=modal.scrollWidth-modal.clientWidth;saveRoutine('s');o.saved=DB.routines[0].rest.join();
+    routineModal('s');while(document.querySelector('#rt_rest button'))document.querySelector('#rt_rest button').click();saveRoutine('s');o.gone='rest' in DB.routines[0];DB.routines=R;DB.checks=C;return o;});
+  ok(T+'M1 쉬는 날은 분모에서 빠진다',t.jan3===''&&t.w1==='0/3'&&t.w4==='1/2'&&t.w5==='0/2'&&t.w6==='0/3'&&t.due.join('|')==='||Z2',t);ok(T+'M2 움직임 칸에 근력 줄',/근력 이번 주 1\/2/.test(t.line),t.line);
+  ok(T+'M3 화면에서 넣고 뺀다 · 같은 날은 한 번',/1\/29 금/.test(t.chips)&&/2\/1 월/.test(t.chips)&&t.saved==='2027-02-01,2027-02-05'&&!t.gone&&t.over<=0,t);
   await p.evaluate(()=>{window.__HERR=1;HL.at=0;HL.sig='';HL.rows=[];hlLoad();renderEmr();});ok(T+'E1 못 읽어도 화면은 그대로',!(await txt('.hlg')));
   ok(T+'E2 오류 없음',!errs.length,errs);await c.close();}));
  console.log('t133 '+(n-bad)+'/'+n);await b.close();process.exit(bad?1:0);})().catch(e=>{console.log('  ✗ 멈춤 '+e.message.slice(0,500));process.exit(1);});
