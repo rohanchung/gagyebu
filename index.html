@@ -2671,11 +2671,11 @@ article.gcard header{flex-wrap:nowrap;gap:6px}article.gcard h3{flex:1;min-width:
 /* 🧊 v5.44 냉장고 · 재료 적기 */
 .frg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}.frr{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding:4px 0}.frr:first-of-type{border-top:0}.frn{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:14px;color:var(--ink);text-align:left;padding:4px 0;overflow-wrap:anywhere}button.frn{cursor:pointer}.frn b{font-weight:600}.frn small,.frp summary small,.frpl small{font-size:12px;color:var(--muted);font-weight:400}.frn small{display:block}.frr .ghost{flex:none;font-weight:500}
 .frgo summary,.frp summary{cursor:pointer;font-size:14px}.frp details{border-top:1px solid var(--line)}.frp details:first-child{border-top:0}.frp summary{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;list-style:none}.frp summary b{font-weight:600;white-space:nowrap}.frp summary>span small{margin-left:8px}.frpl{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;background:none;font:inherit;font-size:13px;color:var(--ink);padding:6px 0 6px 12px;text-align:left;cursor:pointer}
-.frpv{display:flex;justify-content:space-between;gap:10px;align-items:baseline;border-top:1px solid var(--line);padding:7px 0;font-size:13px}.frpv b{font-weight:500;min-width:0;overflow-wrap:anywhere}.frpv span{color:var(--muted);text-align:right;flex:0 1 auto}.frpv.bad b,.frpv.bad span{color:var(--neg,#d64545)}.frmsg{font-size:13px;margin-bottom:8px}#frPv{margin-bottom:12px}#frT{width:100%;font-size:16px;line-height:1.6}
-.frm2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.frun{padding:9px 0;font-size:13px}
+.frpv{display:flex;justify-content:space-between;gap:10px;align-items:baseline;border-top:1px solid var(--line);padding:7px 0;font-size:13px}.frpv b{font-weight:500;min-width:0;overflow-wrap:anywhere}.frpv span{color:var(--muted);text-align:right;flex:0 1 auto}.frpv.bad b,.frpv.bad span{color:var(--neg,#d64545)}.frmsg{font-size:13px;margin-bottom:8px}#frPv,.vnpv{margin-bottom:12px}#frT,.vnt{width:100%;font-size:16px;line-height:1.6}
+.frm2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.frm2 input{width:100%;min-width:0}.frun{padding:9px 0;font-size:13px}
 .buyr{display:grid;grid-template-columns:minmax(0,1fr) 54px 60px 82px 32px;gap:5px;margin-bottom:5px}.buyr .ghost{padding:0}.buyc .dchip{font-family:inherit}
 @media(max-width:900px){.frg{grid-template-columns:minmax(0,1fr);gap:0}}
-@media(max-width:600px){.frr .ghost,.buyr .ghost,.frgo summary,.frpl{min-height:44px}.frr .ghost{min-width:44px}.buyr{grid-template-columns:1fr 1fr 1.5fr 44px;padding-bottom:7px;border-bottom:1px solid var(--line)}.buyr .b_name{grid-column:1/-1}.buyr input{min-height:44px}.buyc .dchip{min-height:44px;padding:4px 14px}.frgo summary{display:flex;align-items:center}}
+@media(max-width:600px){.vnd{grid-template-columns:minmax(0,1fr);gap:0}.frr .ghost,.buyr .ghost,.frgo summary,.frpl{min-height:44px}.frr .ghost{min-width:44px}.buyr{grid-template-columns:1fr 1fr 1.5fr 44px;padding-bottom:7px;border-bottom:1px solid var(--line)}.buyr .b_name{grid-column:1/-1}.buyr input{min-height:44px}.buyc .dchip{min-height:44px;padding:4px 14px}.frgo summary{display:flex;align-items:center}}
 .labtbl .medn{font-weight:400}.labtbl .medw.nt .medn{font-weight:700;text-decoration:underline dotted;text-underline-offset:3px}
 .lnpast summary{cursor:pointer;font-size:14px;font-weight:600;min-height:32px;display:flex;align-items:center;gap:6px}.lnpast summary::before{content:'▸';color:var(--muted)}.lnpast[open] summary::before{content:'▾'}.lnpast summary .mut{font-weight:400;font-size:12px}
 @media(max-width:600px){.lnpast summary{min-height:44px}}
@@ -2807,6 +2807,7 @@ article.gcard header{flex-wrap:nowrap;gap:6px}article.gcard h3{flex:1;min-width:
     <div class="hub" data-h="store" role="button" tabindex="0"></div>
     <div class="m" data-v="items">🗡️ 재물관리</div>
     <div class="m" data-v="fridge">🧊 냉장고</div>
+    <div class="m" data-v="vanity">💄 화장대</div>
     <div class="m" data-v="src">📂 증빙함</div>
     <div class="m" data-v="log">🪶 로그</div>
   </div>
@@ -2836,6 +2837,7 @@ article.gcard header{flex-wrap:nowrap;gap:6px}article.gcard h3{flex:1;min-width:
     <div class="view" id="v-agora"></div>
     <div class="view" id="v-items"></div>
     <div class="view" id="v-fridge"></div>
+    <div class="view" id="v-vanity"></div>
     <div class="view" id="v-budget"></div>
     <div class="view" id="v-src"></div>
     <div class="view" id="v-log"></div>
@@ -4260,7 +4262,7 @@ function topupNeed(bal,amt){
    🔒 틀은 각 화면(.view) **안의 맨 위**에 그린다 — 렌더 한 번에 틀과 본문이 같이 새로 그려져 엇갈릴 수 없다.
    🔒 부품은 하나씩: uiTabs · uiSeg · uiChips · uiPnav · uiKpi. 같은 역할에 다른 모양을 만들지 않는다. */
 var HUBS={goal:{i:'🎯',t:'목표',v:['goal','reward','hong']},money:{i:'📜',t:'재정',v:['cal','dash','cashflow','budget','acct','tax']},
-  health:{i:'🩺',t:'건강',v:['emr','labs','weight','insu']},note:{i:'📖',t:'기록',v:['journal','agora','life']},store:{i:'📂',t:'보관',v:['items','fridge','src','log']}};
+  health:{i:'🩺',t:'건강',v:['emr','labs','weight','insu']},note:{i:'📖',t:'기록',v:['journal','agora','life']},store:{i:'📂',t:'보관',v:['items','fridge','vanity','src','log']}};
 var HUB_LAST={};
 function hubOf(v){for(var k in HUBS)if(HUBS[k].v.indexOf(v)>=0)return k;return '';}
 function hubNav(v){
@@ -5726,6 +5728,97 @@ function frSave(id){
   save();closeModal();renderFridge();
 }
 function frDel(id){if(!confirm('이 재료를 지울까?'))return;DB.fridge=(DB.fridge||[]).filter(function(o){return o.id!==id;});save();closeModal();renderFridge();}
+/* ══════ 💄 v5.80 화장대(외과 id 323) ══════
+   🔒 DB.health.vanity[{id,name,n,size,st:'new'|'use',open,exp,note,at,gone}] 만 읽고 쓴다. 서버에서는 health/rest 안의 vanity 배열이다.
+      냉장고(DB.fridge)·가계부·물품(DB.items)과 섞지 않는다. 알림도 점수도 만들지 않는다.
+   🔒 모르는 칸은 비운다. 뜯은 날은 「뜯기」를 누른 날이나 직접 적은 날만 남긴다. 넣은 날로 채우지 않는다. */
+var VN_ST=[['use','쓰는 중'],['new','새것'],['','상태 모름']],VN_DRAFT='',VN_UN=['개','ea','매','장','팩','통','병','튜브','박스','세트'];
+function vnAll(){var h=DB.health||{};return Array.isArray(h.vanity)?h.vanity.filter(function(x){return x&&x.id&&x.name;}):[];}
+function vnPut(a){DB.health=DB.health||{};if(!Array.isArray(DB.health.vanity))DB.health.vanity=[];a.forEach(function(x){DB.health.vanity.push(x);});}
+function vnGet(id){return vnAll().filter(function(x){return String(x.id)===String(id);})[0];}
+function vnSt(x){return x.st==='new'||x.st==='use'?x.st:'';}
+function vnDt(d){return d?(d.slice(0,4)===todayStr().slice(0,4)?'':d.slice(0,4)+'/')+frMd(d):'';}
+function vnSub(x){return [x.open?vnDt(x.open)+' 뜯음':'',x.exp?'유통기한 '+vnDt(x.exp)+(x.exp<todayStr()?' 지남':''):'',x.note||''].filter(Boolean).map(mdEsc).join(' · ');}
+function vnAmt(x){return [frNum(x.n)?frNum(x.n)+'개':'',x.size||''].filter(Boolean).join(' · ');}
+function renderVanity(){
+  var e=document.getElementById('v-vanity');if(!e)return;var A=vnAll(),H=A.filter(function(x){return !x.gone;}),G=A.filter(function(x){return x.gone;}).sort(function(a,b){return a.gone<b.gone?1:-1;});
+  var h=pf('vanity',{status:H.length?'화장품 '+H.length+'가지':'',actions:'<button class="btn sm" onclick="vnModal()">+ 화장품 넣기</button>'});
+  h+=H.length?'<div class="frg">'+VN_ST.map(function(s){var L=H.filter(function(x){return vnSt(x)===s[0];}).sort(function(a,b){return String(a.name).localeCompare(String(b.name),'ko');});
+      if(!L.length&&!s[0])return '';
+      return '<section class="sec"><h4>'+s[1]+' <span class="mut">'+L.length+'</span></h4>'+(L.map(vnRow).join('')||'<div class="mut">없음</div>')+'</section>';}).join('')+'</div>'
+    :'<div class="sec mut">「화장품 넣기」를 누르고 한 줄에 하나씩 적으면 추가된다.</div>';
+  if(G.length)h+='<details class="sec frgo"><summary>다 쓴 것 '+G.length+'개</summary>'+G.map(function(x){return '<div class="frr"><span class="frn">'+mdEsc(x.name)+'<small>'+vnDt(x.gone)+'</small></span><button class="ghost" onclick="vnAct(\''+frQ(x.id)+'\',\'back\')">되돌리기</button></div>';}).join('')+'</details>';
+  e.innerHTML=h;
+}
+function vnRow(x){var id=frQ(x.id),s=vnSub(x),q=vnAmt(x),b=function(k,t){return '<button class="ghost" aria-label="'+frQ(x.name)+' '+t+'" onclick="vnAct(\''+id+'\',\''+k+'\')">'+t+'</button>';};
+  return '<div class="frr"><button class="frn" onclick="vnModal(\''+id+'\')">'+mdEsc(x.name)+(q?' <b>'+mdEsc(q)+'</b>':'')+(s?'<small>'+s+'</small>':'')+'</button>'
+    +(vnSt(x)==='new'?b('open','뜯기'):frNum(x.n)>1?b('less','−1개'):'')+b('gone','다 씀')+'</div>';}
+function vnAct(id,k){
+  var x=vnGet(id);if(!x)return;var n=frNum(x.n);
+  if(k==='back')delete x.gone;
+  else if(k==='gone')x.gone=todayStr();
+  else if(k==='less'){if(n>1)x.n=n-1;}
+  else if(k==='open'){
+    if(n>1){var y={id:uid(),name:x.name,n:1,st:'use',open:todayStr(),at:todayStr()};['size','exp','note'].forEach(function(f){if(x[f])y[f]=x[f];});x.n=n-1;vnPut([y]);}   /* 여러 개면 하나만 뜯는다 */
+    else{x.st='use';x.open=todayStr();}}
+  save();renderVanity();
+}
+/* 한 줄에 하나 — 「레티놀 2500 2개 15ml 새것」. 단위 없는 숫자는 제품 이름으로 둔다 */
+function vnParse(line){
+  var o={raw:line,name:''},N=[],s=line.trim(),m,w,i,d,op,bad=function(x){o.err=o.err||x;};
+  if(m=/\(([^()]*)\)\s*$/.exec(s)){if(m[1].trim())o.note=m[1].trim();s=s.slice(0,m.index).trim();}
+  s=s.replace(/(쓰던|쓰는|뜯은)\s+(것|거|중)(?=\s|$)/g,'$1$2').replace(/새\s+(것|거)(?=\s|$)/g,'새$1');
+  var W=s?s.split(/\s+/):[],st=function(v){if(o.st&&o.st!==v)bad('새것과 쓰던 것이 같이 나온다');o.st=v;};
+  for(i=0;i<W.length;i++){w=W[i];
+    if(/^(새것|새거|새제품|미개봉)$/.test(w)){st('new');continue;}
+    if(/^(쓰던것|쓰던거|쓰는중|쓰는것|쓰던|사용중|뜯은것|뜯은거)$/.test(w)){st('use');continue;}
+    if(/^(뜯음|개봉)$/.test(w)){st('use');op=1;continue;}
+    if(!/^\d+\.\d+$/.test(w)&&(d=frDay(w))!==null){if(!d){bad('없는 날짜다');continue;}
+      if(op===1||/^(뜯음|개봉)$/.test(W[i+1]||'')){if(o.open)bad('뜯은 날이 두 번 나온다');if(d>todayStr()&&!/^\d{4}/.test(w))d=frDay((+d.slice(0,4)-1)+'-'+d.slice(5));if(!d||d>todayStr())bad('뜯은 날이 오늘보다 뒤다');o.open=d;op=2;}
+      else{if(o.exp)bad('날짜가 두 번 나온다');o.exp=d;}continue;}
+    if((m=/^(\d+)([가-힣a-zA-Z]+)$/.exec(w))&&VN_UN.indexOf(m[2].toLowerCase())>=0){if(o.n!=null)bad('개수가 두 번 나온다');if(!+m[1])bad('개수가 0이다');o.n=+m[1];continue;}
+    if(/^\d+(\.\d+)?(ml|g|kg|l|oz)$/i.test(w)){if(o.size)bad('용량이 두 번 나온다');o.size=w;continue;}
+    N.push(w);}
+  o.name=N.join(' ');if(!o.name)bad('이름이 없다');return o;
+}
+function vnLines(v){return String(v||'').split(/\n/).filter(function(x){return x.trim();}).map(vnParse);}
+function vnPv(){
+  var e=document.getElementById('vnPv'),b=document.getElementById('vnSave');if(!e)return;var n=0,has={};vnAll().forEach(function(x){if(!x.gone)has[frKey(x.name)]=1;});
+  e.innerHTML=vnLines(VN_DRAFT).map(function(x){if(x.err)return '<div class="frpv bad"><b>'+mdEsc(x.raw.trim())+'</b><span>못 읽음 · '+x.err+'</span></div>';n++;
+    return '<div class="frpv"><b>'+mdEsc(x.name)+'</b><span>'+[mdEsc(vnAmt(x)),x.st==='new'?'새것':x.st==='use'?'쓰는 중':'상태 모름',vnSub(x),has[frKey(x.name)]?'이미 있음':''].filter(Boolean).join(' · ')+'</span></div>';}).join('');
+  b.textContent=n?n+'개 저장':'저장';b.disabled=!n;
+}
+function vnAddModal(msg){
+  openModal('<div class="mtop"><h3>화장품 넣기</h3><span class="x" onclick="closeModal()">×</span></div>'
+    +'<div class="field"><label for="vnT">한 줄에 하나씩 적는다. 이름만 적어도 된다. 메모는 괄호 안에 적는다.</label><textarea id="vnT" class="vnt" rows="6" placeholder="수분 크림 50ml 쓰던 것&#10;마스크팩 10매 새것 (2월부터)&#10;로션" oninput="VN_DRAFT=this.value;vnPv()">'+mdEsc(VN_DRAFT)+'</textarea></div>'
+    +(msg?'<div class="frmsg" role="status">'+msg+'</div>':'')+'<div id="vnPv" class="vnpv"></div><button class="btn" id="vnSave" onclick="vnAddSave()">저장</button>');
+  vnPv();
+}
+function vnAddSave(){
+  var L=vnLines(VN_DRAFT),ok=L.filter(function(x){return !x.err;}),no=L.filter(function(x){return x.err;});if(!ok.length)return;
+  vnPut(ok.map(function(x){var o={id:uid(),name:x.name,at:todayStr()};['n','size','st','open','exp','note'].forEach(function(k){if(x[k]!=null&&x[k]!=='')o[k]=x[k];});return o;}));
+  VN_DRAFT=no.map(function(x){return x.raw.trim();}).join('\n');save();renderVanity();
+  if(no.length)vnAddModal(ok.length+'개를 넣었다. 못 읽은 '+no.length+'줄은 아래에 남겨 두었다.');else closeModal();
+}
+function vnModal(id){
+  if(!id)return vnAddModal();var x=vnGet(id);if(!x)return;
+  var f=function(k,l,v,t){return '<div class="field"><label for="'+k+'">'+l+'</label><input id="'+k+'" '+(t||'autocomplete="off"')+' value="'+frQ(v)+'"></div>';};
+  openModal('<div class="mtop"><h3>'+mdEsc(x.name)+'</h3><span class="x" onclick="closeModal()">×</span></div>'+f('vnN','이름',x.name)
+    +'<div class="frm2">'+f('vnC','개수',x.n,'inputmode="numeric" autocomplete="off"')+f('vnZ','용량',x.size)+'</div>'
+    +'<div class="field"><label>상태</label><div class="seg" id="vnS">'+VN_ST.map(function(s){return '<button data-s="'+s[0]+'" class="'+(s[0]===vnSt(x)?'on':'')+'" onclick="[].forEach.call(this.parentNode.children,function(b){b.classList.remove(\'on\')});this.classList.add(\'on\')">'+s[1]+'</button>';}).join('')+'</div></div>'
+    +'<div class="frm2 vnd">'+f('vnO','뜯은 날 (알 때만)',x.open,'type="date"')+f('vnE','유통기한 (알 때만)',x.exp,'type="date"')+'</div>'+f('vnM','메모',x.note)
+    +'<button class="btn" id="vnSave" onclick="vnSave(\''+frQ(id)+'\')">저장</button> <button class="ghost" onclick="vnDel(\''+frQ(id)+'\')">지우기</button>');
+}
+function vnSave(id){
+  var x=vnGet(id);if(!x)return closeModal();var v=function(k){return document.getElementById(k).value.trim();},c=v('vnC'),n=frNum(c);
+  if(!v('vnN'))return alert('이름을 적어라');
+  if(c&&!n)return alert('개수는 1부터 적는다. 다 썼으면 목록에서 「다 씀」을 누른다');
+  if(v('vnO')>todayStr())return alert('뜯은 날이 오늘보다 뒤다');
+  x.name=v('vnN');var s=(document.querySelector('#vnS .on')||{dataset:{}}).dataset.s||'';
+  [['n',n],['size',v('vnZ')],['st',s],['open',v('vnO')],['exp',v('vnE')],['note',v('vnM')]].forEach(function(p){if(p[1])x[p[0]]=p[1];else delete x[p[0]];});
+  save();closeModal();renderVanity();
+}
+function vnDel(id){if(!confirm('이 화장품을 지울까?'))return;DB.health.vanity=DB.health.vanity.filter(function(o){return !o||String(o.id)!==String(id);});save();closeModal();renderVanity();}
 /* ── 거래 창의 재료 칸 — 식비 지출에만. 접힌 채로 시작하고, 안 적으면 지금과 똑같이 저장된다 ── */
 function buyWant(){return modal._type==='expense'&&(document.getElementById('fCat')||{}).value==='식비';}
 function buyClean(b){var o={id:b.id||uid(),name:String(b.name).trim()},q=frNum(b.qty),p=frNum(b.price),u=String(b.unit||'').trim();if(q!=null)o.qty=q;if(u)o.unit=u;if(p!=null)o.price=Math.round(p);return o;}
@@ -19361,7 +19454,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.79';
+var APP_VERSION='5.80';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -19376,6 +19469,7 @@ function footWho(){
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 /* 지난 기록은 changelog.js 에 있다 — 「이전 기록 보기」를 누를 때만 받는다(v5.78). 새 기록은 여기 맨 위에 적고 version.json 도 같이 올린다 */
 var CHANGELOG_OLD=null,CHANGELOG=[
+  {v:'5.80',date:'2027-01-01',note:'<b>💄 보관에 「화장대」가 생겼다.</b> 냉장고 바로 옆이다. 쓰는 중인 것과 새것을 따로 보인다.<br><b>넣기</b> — 한 줄에 하나씩 적는다. 예: 「수분 크림 50ml 쓰던 것」. 모르는 것은 비워 둔다.<br><b>뜯기</b> — 새것에서 하나를 뜯으면 쓰는 중으로 옮기고 오늘을 뜯은 날로 적는다. 다 쓴 것은 「다 씀」을 누른다.'},
   {v:'5.79',date:'2027-01-01',note:'<b>🙂 사주에 「관상」 탭이 생겼다.</b> 얼굴 그림 위의 점이나 번호를 누르면 정확한 위치와 뜻, 근거 책, 확신도가 바로 아래에 열린다.<br><b>다섯 분야</b> — 재물·사업·연애·건강·성공을 고르면 관련된 점과 부위만 진하게 남고, 그 분야의 좋은 점과 약한 점, 때가 나온다.<br>그림은 거울처럼 그렸다. 왼쪽 얼굴이 그림 왼쪽이다. 사진은 싣지 않는다.'},
   {v:'5.78',date:'2027-01-01',note:'<b>⚡ 덜 새로고침하고, 덜 깜빡이고, 더 빨리 켜진다.</b><br><b>새 판 알림</b> — 켜 둔 탭에 새 판이 나오면 아래에 알린다. 안 보낸 기록을 먼저 보내고 새로고침한다.<br><b>다시 그리기</b> — 드릴이나 모의시험 중, 글을 쓰는 중에는 화면을 다시 그리지 않는다. 손을 떼면 그때 새 값으로 바뀐다. 보던 자리와 펼친 칸은 그대로 둔다. 바뀐 내용이 없으면 그리지 않는다.<br><b>저장</b> — 보던 달이나 정렬처럼 보기만 바꾼 것은 서버 저장을 부르지 않는다. 저장이 다섯 번 실패해 멈춰도 연결이 돌아오면 이어서 보낸다.<br><b>크기</b> — 지난 업데이트 기록은 열 때만 받는다.'},
   {v:'5.77',date:'2027-01-01',note:'<b>🧺 냉장고에 재료를 한 번에 여러 개 넣는다.</b> 한 줄에 하나씩 적고 저장을 한 번 누른다. 예: 「두부 2모 냉장 1/20」. 이름만 적어도 된다. 못 읽은 줄은 지우지 않고 까닭과 함께 남긴다.<br><b>🏛 아고라 숫자</b> — 「기록 없음」과 「안 함」을 따로 세고, 쉬는 날은 예정에서 뺀다. 할부는 이달 몫과 산 금액을 함께 보인다. 아고라 화면에서 숫자를 못 불러오던 것도 고쳤다.'},
@@ -22120,7 +22214,7 @@ function hongDraw(){
 }
 var VIEW_RENDER={emr:emrOpen,daily:renderDaily,goal:renderGoal,reward:renderReward,dash:renderDash,cal:renderCal,cashflow:renderCashflow,
   acct:renderAcct,tax:renderTax,budget:renderBudget,weight:renderWeight,labs:renderLabs,insu:renderInsu,
-  saju:sajuOpen,journal:renderJournal,life:renderLife,work:renderWork,agora:agoraOpen,items:renderItems,fridge:renderFridge,log:renderLog,study:renderStudy,src:renderSources,hong:hongOpen};
+  saju:sajuOpen,journal:renderJournal,life:renderLife,work:renderWork,agora:agoraOpen,items:renderItems,fridge:renderFridge,vanity:renderVanity,log:renderLog,study:renderStudy,src:renderSources,hong:hongOpen};
 
 /* ====== 이벤트 ====== */
 /* v2.5 ⇔ 메뉴 텍스트를 아이콘/글자로 가른다. 접을 때 글자만 숨기면 된다.
