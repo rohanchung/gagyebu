@@ -61,7 +61,7 @@ const OUT=process.argv[3];
     [['배달',15000],['배달',9000],['식비',30000],['카페',5000]].forEach(function(x,i){DB.transactions.push({id:'q'+i,type:'expense',date:'2027-01-0'+(i+2),amt:x[1],cat:x[0],method:'현금',acct:'m'});});renderDaily();});
   const A=await p.evaluate(()=>({m:[...document.querySelectorAll('.tddm')].map(e=>e.textContent),tx:document.querySelector('#tdcard').textContent,fl:[...document.querySelectorAll('.tdfl')].map(e=>e.textContent)}));
   ok(W+' A2 켜진 메뉴만 · 값과 단백질과 메모 · 칼륨과 나트륨은 안 보인다',A.m.length===3&&/4,000원 · 단백질 30g/.test(A.m[0])&&/가짜 메모/.test(A.m[0])&&A.m[2]==='다른 것'&&!/999|888|숨긴/.test(A.tx),A.m);
-  ok(W+' A3 남은 돈: 식비 7만 · 배달 2건 4천 넘음 · 카페는 없다',/70,000/.test(A.fl[0])&&/2건/.test(A.fl[1])&&/4,000 넘음/.test(A.fl[1])&&A.fl.length===3&&!/카페/.test(A.fl.join()),A.fl);
+  ok(W+' A3 남은 돈: 식비 4만(지난달 할부 이달 몫 3만 포함) · 배달 2건 4천 넘음 · 카페는 없다',/40,000/.test(A.fl[0])&&/2건/.test(A.fl[1])&&/4,000 넘음/.test(A.fl[1])&&A.fl.length===3&&!/카페/.test(A.fl.join()),A.fl);
   if(OUT){await p.screenshot({path:OUT+'/diet_'+W+'.png',fullPage:true});}
   await tap('두부덮밥');ok(W+' B1 한 번 누르면 그날 저녁으로',await din()==='가짜 두부덮밥'&&await p.evaluate(()=>document.querySelector('.tddm.on').textContent.indexOf('두부덮밥')>0));
   await p.waitForTimeout(2600);ok(W+' B2 서버로 간다 · 어제 기록은 그대로',await p.evaluate(()=>{const m=__S.kv.meals.data;return m['2027-01-06'].d.a==='가짜 두부덮밥'&&m['2027-01-05'].d.a==='가짜 어제'&&m['2027-01-05'].dietOk===true&&m['2027-01-06'].dietOk===undefined;}));

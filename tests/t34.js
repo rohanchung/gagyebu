@@ -187,7 +187,7 @@ async function boot(st,opt){
   const shown=await p.$$eval('#v-log .sec > div',es=>es.filter(e=>e.offsetParent!==null&&e.querySelector('.pill')).length);
   ok('G1 기본 3건만 펼침',shown===3,shown);
   /* ⚠️ '#v-log button' 은 탭 버튼을 먼저 잡는다 — 처음 이걸로 짜서 탭이 바뀌어버렸다 */
-  ok('G2 더보기 버튼',(await p.$eval('#verMore',e=>e.textContent)).indexOf('더 보기')>=0);
+  ok('G2 더보기 버튼',(await p.$eval('#verMore',e=>e.textContent)).indexOf('이전 기록 보기')>=0);
   await p.click('#verMore');await p.waitForTimeout(300);
   const all=await p.$$eval('#verRest > div',es=>es.length);
   ok('G3 펼치면 나머지 노출',all>0&&(await p.$eval('#verRest',e=>e.style.display))!=='none',all);

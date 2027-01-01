@@ -86,6 +86,7 @@ console.log('=== 🔑 계좌는 저장이 아니라 파생이다 ===');
 console.log('\n=== 유출 이중계상이 사라졌다 ===');
 {const {c,p,errs}=await boot(b,ST);
  const r=await p.evaluate(()=>{
+   DB.ui.month='2026-08';   /* 켜면 늘 오늘 달이다(v5.70) — 볼 달을 고른다 */
    const tx=cfTxns('month');
    let tin=0,tout=0,naive=0;
    tx.forEach(t=>{if(cfIsCashIn(t))tin+=t.amt;else if(cfIsCashOut(t))tout+=t.amt;
@@ -115,7 +116,7 @@ console.log('\n=== 신용카드는 settle 로만 나간다 ===');
 
 console.log('\n=== 미지정은 사람만 아는 것에만 뜬다 ===');
 {const {c,p,errs}=await boot(b,ST);
- const r=await p.evaluate(()=>{const u=cfUnassigned(cfTxns('month'));
+ const r=await p.evaluate(()=>{DB.ui.month='2026-08';const u=cfUnassigned(cfTxns('month'));
    const o=cfOrphanMethods(cfTxns('month'));
    return {ids:u.map(t=>t.id).sort().join(','), n:u.length,
      orphKeys:Object.keys(o).join(','), orphSum:o['카카오(사업자)']};});
@@ -123,7 +124,7 @@ console.log('\n=== 미지정은 사람만 아는 것에만 뜬다 ===');
  ok(r.n===1,'미지정 1건', r.n);
  ok(r.orphKeys==='카카오(사업자)','고아 결제수단 별도 검출', r.orphKeys);
  ok(r.orphSum===44995,'고아 금액', r.orphSum);
- const ui=await p.evaluate(()=>{renderCashflow();const h=document.getElementById('v-cashflow').innerHTML;
+ const ui=await p.evaluate(()=>{DB.ui.month='2026-08';renderCashflow();const h=document.getElementById('v-cashflow').innerHTML;
    return {una:/출금계좌 미지정 1건/.test(h), orph:/카드 목록에 없다/.test(h),
      noBtn:!/cfFixBtn/.test(h), noGuess:typeof window.cfGuessAcct==='undefined'};});
  ok(ui.una,'미지정 경고 (현금·이체만)');

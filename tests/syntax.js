@@ -27,4 +27,11 @@ try{
   }
   process.exit(1);
 }
+/* 🔒 v5.78 판 번호 두 곳이 어긋나면 열린 탭이 새 판을 모르거나, 새로고침해도 알림이 안 사라진다 */
+const root=path.join(__dirname,'..'),av=(/var APP_VERSION='([\d.]+)'/.exec(body)||[])[1];
+if(path.resolve(FILE)===path.join(root,'index.html')){
+  const jv=JSON.parse(fs.readFileSync(path.join(root,'version.json'),'utf8')).v;
+  if(jv!==av){console.log('✗ version.json '+jv+' ≠ APP_VERSION '+av);process.exit(1);}
+  new vm.Script(fs.readFileSync(path.join(root,'changelog.js'),'utf8'),{filename:'changelog.js'});
+}
 console.log('전부 통과 (문법 1건)');

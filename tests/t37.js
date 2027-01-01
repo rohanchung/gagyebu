@@ -102,7 +102,7 @@ async function boot(st){
  {
   const {b,p,errs}=await boot(BASE());
   await p.evaluate(()=>gotoTab('cal'));await p.waitForTimeout(600);
-  await p.evaluate(d=>renderDay(d),D);await p.waitForTimeout(300);
+  await p.evaluate(d=>{DB.ui.month=d.slice(0,7);renderCal();renderDay(d);},D);await p.waitForTimeout(300);
   const order=await p.$$eval('#dayPanel .txr .txr-t',es=>es.map(e=>e.textContent.trim()));
   /* 입력순: 생활용품(1,000) → 식비(50,000) → 가상학원(20,000)
      ⚠️ v2.51 은 금액 내림차순이라 식비가 맨 위였다 */
@@ -118,7 +118,7 @@ async function boot(st){
  /* ── D. ④ 캘린더 툴팁 ── */
  {
   const {b,p}=await boot(BASE());
-  await p.evaluate(()=>gotoTab('cal'));await p.waitForTimeout(600);
+  await p.evaluate(()=>gotoTab('cal'));await p.waitForTimeout(600);await p.evaluate(d=>{DB.ui.month=d.slice(0,7);renderCal();},D);
   const tips=await p.$$eval('.cell[data-date="'+D+'"] .cl',es=>es.map(e=>e.getAttribute('data-tip')));
   ok('D1 모든 줄에 툴팁',tips.every(t=>!!t),JSON.stringify(tips));
   ok('D2 적요가 들어간다',tips.some(t=>t.indexOf('다이소 정리함')>=0),JSON.stringify(tips));

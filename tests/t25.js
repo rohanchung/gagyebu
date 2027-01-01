@@ -153,7 +153,7 @@ console.log('\n=== 발생 / 카드결제 토글 ===');
  ok(r.cash8===78500+7000,'카드결제(8월) = 8월 결제분 78,500 + 체크 7,000', r.cash8);
  ok(r.cash9===153322,'카드결제(9월) = 153,322 (안경 1회차 포함)', r.cash9);
  ok(r.cash11===100000,'카드결제(11월) = 안경 3회차만', r.cash11);
- const ui=await p.evaluate(()=>{setPlMode('accrual');renderCal();
+ const ui=await p.evaluate(()=>{DB.ui.month='2026-08';setPlMode('accrual');renderCal();
    const a=document.getElementById('v-cal').innerHTML;
    setPlMode('cash');renderCal();
    const b=document.getElementById('v-cal').innerHTML;
