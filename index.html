@@ -18087,6 +18087,31 @@ function bnavSync(){
 }
 function bnavMore(on){document.body.classList.toggle('navopen',on==null?!document.body.classList.contains('navopen'):on);bnavSync();}
 function bnavGo(k){if(k==='more')return bnavMore();bnavMore(false);gotoTab(k);}
+/* ⚡ v5.83 바뀐 데만 고친다 — 로한(1/1): 「누를 때마다 오른쪽이 새로고침된다」
+   새로 그린 글(nw)과 지금 화면(od)을 견줘 다른 노드만 손댄다. 같은 노드는 그대로 남아 스크롤 · 커서 · 펼친 칸이 지켜진다.
+   🔒 .dcalp-slot 자리의 달력은 여기서 건드리지 않는다(부르는 쪽이 맡는다) · <details> 를 편 상태는 사람 것이다 */
+function domMorph(od,nw){
+  var a=[].slice.call(od.childNodes),b=[].slice.call(nw.childNodes),i,o,n;
+  for(i=0;i<b.length;i++){
+    o=a[i];n=b[i];
+    if(!o){od.appendChild(n);continue;}
+    if(n.nodeType===1&&n.className==='dcalp-slot'||o.isEqualNode(n))continue;
+    if(o.nodeType!==n.nodeType||o.nodeName!==n.nodeName){od.replaceChild(n,o);continue;}
+    if(o.nodeType!==1){o.nodeValue=n.nodeValue;continue;}
+    [].slice.call(o.attributes).forEach(function(x){if(!n.hasAttribute(x.name)&&!(o.nodeName==='DETAILS'&&x.name==='open'))o.removeAttribute(x.name);});
+    [].slice.call(n.attributes).forEach(function(x){if(o.getAttribute(x.name)!==x.value)o.setAttribute(x.name,x.value);});
+    domMorph(o,n);
+  }
+  for(;i<a.length;i++)od.removeChild(a[i]);
+}
+/* 손댄 입력칸을 그린 값으로 — 지금 적고 있는 식사·요청 칸만 그대로 둔다(통째로 그리던 때와 같은 약속) */
+function domVals(el){
+  [].forEach.call(el.querySelectorAll('input,textarea,select'),function(x){
+    if(x===document.activeElement&&(/^tdm_/.test(x.id)||x.dataset.akv))return;
+    if(x.nodeName==='SELECT'){var k=-1;[].forEach.call(x.options,function(p,j){if(p.defaultSelected)k=j;});k=k<0?0:k;if(x.options.length&&x.selectedIndex!==k)x.selectedIndex=k;}
+    else if(x.type==='checkbox'||x.type==='radio'){if(x.checked!==x.defaultChecked)x.checked=x.defaultChecked;}
+    else if(x.type!=='file'&&x.value!==x.defaultValue)x.value=x.defaultValue;});
+}
 function renderDaily(){
   hlLoad();
   syncAllMilestones();
@@ -18177,9 +18202,18 @@ function renderDaily(){
   var keep=!!(oldCal&&oldCal.__key===calKey);
   /* 적던 글자를 지킨다 — 다른 저장이나 동기화로 다시 그려도 커서와 글이 남는다 */
   var ae=document.activeElement, typing=ae&&/^tdm_/.test(ae.id||'')?{id:ae.id,v:ae.value,a:ae.selectionStart,z:ae.selectionEnd}:null;
-  var side=tdSide();
-  vd.innerHTML=topbar+(side||(window.innerWidth<=600&&dview()==='month')?'':tdCard(t))+'<div class="dlay'+(open?' open':'')+'">'+(keep?'<div class="dcalp-slot"></div>':calPane)
+  var side=tdSide(), sig=[side,open,d,tab,_dv,_dw,_dv==='month'?curMonth():dweekStart(),window.innerWidth<=600].join('|'), same=!!oldCal&&vd.__sig===sig; vd.__sig=sig;
+  var html=topbar+(side||(window.innerWidth<=600&&dview()==='month')?'':tdCard(t))+'<div class="dlay'+(open?' open':'')+'">'+(keep||same?'<div class="dcalp-slot"></div>':calPane)
     +(open?'<aside class="ddraw" aria-label="'+d+' 그 날 표">'+dayPane+'</aside><div class="ddrawbg" onclick="dayOpenSet(false)"></div>':side?'<aside class="tdside">'+tdCard(t)+'</aside>':'')+'</div>';
+  if(same){   /* 같은 날 · 같은 보기 — 누른 것만 바뀐다 */
+    var mt=document.createElement('div'); mt.innerHTML=html; domMorph(vd,mt); domVals(vd);
+    if(!keep){   /* 달력도 바뀐 칸만. dvFitLines 가 붙인 「+N개 더」 줄은 걷고 견준 뒤 바로 다시 맞춘다 */
+      [].forEach.call(oldCal.querySelectorAll('.dmmore'),function(e){if(e.__fit)e.remove();});
+      mt.innerHTML=calPane; domMorph(oldCal,mt.firstChild); oldCal.__key=calKey; dvFit();}
+    if(calNeed())setTimeout(calFetch,0);
+    return;
+  }
+  vd.innerHTML=html;
   if(typing){var te=document.getElementById(typing.id);if(te){te.value=typing.v;te.focus({preventScroll:true});try{te.setSelectionRange(typing.a,typing.z);}catch(e){}}}
   if(keep){
     var tmp=document.createElement('div'); tmp.innerHTML=calPane;
@@ -19528,7 +19562,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.82';
+var APP_VERSION='5.83';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -19543,6 +19577,7 @@ function footWho(){
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 /* 지난 기록은 changelog.js 에 있다 — 「이전 기록 보기」를 누를 때만 받는다(v5.78). 새 기록은 여기 맨 위에 적고 version.json 도 같이 올린다 */
 var CHANGELOG_OLD=null,CHANGELOG=[
+  {v:'5.83',date:'2027-01-01',note:'<b>⚡ 데일리에서 무엇을 눌러도 오른쪽 칸이 다시 그려지지 않는다.</b> 부장 요청을 펼치면 그 자리 아래로만 열린다. 피부·저녁 메뉴·장보기·루틴·약·업무를 눌러도 누른 것만 바뀌고, 보던 자리는 그대로다.'},
   {v:'5.82',date:'2027-01-01',note:'<b>📌 부장들이 청하는 것이 데일리 맨 위에 모인다.</b> 무엇을, 어느 방이, 몇 시까지인지 한 줄로 나온다. 네모를 누르면 끝난다. 값을 묻는 것은 그 자리에 적으면 끝난다.<br>못 한 것은 다음 날로 넘어와 ↷ 로 보인다. 안 할 것은 글을 눌러 「안 하기로 한다」를 고른다. 내가 적은 할 일과는 섞이지 않는다.<br><b>장보기 주문</b> — 주문할 날에 뜬다. 누르면 그 장보기 줄도 산 것으로 지운다.'},
   {v:'5.81',date:'2027-01-01',note:'<b>🧴 데일리에 아침·저녁 피부 순서가 보인다.</b> 바를 것과 순서가 바로 보이고, 자세한 방법은 「방법」을 누르면 펼쳐진다. 체크는 아침 하나, 저녁 하나다.<br>정한 날 저녁에는 그날 순서로 바뀐다. 그날 평소대로 했으면 「평소 저녁으로 했다」를 누른다. 안 누른 날은 세지 않는다.'},
   {v:'5.80',date:'2027-01-01',note:'<b>💄 보관에 「화장대」가 생겼다.</b> 냉장고 바로 옆이다. 쓰는 중인 것과 새것을 따로 보인다.<br><b>넣기</b> — 한 줄에 하나씩 적는다. 예: 「수분 크림 50ml 쓰던 것」. 모르는 것은 비워 둔다.<br><b>뜯기</b> — 새것에서 하나를 뜯으면 쓰는 중으로 옮기고 오늘을 뜯은 날로 적는다. 다 쓴 것은 「다 씀」을 누른다.'},
