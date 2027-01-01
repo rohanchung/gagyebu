@@ -2669,6 +2669,7 @@ article.gcard header{flex-wrap:nowrap;gap:6px}article.gcard h3{flex:1;min-width:
 /* 🧊 v5.44 냉장고 · 재료 적기 */
 .frg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}.frr{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding:4px 0}.frr:first-of-type{border-top:0}.frn{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:14px;color:var(--ink);text-align:left;padding:4px 0;overflow-wrap:anywhere}button.frn{cursor:pointer}.frn b{font-weight:600}.frn small,.frp summary small,.frpl small{font-size:12px;color:var(--muted);font-weight:400}.frn small{display:block}.frr .ghost{flex:none;font-weight:500}
 .frgo summary,.frp summary{cursor:pointer;font-size:14px}.frp details{border-top:1px solid var(--line)}.frp details:first-child{border-top:0}.frp summary{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;list-style:none}.frp summary b{font-weight:600;white-space:nowrap}.frp summary>span small{margin-left:8px}.frpl{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;background:none;font:inherit;font-size:13px;color:var(--ink);padding:6px 0 6px 12px;text-align:left;cursor:pointer}
+.frpv{display:flex;justify-content:space-between;gap:10px;align-items:baseline;border-top:1px solid var(--line);padding:7px 0;font-size:13px}.frpv b{font-weight:500;min-width:0;overflow-wrap:anywhere}.frpv span{color:var(--muted);text-align:right;flex:0 1 auto}.frpv.bad b,.frpv.bad span{color:var(--neg,#d64545)}.frmsg{font-size:13px;margin-bottom:8px}#frPv{margin-bottom:12px}#frT{width:100%;font-size:16px;line-height:1.6}
 .frm2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.frun{padding:9px 0;font-size:13px}
 .buyr{display:grid;grid-template-columns:minmax(0,1fr) 54px 60px 82px 32px;gap:5px;margin-bottom:5px}.buyr .ghost{padding:0}.buyc .dchip{font-family:inherit}
 @media(max-width:900px){.frg{grid-template-columns:minmax(0,1fr);gap:0}}
@@ -5601,16 +5602,59 @@ function frPrice(){
     return '<details><summary><span>'+mdEsc(a.name)+'<small>'+[frMd(a.at),mdEsc(a.shop),L.length>1?L.length+'번 삼':''].filter(Boolean).join(' · ')+'</small></span><b>'+(u?comma(u.v)+'원<small> / '+mdEsc(u.u)+'</small>':comma(a.price)+'원')+'</b></summary>'
       +L.map(function(x){var y=frUp(x);return '<button class="frpl" onclick="txnModal(\''+frQ(x.txn)+'\')"><span>'+x.at.slice(2).replace(/-/g,'.')+(x.shop?' · '+mdEsc(x.shop):'')+'</span><span>'+(x.qty?mdEsc(frAmt(x.qty,x.unit))+' ':'')+comma(x.price)+'원'+(y?' <small>'+comma(y.v)+' / '+mdEsc(y.u)+'</small>':'')+'</span></button>';}).join('')+'</details>';}).join('')+'</div>';
 }
+/* 🧺 v5.77 한 줄에 재료 하나(내과 308-2) — 「두부 2모 냉장 1/20」. 이름만 적어도 된다.
+   🔒 못 읽은 줄은 넣지도 지우지도 않는다. 왜 못 읽었는지 말하고 칸에 그대로 남긴다 */
+var FR_DRAFT='',FR_UN2=FR_UN.concat(['마리','통','캔','줄','장','알','송이','포기','컵','묶음','박스','l']);
+function frDay(w){
+  var m=/^(?:(\d{4})[-.\/])?(\d{1,2})(?:[\/.-]|월)(\d{1,2})(?:일)?(?:까지)?$/.exec(w);if(!m)return null;
+  var t=todayStr(),y=+(m[1]||t.slice(0,4)),f=function(q){var d=new Date(Date.UTC(q,m[2]-1,+m[3]));return d.getUTCMonth()===m[2]-1&&d.getUTCDate()===+m[3]?d.toISOString().slice(0,10):'';},d=f(y);
+  if(!m[1]&&(d?d<addDays(t,-60):m[2]==2&&m[3]==29))d=f(y+1);   /* 두 달 넘게 지난 날짜는 내년 것으로 읽는다 */
+  return d;
+}
+function frParse(line){
+  var o={raw:line,name:''},N=[],W=line.trim().split(/\s+/),i,w,m,d,bad=function(x){o.err=o.err||x;},amt=function(n,u){if(o.qty!=null)return bad('양이 두 번 나온다');if(!(n>0))return bad('양이 0이다');o.qty=Math.round(n*100)/100;if(u)o.unit=u==='l'?'L':u;};
+  for(i=0;i<W.length;i++){w=W[i];
+    if(FR_PL.indexOf(w)>=0){if(o.place)bad('자리가 두 번 나온다');o.place=w;continue;}
+    if((m=/^(\d{1,2})\/(\d{1,2})([가-힣]+)$/.exec(w))&&FR_UN2.indexOf(m[3])>=0&&+m[2]){amt(m[1]/m[2],m[3]);continue;}
+    if(!/^\d+\.\d+$/.test(w)&&(d=frDay(w))!==null){if(!d)bad('없는 날짜다');else if(o.exp)bad('날짜가 두 번 나온다');o.exp=d;continue;}
+    if((m=/^반(.+)$/.exec(w))&&FR_UN2.indexOf(m[1])>=0){amt(.5,m[1]);continue;}
+    if(/^[\d,.]+원$/.test(w)){bad('값은 가계부에서 적는다');continue;}
+    if(m=/^(\d+(?:\.\d+)?)([가-힣a-zA-Z]{0,3})$/.exec(w)){if(!m[2]&&FR_UN2.indexOf(W[i+1])>=0)m[2]=W[++i];if(/^(일|월|년)$/.test(m[2])){bad('날짜는 1/20처럼 적는다');continue;}amt(+m[1],m[2]);continue;}
+    N.push(w);}
+  if(o.qty==null&&N.length&&(m=/^(.*[가-힣])(\d+(?:\.\d+)?)([가-힣a-zA-Z]{1,3})$/.exec(N[N.length-1]))&&FR_UN2.indexOf(m[3])>=0){N[N.length-1]=m[1];amt(+m[2],m[3]);}
+  o.name=N.join(' ');if(!o.name)bad('이름이 없다');return o;
+}
+function frLines(v){return String(v||'').split(/\n|,(?!\d)/).filter(function(x){return x.trim();}).map(frParse);}
+function frPv(){
+  var e=document.getElementById('frPv'),b=document.getElementById('frSave');if(!e)return;var L=frLines(FR_DRAFT),A=frAll(),pl={},has={},n=0;
+  A.forEach(function(x){pl[frKey(x.name)]=x.place;if(frHas(x))has[frKey(x.name)]=1;});
+  e.innerHTML=L.map(function(x){if(x.err)return '<div class="frpv bad"><b>'+mdEsc(x.raw.trim())+'</b><span>못 읽음 · '+x.err+'</span></div>';n++;var k=frKey(x.name);
+    return '<div class="frpv"><b>'+mdEsc(x.name)+'</b><span>'+[frAmt(x.qty,x.unit),x.place||pl[k]||'냉장',x.exp?'유통기한 '+(x.exp.slice(0,4)===todayStr().slice(0,4)?'':x.exp.slice(0,4)+'/')+frMd(x.exp):'',has[k]?'이미 있음':''].filter(Boolean).map(mdEsc).join(' · ')+'</span></div>';}).join('');
+  b.textContent=n?n+'개 저장':'저장';b.disabled=!n;
+}
+function frAddModal(msg){
+  openModal('<div class="mtop"><h3>재료 직접 넣기</h3><span class="x" onclick="closeModal()">×</span></div>'
+    +'<div class="field"><label for="frT">한 줄에 하나씩 적는다. 이름만 적어도 된다.</label><textarea id="frT" rows="6" placeholder="두부 2모 냉장 1/20&#10;김치&#10;만두 1봉 냉동" oninput="FR_DRAFT=this.value;frPv()">'+mdEsc(FR_DRAFT)+'</textarea></div>'
+    +(msg?'<div class="frmsg" role="status">'+msg+'</div>':'')+'<div id="frPv"></div><button class="btn" id="frSave" onclick="frAddSave()">저장</button>');
+  frPv();
+}
+function frAddSave(){
+  var L=frLines(FR_DRAFT),ok=L.filter(function(x){return !x.err;}),no=L.filter(function(x){return x.err;});if(!ok.length)return;
+  DB.fridge=DB.fridge||[];ok.forEach(function(x){var o={id:uid(),name:x.name,at:todayStr()};['qty','unit','place','exp'].forEach(function(k){if(x[k]!=null&&x[k]!=='')o[k]=x[k];});DB.fridge.push(o);});
+  FR_DRAFT=no.map(function(x){return x.raw.trim();}).join('\n');save();renderFridge();
+  if(no.length)frAddModal(ok.length+'개를 넣었다. 못 읽은 '+no.length+'줄은 아래에 남겨 두었다.');else closeModal();
+}
 function frModal(id){
-  var x=id?frGet(id):{name:'',qty:null,left:null,unit:'',place:'냉장',exp:'',own:true};if(!x)return;
-  openModal('<div class="mtop"><h3>'+(id?mdEsc(x.name):'재료 직접 넣기')+'</h3><span class="x" onclick="closeModal()">×</span></div>'
+  if(!id)return frAddModal();
+  var x=frGet(id);if(!x)return;
+  openModal('<div class="mtop"><h3>'+mdEsc(x.name)+'</h3><span class="x" onclick="closeModal()">×</span></div>'
     +(x.own?'<div class="field"><label for="frN">이름</label><input id="frN" value="'+frQ(x.name)+'" autocomplete="off"></div>':'')
-    +'<div class="frm2"><div class="field"><label for="frL">'+(id?'남은 양':'양')+'</label><input id="frL" inputmode="decimal" value="'+(x.left==null?'':x.left)+'"></div>'
+    +'<div class="frm2"><div class="field"><label for="frL">'+'남은 양</label><input id="frL" inputmode="decimal" value="'+(x.left==null?'':x.left)+'"></div>'
     +(x.own?'<div class="field"><label for="frU">단위</label><input id="frU" list="buyU" value="'+frQ(x.unit)+'" autocomplete="off"></div>':'<div class="field"><label>단위</label><div class="frun">'+mdEsc(x.unit||'없음')+'</div></div>')+'</div>'+frUL()
     +'<div class="field"><label>자리</label><div class="seg" id="frP">'+FR_PL.map(function(p){return '<button class="'+(p===x.place?'on':'')+'" onclick="[].forEach.call(this.parentNode.children,function(b){b.classList.remove(\'on\')});this.classList.add(\'on\')">'+p+'</button>';}).join('')+'</div></div>'
     +'<div class="field"><label for="frE">유통기한 (적고 싶을 때만)</label><input id="frE" type="date" value="'+frQ(x.exp)+'"></div>'
-    +'<button class="btn" id="frSave" onclick="frSave('+(id?'\''+frQ(id)+'\'':'')+')">저장</button>'
-    +(x.txn?' <button class="ghost" onclick="txnModal(\''+frQ(x.txn)+'\')">산 거래 보기</button>':id?' <button class="ghost" onclick="frDel(\''+frQ(id)+'\')">지우기</button>':''));
+    +'<button class="btn" id="frSave" onclick="frSave(\''+frQ(id)+'\')">저장</button>'
+    +(x.txn?' <button class="ghost" onclick="txnModal(\''+frQ(x.txn)+'\')">산 거래 보기</button>':' <button class="ghost" onclick="frDel(\''+frQ(id)+'\')">지우기</button>'));
 }
 function frUL(){return '<datalist id="buyU">'+FR_UN.map(function(u){return '<option value="'+u+'">';}).join('')+'</datalist>';}
 function frSave(id){
@@ -17566,7 +17610,7 @@ function dvFitLines(){
   });
 }
 window.addEventListener('resize',function(){clearTimeout(dvFit._t);dvFit._t=setTimeout(function(){
-  var v=document.getElementById('v-daily'); if(!v||!v.classList.contains('on'))return;
+  var v=document.getElementById('v-daily'); if(!DB||!v||!v.classList.contains('on'))return;
   if(dvW()!==DV_LASTW)renderDaily(); else dvFit();},140);});
 /* 🎯 v4.74 — 목표 진척 한 줄(칩 글자). 완료/미완(binary) 목표는 완료 전엔 늘 0% 라 정보가 아니다 —
    수치가 없는 목표는 **최근 30일 루틴 실행률**을 「실행」으로 따로 말한다(진척률과 섞지 않는다).
@@ -19146,7 +19190,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.76';
+var APP_VERSION='5.77';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -19160,6 +19204,7 @@ function footWho(){
    예: 기능 추가 v1.0 → v1.1, 그 뒤 세부 수정 v1.1 → v1.11 → v1.12.
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 var CHANGELOG=[
+  {v:'5.77',date:'2027-01-01',note:'<b>🧺 냉장고에 재료를 한 번에 여러 개 넣는다.</b> 한 줄에 하나씩 적고 저장을 한 번 누른다. 예: 「두부 2모 냉장 1/20」. 이름만 적어도 된다. 못 읽은 줄은 지우지 않고 까닭과 함께 남긴다.<br><b>🏛 아고라 숫자</b> — 「기록 없음」과 「안 함」을 따로 세고, 쉬는 날은 예정에서 뺀다. 할부는 이달 몫과 산 금액을 함께 보인다. 아고라 화면에서 숫자를 못 불러오던 것도 고쳤다.'},
   {v:'5.76',date:'2027-01-01',note:'<b>🍚 앞으로 90일에서 생활비까지 뺀다.</b> 예산에서 이미 쓴 만큼을 뺀 몫을 남은 날에 나눠 뺀다. 추정이라고 적혀 있고, 안 뺀 잔액으로 바꿔 볼 수 있다. 어느 과목을 뺄지는 누르면 바뀐다.<br><b>📅 수입이 속한 해.</b> 1월에 받은 12월 급여를 앞 해 수입으로 센다. 수입을 적을 때 고른다. 가계부와 통장 잔액은 그대로다.'},
   {v:'5.75',date:'2027-01-01',note:'<b>💊 약은 거른 날만.</b> 1월 1일부터 아침약·저녁약을 매일 찍지 않는다. 걸렀을 때만 누른다. 지난 날은 「지난 7일 채우기」나 그 날의 루틴에서 적는다. 달력과 진료용 글에는 「적은 거름」으로 나온다. 루틴 달성률에서 약은 빠진다. 로그인 칸에는 아이디만 적어도 된다.'},
   {v:'5.74',date:'2027-01-01',note:'<b>👁 보기 전용 계정 · 사주 자체 채점.</b> 부장들이 로한의 화면을 볼 수 있는 계정을 받는다. 읽기만 되고 서버가 쓰기를 막는다. 사주 「예측과 검증」에 점술부장의 자체 채점과 성적표가 나온다. 수연의 공식 판정과 따로 세고 합치지 않는다.'},
