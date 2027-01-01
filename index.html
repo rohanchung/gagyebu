@@ -2668,6 +2668,9 @@ article.gcard header{flex-wrap:nowrap;gap:6px}article.gcard h3{flex:1;min-width:
 .tdfl{display:grid;grid-template-columns:1fr auto 74px;gap:6px;align-items:baseline;font-size:13px;padding:2px 0;font-variant-numeric:tabular-nums}.tdfl b{font-weight:600}.tdfl>small{text-align:right}
 .tdsh{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;font:inherit;font-size:13px;color:var(--ink);padding:4px 0;text-align:left;cursor:pointer}.tdsh i{flex:none;width:18px;height:18px;border:1.5px solid var(--muted);border-radius:5px;font-style:normal;font-size:12px;line-height:16px;text-align:center;box-sizing:border-box}.tdsh>span{flex:1;min-width:0}.tdsh.got{color:var(--muted)}.tdsh.got>span{text-decoration:line-through}.tdsh.got i{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
 @media(max-width:600px){.tdsh{min-height:44px;font-size:14px}.tddm{font-size:14px}}
+/* 🧴 v5.81 피부 루틴 */
+.skr{display:flex;gap:9px;align-items:flex-start;padding:4px 0}.skr+.skr{border-top:1px solid var(--line)}.skc{flex:none;width:26px;height:26px;border:1.5px solid var(--muted);border-radius:7px;background:var(--card);color:var(--accent);font:inherit;font-size:14px;padding:0;cursor:pointer}.skr.on .skc{background:var(--accent-bg);border-color:var(--accent)}.skb{flex:1;min-width:0}.skt{display:flex;justify-content:space-between;align-items:center;min-height:26px;font-size:13px}.skt b{font-weight:600}.skb ol{margin:0;padding:0;list-style:none;counter-reset:sk;display:flex;flex-wrap:wrap;gap:1px 12px;font-size:13px;line-height:1.55}.skb li{counter-increment:sk;min-width:0;overflow-wrap:anywhere}.skb li:before{content:counter(sk) " ";color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}.skb p{margin:4px 0 0;font-size:12px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}.skr .skalt{padding-left:0}.skr.on ol{color:var(--muted)}
+@media(max-width:600px){.skc{width:44px;height:44px}.skb ol{font-size:14px}}
 /* 🧊 v5.44 냉장고 · 재료 적기 */
 .frg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}.frr{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding:4px 0}.frr:first-of-type{border-top:0}.frn{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:14px;color:var(--ink);text-align:left;padding:4px 0;overflow-wrap:anywhere}button.frn{cursor:pointer}.frn b{font-weight:600}.frn small,.frp summary small,.frpl small{font-size:12px;color:var(--muted);font-weight:400}.frn small{display:block}.frr .ghost{flex:none;font-weight:500}
 .frgo summary,.frp summary{cursor:pointer;font-size:14px}.frp details{border-top:1px solid var(--line)}.frp details:first-child{border-top:0}.frp summary{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;list-style:none}.frp summary b{font-weight:600;white-space:nowrap}.frp summary>span small{margin-left:8px}.frpl{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;background:none;font:inherit;font-size:13px;color:var(--ink);padding:6px 0 6px 12px;text-align:left;cursor:pointer}
@@ -17911,6 +17914,33 @@ function tdMeals(t){
         +(c.p&&!c.a?'<button onclick="tdMealSet(\''+s.k+'\',mealCell(todayStr(),\''+s.k+'\').p)" title="제안대로 먹었다">그대로</button>':'')+'</label>';}).join('')
     +(gap.length?'<div class="tdgap">안 적은 날 '+gap.slice(0,3).map(function(d){return '<button onclick="dayOpenTab(\''+d+'\',\'meal\')">'+(+d.slice(8))+'일</button>';}).join('')+(gap.length>3?'<span>외 '+(gap.length-3)+'일</span>':'')+'</div>':'')+'</section>';
 }
+/* ══ 🧴 v5.81 피부 루틴(외과 id 329) — 아침 하나, 저녁 하나 ══
+   🔒 내용은 데이터다. health/rest 의 skin[{id,slot:'am'|'pm',name,steps:[글],how,from,to,days:[0~6],dates:[날짜],on}] 을 외과가 rb_call 로 바꾼다. 코드에 박지 않는다
+   🔒 체크는 skinLog{날짜:{am:루틴 id,pm:루틴 id}} 에만 남는다. 실제로 한 루틴의 id 라서 레티놀을 바른 날을 그대로 찾는다.
+      안 누른 날은 「기록 없음」이다. 루틴 달성률·점수·연속·알림에 넣지 않는다 */
+var SK_SLOT=[['am','아침'],['pm','저녁']],SK_OPEN={};
+function skAll(){var a=(DB.health||{}).skin;return Array.isArray(a)?a.filter(function(x){return x&&x.id&&x.on!==false&&skSteps(x).length;}):[];}
+function skSteps(x){return (Array.isArray(x.steps)?x.steps:String(x.steps||'').split('\n')).map(function(v){return String(v).trim();}).filter(Boolean);}
+function skRank(x){return Array.isArray(x.dates)&&x.dates.length?2:Array.isArray(x.days)&&x.days.length?1:0;}
+/* 그날 그때에 걸리는 것 — 날짜 적힌 것 > 요일 적힌 것 > 매일. 같으면 나중에 시작한 것 */
+function skOn(ds,slot){return skAll().filter(function(x){if(x.slot!==slot||(x.from&&ds<x.from)||(x.to&&ds>x.to))return false;
+    var k=skRank(x);return !k||(Array.isArray(x.dates)&&x.dates.indexOf(ds)>=0)||(Array.isArray(x.days)&&x.days.map(Number).indexOf(dowOf(ds))>=0);})
+  .sort(function(a,b){return skRank(b)-skRank(a)||(String(a.from||'')<String(b.from||'')?1:String(a.from||'')>String(b.from||'')?-1:0);});}
+function skLog(ds){var l=(DB.health||{}).skinLog;return (l&&l[ds])||{};}
+function skTap(ds,slot,id){
+  if(dayFut(ds))return;var H=emrHealthW('me'),l=H.skinLog=H.skinLog||{},d=l[ds]=l[ds]||{};
+  if(d[slot])delete d[slot];else d[slot]=id;if(!Object.keys(d).length)delete l[ds];save();renderDaily();
+}
+function skinBox(ds,cls){
+  var fut=dayFut(ds),h=SK_SLOT.map(function(s){
+    var L=skOn(ds,s[0]),done=skLog(ds)[s[0]]||'';if(!L.length)return '';
+    var x=L.filter(function(o){return o.id===done;})[0]||L[0],alt=!done&&!fut&&skRank(L[0])?L.filter(function(o){return !skRank(o);})[0]:null,k=ds+s[0],op=!!SK_OPEN[k],nm=frQ(x.name||s[1]);
+    return '<div class="skr'+(done?' on':'')+'">'+(fut?'':'<button class="skc" aria-pressed="'+!!done+'" aria-label="'+s[1]+' '+nm+' 했다" onclick="skTap(\''+ds+'\',\''+s[0]+'\',\''+frQ(x.id)+'\')">'+(done?'✓':'')+'</button>')
+      +'<div class="skb"><div class="skt"><b>'+s[1]+(skRank(x)?' · '+mdEsc(x.name||''):'')+'</b>'+(x.how?'<button class="rt7b" aria-expanded="'+op+'" onclick="SK_OPEN[\''+k+'\']='+!op+';renderDaily()">'+(op?'접기':'방법')+'</button>':'')+'</div>'
+      +'<ol>'+skSteps(x).map(function(v){return '<li>'+mdEsc(v)+'</li>';}).join('')+'</ol>'+(op&&x.how?'<p>'+mdEsc(String(x.how)).replace(/\n/g,'<br>')+'</p>':'')
+      +(alt?'<button class="rt7b skalt" onclick="skTap(\''+ds+'\',\''+s[0]+'\',\''+frQ(alt.id)+'\')">평소 '+s[1]+'으로 했다</button>':'')+'</div></div>';}).join('');
+  return h?'<section class="tds sks'+(cls||'')+'"><h5>피부</h5>'+h+'</section>':'';
+}
 /* ══ 🥗 v5.43 식이(내과 id 167) — 저녁 한 번 누르기 · 남은 돈 · 장보기 ══
    🔒 메뉴와 장보기는 데이터다(dietMenu · dietShop — 내과가 rb_call 로 쓴다). 코드에 박지 않는다
    🔒 먹은 것은 meals 의 저녁 칸 하나에만 남는다. 안 누른 날은 「기록 없음」이고 세지 않는다 — 빨강도 연속 일수도 없다 */
@@ -17999,7 +18029,7 @@ function tdCard(t){
       return '<div class="tdi">'+(x.id?'<button class="tdck" aria-label="'+mdEsc(x.t).replace(/"/g,'&quot;')+' 끝냄" onclick="wkToggle(\''+x.id+'\')"></button>':'')+'<button class="tdt" onclick="'+x.go+'"><b>'+mdEsc(x.t)+'</b>'+(x.s?' <small>'+mdEsc(x.s)+'</small>':'')+'</button></div>';}).join('')
       :'<div class="tdi mut">오늘 걸린 것이 없다.</div>')+(a.rest?'<button class="tdx" onclick="tdOpen(\'work\')">그 밖에 '+a.rest+'개</button>':'')+'</div>'
     +'<div class="tdm">'+(ev.length?'<span class="tde">'+mdEsc(ev.slice(0,3).join(' · '))+(ev.length>3?' 외 '+(ev.length-3):'')+'</span>':'')+tdSaju(t)+'</div>'+hlLine(t)
-    +tdDinner(t)+tdMeals(t)+tdFoodLeft(t)+tdShop(t)+tdRoutines(t)+medBox(t)+tdMoney(t)
+    +skinBox(t)+tdDinner(t)+tdMeals(t)+tdFoodLeft(t)+tdShop(t)+tdRoutines(t)+medBox(t)+tdMoney(t)
     +'<div class="tdq"><button class="ghost sm" onclick="selDate=todayStr();txnModal()">지출 적기</button><button class="ghost sm" onclick="tdOpen(\'work\')">할 일</button></div></div>';
 }
 /* ══ 📱 v5.35 폰 아래 메뉴 (U1) — 다섯 칸. 나머지는 「더보기」에 묶음째 ══
@@ -18050,7 +18080,7 @@ function renderDaily(){
   /* ── 우: 날짜는 고정, 내용만 탭으로 바뀐다 ── */
   var groups=todayGroups(d);
   var _nrt=groups.reduce(function(a,g){return a+g.rows.length;},0);
-  var tasks=medBox(d,' medd')+(_nrt?groups.map(function(gr){
+  var tasks=skinBox(d,' medd')+medBox(d,' medd')+(_nrt?groups.map(function(gr){
     return '<div class="rgroup">'+(gr.label?'<div class="rghd '+gr.cls+'">'+sajuEsc(gr.label)+'</div>':'')
      +gr.rows.map(function(x){return routineRow(d,x.r,x.g);}).join('')+'</div>';
   }).join(''):'<div class="mut" style="padding:10px 0;font-size:12px">이 날 해당하는 루틴이 없다. <b>목표·루틴</b> 탭에서 설계해라.</div>');
@@ -19454,7 +19484,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.80';
+var APP_VERSION='5.81';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -19469,6 +19499,7 @@ function footWho(){
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 /* 지난 기록은 changelog.js 에 있다 — 「이전 기록 보기」를 누를 때만 받는다(v5.78). 새 기록은 여기 맨 위에 적고 version.json 도 같이 올린다 */
 var CHANGELOG_OLD=null,CHANGELOG=[
+  {v:'5.81',date:'2027-01-01',note:'<b>🧴 데일리에 아침·저녁 피부 순서가 보인다.</b> 바를 것과 순서가 바로 보이고, 자세한 방법은 「방법」을 누르면 펼쳐진다. 체크는 아침 하나, 저녁 하나다.<br>정한 날 저녁에는 그날 순서로 바뀐다. 그날 평소대로 했으면 「평소 저녁으로 했다」를 누른다. 안 누른 날은 세지 않는다.'},
   {v:'5.80',date:'2027-01-01',note:'<b>💄 보관에 「화장대」가 생겼다.</b> 냉장고 바로 옆이다. 쓰는 중인 것과 새것을 따로 보인다.<br><b>넣기</b> — 한 줄에 하나씩 적는다. 예: 「수분 크림 50ml 쓰던 것」. 모르는 것은 비워 둔다.<br><b>뜯기</b> — 새것에서 하나를 뜯으면 쓰는 중으로 옮기고 오늘을 뜯은 날로 적는다. 다 쓴 것은 「다 씀」을 누른다.'},
   {v:'5.79',date:'2027-01-01',note:'<b>🙂 사주에 「관상」 탭이 생겼다.</b> 얼굴 그림 위의 점이나 번호를 누르면 정확한 위치와 뜻, 근거 책, 확신도가 바로 아래에 열린다.<br><b>다섯 분야</b> — 재물·사업·연애·건강·성공을 고르면 관련된 점과 부위만 진하게 남고, 그 분야의 좋은 점과 약한 점, 때가 나온다.<br>그림은 거울처럼 그렸다. 왼쪽 얼굴이 그림 왼쪽이다. 사진은 싣지 않는다.'},
   {v:'5.78',date:'2027-01-01',note:'<b>⚡ 덜 새로고침하고, 덜 깜빡이고, 더 빨리 켜진다.</b><br><b>새 판 알림</b> — 켜 둔 탭에 새 판이 나오면 아래에 알린다. 안 보낸 기록을 먼저 보내고 새로고침한다.<br><b>다시 그리기</b> — 드릴이나 모의시험 중, 글을 쓰는 중에는 화면을 다시 그리지 않는다. 손을 떼면 그때 새 값으로 바뀐다. 보던 자리와 펼친 칸은 그대로 둔다. 바뀐 내용이 없으면 그리지 않는다.<br><b>저장</b> — 보던 달이나 정렬처럼 보기만 바꾼 것은 서버 저장을 부르지 않는다. 저장이 다섯 번 실패해 멈춰도 연결이 돌아오면 이어서 보낸다.<br><b>크기</b> — 지난 업데이트 기록은 열 때만 받는다.'},
