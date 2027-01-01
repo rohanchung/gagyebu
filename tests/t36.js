@@ -166,7 +166,7 @@ async function boot(st){
   await p.evaluate(()=>gotoTab('cal'));await p.waitForTimeout(600);
   ok('E1 기본은 가계부 모드',(await p.evaluate(()=>calView()))==='money');
   ok('E2 모드 토글 2개',(await p.$eval('#v-cal',e=>e.textContent)).indexOf('🩺 생활')>=0);
-  await p.evaluate(()=>setCalView('life'));await p.waitForTimeout(500);
+  await p.evaluate(()=>{DB.ui.month='2026-09';setCalView('life');});await p.waitForTimeout(500);
   ok('E3 상태 저장',(await p.evaluate(()=>DB.ui.calView))==='life');
   const cell2=await p.$eval('.cell[data-date="2026-09-02"]',e=>e.innerHTML);
   ok('E4 복약 알약 2개',(await p.$$('.cell[data-date="2026-09-02"] .cpill')).length===2);

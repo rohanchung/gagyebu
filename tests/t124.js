@@ -55,7 +55,7 @@ const FAKE=()=>{
   DB.routines=[{id:'r1',code:'A1',title:'가짜 약',goalId:'g1',freq:'daily',days:[0,1,2,3,4,5,6],start:cy+'-01-01',order:1,status:'active'},{id:'r2',code:'A2',title:'가짜 산책',goalId:'g1',freq:'weekly',days:[dowOf(t)],start:cy+'-01-01',order:2,status:'active'}];
   DB.checks={};window.confirm=()=>true;goalSetYear(cy);gotoTab('goal');};
 (async()=>{const b=await chromium.launch();
- for(const [W,H] of [[1536,900],[390,844]]){const c=await b.newContext({viewport:{width:W,height:H},isMobile:W<600,hasTouch:W<600});await c.addInitScript(FAKE);const p=await c.newPage();p.setDefaultTimeout(8000);const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ for(const [W,H] of [[1536,900],[390,844]]){const c=await b.newContext({viewport:{width:W,height:H},isMobile:W<600,hasTouch:W<600});await c.clock.setFixedTime(new Date('2026-12-30T12:00:00+09:00'));await c.addInitScript(FAKE);const p=await c.newPage();p.setDefaultTimeout(8000);const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.route('**/*supabase*',r=>r.abort());await p.goto('file://'+file,{timeout:60000});await p.waitForTimeout(1500);await p.evaluate(SEED);await p.waitForTimeout(300);
   const A=await p.evaluate(()=>({yr:[...document.querySelectorAll('.goalyr .sg')].map(x=>x.dataset.seg),on:document.querySelector('.goalyr .on').dataset.seg,cy:CY,tx:document.querySelector('#v-goal .gboard').textContent,ov:document.documentElement.scrollWidth-innerWidth}));
   ok(W+' A1 해를 고른다(마감할 해 · 다음 해)',A.on==A.cy&&A.yr.includes(''+A.cy)&&A.yr.includes(''+(A.cy+1))&&A.ov<=0,A);
