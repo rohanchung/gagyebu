@@ -71,7 +71,7 @@ const FAKE=()=>{
   const bal=A.rows.reduce((s,r)=>s+(+r.split(' ').pop()),A.start);
   ok('A8 마지막 잔액 = 시작 + 모든 줄',bal===A.last,bal+' vs '+A.last);
   ok('A9 가장 낮은 날은 하루 끝 값의 최소',await p.evaluate(()=>{const c=planCalc(90);return c.low.bal===Math.min(...c.pts.map(x=>x[1]))&&c.low.bal<0;}));
-  await p.evaluate(()=>gotoTab('cashflow'));await p.waitForTimeout(300);
+  await p.evaluate(()=>{DB.ui.plRaw=true;gotoTab('cashflow');});await p.waitForTimeout(300);
   const V=await p.evaluate(()=>{const v=document.getElementById('v-cashflow');return {t:v.innerText,ow:document.documentElement.scrollWidth,iw:innerWidth};});
   ok('B1 첫 탭 = 앞으로 90일 · 모자란다고 말한다',/모자란다/.test(V.t)&&/가장 낮은 날/.test(V.t)&&/매달 나가는 것/.test(V.t));
   ok('B1b 모자란 날 잔액에 −부호',/−1,403,410/.test(V.t)&&/−₩|₩−|−\\?₩?1,/.test(V.t),(V.t.match(/.*1,403,410.*/g)||[]).join('|'));

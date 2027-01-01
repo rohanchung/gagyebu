@@ -1342,7 +1342,7 @@ html.tch .dwr{min-height:40px}html.tch .dwck{flex-basis:36px;min-height:40px;fon
 .plr>b{text-align:right;white-space:nowrap}.plr .plb{text-align:right;color:var(--muted);white-space:nowrap}.plr .plb.neg{color:var(--neg);font-weight:700}
 .plr small{font-size:12px;color:var(--muted);font-weight:400}.pld small{margin-left:4px}.plt{overflow-wrap:anywhere}.plr.ck{cursor:pointer}.plr .plx{grid-column:2/-1;display:flex;gap:6px;font-size:12px}
 .plr.plh{font-size:12px;color:var(--muted);padding:2px 0}.plr.plh>b{font-weight:400}.plch{display:block;width:100%;height:110px}.plnote{font-size:12px;margin-top:8px}.plbiz{display:flex;gap:8px;align-items:center;min-height:44px}.plpick{display:block;width:100%;text-align:left;margin:4px 0;min-height:44px}
-.plr.pl3{grid-template-columns:58px minmax(0,1fr) auto}
+.pllv{display:inline-flex;align-items:center;gap:5px;color:var(--muted);border-style:dashed;cursor:default}.pllv small{font-size:12px}.plseg{max-width:420px;margin-bottom:10px}.plr.pl3{grid-template-columns:58px minmax(0,1fr) auto}
 @media(max-width:480px){.plr{grid-template-columns:50px minmax(0,1fr) auto 84px;gap:6px}.plr.pl3{grid-template-columns:50px minmax(0,1fr) auto}.plr .ghost.sm{min-height:44px}}
 .cycrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 9px;margin:4px 0 0;
   border:1px solid var(--line);border-radius:8px;background:var(--soft);cursor:pointer;font-size:12px}
@@ -3313,7 +3313,7 @@ var KV_KIDS={study:['words','sents','units','drills','errors','pomos','tests','s
   health:['labValues','metrics','weights'],insurance:['covers','policies'],saju:['readings','tarot'],   /* 🃏 v5.23 tarot — 서버 kv_kids('saju') 와 같이 */
  
   life:['timeline','bucket','creed','seen']};   /* 🏵️ v5.09 — 서버 kv_kids('life') 와 같이(기록사가 rb_call 로 한 건씩 넣는다) */
-var KV_PREF=['pomoRun','pomo','seenNotes','watchCats','payHold'];
+var KV_PREF=['pomoRun','pomo','seenNotes','watchCats','payHold','planLive'];
 function kvSplit(d){
   var out={};
   Object.keys(d||{}).forEach(function(k){
@@ -4868,7 +4868,17 @@ function whtEstimate(net,rate){
 /* ── 연도 집계 ──────────────────────────────────────────── */
 function taxTxns(year){
   var y=''+year;
-  return (DB.transactions||[]).filter(function(t){return (t.date||'').slice(0,4)===y;});
+  return (DB.transactions||[]).filter(function(t){return txYear(t)===y;});
+}
+/* 📅 v5.76 수입이 속한 해(세무 305-7) — 1월에 받은 12월 급여는 앞 해 수입이다. ty 는 **입금한 해와 다를 때만** 적는다.
+   🔒 사업 수입에만 쓴다. 입금일 · 통장 잔액 · 월별 가계부는 그대로다 */
+function txYear(t){var y=String((t&&t.date)||'').slice(0,4);return t&&t.type==='income'&&/^\d{4}$/.test(String(t.ty||''))&&txTaxKind(t)==='biz'?String(t.ty):y;}
+function tyAuto(ds,cat){var u=taxUnit(taxUnitOfCat(cat));return u&&/^94/.test(String(u.code||''))&&String(ds).slice(5,7)==='01'&&+String(ds).slice(8,10)<=15;}   /* 강사 급여는 다음 달 초에 들어온다 */
+function tySync(){
+  var f=document.getElementById('tyField');if(!f||!modal)return;var d=(document.getElementById('fDate')||{}).value||'',y=+d.slice(0,4),show=modal._type==='income'&&modal._tk==='biz'&&/^\d{4}-\d\d/.test(d)&&(d.slice(5,7)<='03'||!!modal._tyP);
+  f.style.display=show?'block':'none';modal._tyV='';if(!show)return;
+  var on=modal._tyP==null?tyAuto(d,(document.getElementById('fCat')||{}).value):modal._tyP;if(on)modal._tyV=String(y-1);
+  f.innerHTML='<label>어느 해 수입인가 <span class="mut">세무 집계에만 쓴다</span></label><div class="seg"><button type="button" class="'+(on?'on':'')+'" onclick="modal._tyP=true;tySync()">'+(y-1)+'년</button><button type="button" class="'+(on?'':'on')+'" onclick="modal._tyP=false;tySync()">'+y+'년</button></div>'+(on?'<div class="hint">입금은 '+y+'년이지만 '+(y-1)+'년에 번 돈으로 센다. 가계부와 통장은 그대로다.</div>':'');
 }
 /* 사업장별 수입금액(세전) — 신고서 '총수입금액' 칸의 재료 */
 function taxIncomeByUnit(year){
@@ -5266,7 +5276,7 @@ function taxDrill(year,what,key){
     sum+=t.amt; gsum+=txGross(t);
     var g=(t.wht?(' <span class="mut">→ 세전 '+won(txGross(t))+'</span>'):'');
     return '<div class="row" style="cursor:pointer" data-taxjump="'+t.id+'">'
-     +'<span>'+t.date.slice(5)+' <b>'+taxEsc(t.cat)+'</b>'
+     +'<span>'+(txYear(t)!==t.date.slice(0,4)?t.date+' 입금':t.date.slice(5))+' <b>'+taxEsc(t.cat)+'</b>'
      +(t.memo?' <span class="mut">'+taxEsc(t.memo)+'</span>':'')+g+'</span>'
      +'<span class="'+(t.type==='income'?'pos':'neg')+'">'+won(t.amt)+'</span></div>';}).join('');
   openModal('<div class="mtop"><h3>'+taxEsc(title)+' <span class="mut" style="font-size:12px">'+rows.length+'건</span></h3>'
@@ -5466,6 +5476,7 @@ function taxKindSync(){
   var sm=document.getElementById('mxSum'); if(sm)mxSumSync();
   var wf=document.getElementById('whtField');
   if(wf)wf.style.display=(modal._type==='income'&&k==='biz')?'block':'none';
+  tySync();
   whtSync();
 }
 function whtSync(){
@@ -6107,6 +6118,39 @@ function planCalc(days){
   rows.forEach(function(r,i){bal+=r.d; if(i===rows.length-1||rows[i+1].date!==r.date){r.bal=bal;pts.push([r.date,bal]);if(bal<low.bal)low={date:r.date,bal:bal};}});
   return {t:t,end:end,start:start,rows:rows,late:late,low:low,last:bal,pts:pts};
 }
+/* 🍚 v5.76 생활비 몫(생활 305-1) — 예산에서 그 달 이미 쓴 만큼을 뺀 나머지를 남은 날에 고르게 나눈다. **추정이다.**
+   🔒 두 번 빼지 않는다: 이미 긁은 카드는 청구에만 있고(예산 쪽에서는 쓴 것으로 빠진다), 앞으로 쓸 돈은 쓸 날에만 뺀다(청구일에 또 빼지 않는다).
+   🔒 매달 예정에 이름이 들어 있는 과목 · 빚 갚는 과목(상환표) · 적립은 뺀다. 로한이 과목별로 켜고 끈다(DB.ui.planLive) */
+function plLiveOn(c){var v=((DB.ui||{}).planLive||{})[c];if(v===true||v===false)return v;
+  var n=0,d=0;(DB.transactions||[]).forEach(function(t){if(t.cat===c&&t.type==='expense'){n++;if(t.debtId)d++;}});return !/적립|저축/.test(c)&&!(d&&d*2>=n);}
+function plInPlan(c,ym){return planList().some(function(p){return p.every&&(!p.from||p.from<=ym)&&(!p.until||p.until>=ym)&&String(p.title||'').indexOf(c)>=0;});}
+function plLive(t,end){
+  var M=[],m=t.slice(0,7),e=end.slice(0,7),by={},k,n;
+  while(m<=e){var B=budgetsOf(m),S=catMonth(m),L=[],sum=0;
+    Object.keys(B).forEach(function(c){var b=+B[c]||0;if(!(b>0))return;var x={c:c,b:b,plan:plInPlan(c,m),on:plLiveOn(c),left:Math.max(0,b-(S[c]||0))};L.push(x);if(x.on&&!x.plan)sum+=x.left;});
+    var a=m===t.slice(0,7)?t:m+'-01',z=lastDayOfYM(m),z2=z<end?z:end;n=Math.round((Date.parse(z)-Date.parse(a))/864e5)+1;k=Math.round((Date.parse(z2)-Date.parse(a))/864e5)+1;
+    for(var i=1;i<=k;i++)by[addDays(a,i-1)]=Math.round(sum*i/n)-Math.round(sum*(i-1)/n);
+    M.push({m:m,sum:Math.round(sum*k/n),L:L,a:a,z:z2});m=ymAdd(m,1);}
+  return {M:M,by:by};
+}
+/* 생활비까지 뺀 셈. 날마다 조금씩 줄어드니 가장 낮은 날도 날마다 본다 */
+function plWith(c){
+  var V=plLive(c.t,c.end),D={},bal=c.start,d=c.t,pts=[[c.t,c.start]],low={date:c.t,bal:c.start},end={},R=[];
+  c.rows.forEach(function(r){D[r.date]=(D[r.date]||0)+r.d;});
+  while(d<=c.end){bal+=(D[d]||0)-(V.by[d]||0);end[d]=bal;pts.push([d,bal]);if(bal<low.bal)low={date:d,bal:bal};d=addDays(d,1);}
+  c.rows.forEach(function(r,i){var x=Object.assign({},r);if(r.bal!=null)x.bal=end[r.date];R.push(x);});
+  V.M.forEach(function(m){if(m.sum){R.forEach(function(x){if(x.date===m.z)x.bal=null;});R.push({date:m.z,title:'생활비 몫',d:-m.sum,src:'추정 · '+planMD(m.a)+'부터 나눠 뺀다',bal:end[m.z],live:1});}});
+  R.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.live||0)-(b.live||0);});
+  return Object.assign({},c,{rows:R,low:low,last:bal,pts:pts,V:V});
+}
+function plLiveMode(){return !(DB.ui&&DB.ui.plRaw);}
+function plLiveSet(v){DB.ui=DB.ui||{};if(v)delete DB.ui.plRaw;else DB.ui.plRaw=true;kvUiWrite();renderCashflow();}
+function plLiveTog(c){DB.ui=DB.ui||{};var o=DB.ui.planLive=DB.ui.planLive||{};o[c]=!plLiveOn(c);save();renderCashflow();}
+function plLiveBox(V){
+  var m=V.M[0],x=V.M[1]||m;if(!x.L.length)return '<div class="sec"><h4>생활비 몫</h4><div class="mut">예산이 없어 생활비를 빼지 못했다. 예산을 적으면 여기 나온다.</div></div>';
+  return '<div class="sec"><h4>생활비 몫 <span class="mut">추정</span></h4><div style="font-size:13px;margin-bottom:4px">'+V.M.map(function(q){return '<span style="white-space:nowrap">'+(+q.m.slice(5))+'월 '+comma(q.sum)+'</span>';}).join(' · ')+'</div><div class="mut plnote" style="margin:0 0 8px">예산에서 이미 쓴 만큼을 뺀 몫이다. 누르면 셈에서 빼거나 넣는다. 「예정에 있음」은 매달 나가는 것에 적혀 있어 여기서는 안 뺀다.</div><div class="tdrs">'
+    +x.L.map(function(q){return q.plan?'<span class="tdr pllv">'+mdEsc(q.c)+' <small>예정에 있음</small></span>':'<button class="tdr'+(q.on?' on':'')+'" aria-pressed="'+q.on+'" data-c="'+mdEsc(q.c).replace(/"/g,'&quot;')+'" onclick="plLiveTog(this.dataset.c)">'+mdEsc(q.c)+' '+comma(q.b)+'</button>';}).join('')+'</div></div>';
+}
 function cfTab(){var v=DB.ui&&DB.ui.cfTab;return v==='plan'||v==='flow'?v:(planList().length?'plan':'flow');}
 function cfSetTab(v){DB.ui=DB.ui||{};DB.ui.cfTab=v;kvUiWrite();renderCashflow();}
 function cfTabsHtml(){return uiTabs([{k:'plan',label:'🔭 앞으로 90일'},{k:'flow',label:'🌊 지난 흐름'}],cfTab(),"cfSetTab('%')",'logtabs');}
@@ -6130,15 +6174,15 @@ function planRow(r,late){
       :'<span class="plb'+(r.bal<0?' neg':'')+'">'+(r.bal==null?'':planN(r.bal))+'</span>')+'</div>';
 }
 function renderPlan(){
-  var c=planCalc(90), by={}, ms=[]; c.rows.forEach(function(r){var m=r.date.slice(0,7);if(!by[m]){by[m]=[];ms.push(m);}by[m].push(r);});
+  var c0=planCalc(90), c1=plWith(c0), lv=plLiveMode(), c=lv?c1:c0, by={}, ms=[]; c.rows.forEach(function(r){var m=r.date.slice(0,7);if(!by[m]){by[m]=[];ms.push(m);}by[m].push(r);});
   var tm=c.t.slice(0,7), fx=planList().filter(function(p){return p.every;}).sort(function(a,b){return a.every.day-b.every.day;});
   var live=fx.filter(function(p){return !p.until||p.until>=tm;}), over=fx.length-live.length;
   function sum(biz){return live.filter(function(p){return p.dir==='out'&&!!p.biz===biz&&(!p.from||p.from<=tm);}).reduce(function(s,p){return s+(+p.amt||0);},0);}
   document.getElementById('v-cashflow').innerHTML=pf('cashflow',{status:'지금 현금 <b>'+planW(c.start)+'</b>',
       actions:'<button class="btn sm" onclick="planModal()">+ 예정</button>',l1:cfTabsHtml(),
-      kpi:[{l:'가장 낮은 날 '+planMD(c.low.date),v:planW(c.low.bal),cls:c.low.bal<0?'neg':''},{l:planMD(c.end)+' 예상',v:planW(c.last),cls:c.last<0?'neg':''}]})
-    +'<div class="sec">'+(c.low.bal<0?'<div class="neg" style="font-weight:700;margin-bottom:8px">'+planMD(c.low.date)+'에 '+won(-c.low.bal)+' 모자란다.</div>':'')+planChart(c)
-      +'<div class="mut plnote">적힌 예정과 카드 청구, 은행 상환표만 셈한다. 식비처럼 그때그때 쓰는 돈은 빠져 있어 실제 잔액은 이보다 적다.</div></div>'
+      kpi:[{l:'가장 낮은 날 '+planMD(c.low.date),v:planW(c.low.bal),cls:c.low.bal<0?'neg':'',s:lv?'생활비 안 빼면 '+planW(c0.low.bal):''},{l:planMD(c.end)+' 예상',v:planW(c.last),cls:c.last<0?'neg':'',s:lv?'생활비 안 빼면 '+planW(c0.last):''}]})
+    +'<div class="sec"><div class="seg plseg"><button class="'+(lv?'on':'')+'" onclick="plLiveSet(1)">생활비 뺀 잔액(추정)</button><button class="'+(lv?'':'on')+'" onclick="plLiveSet(0)">안 뺀 잔액</button></div>'+(c.low.bal<0?'<div class="neg" style="font-weight:700;margin-bottom:8px">'+planMD(c.low.date)+'에 '+won(-c.low.bal)+' 모자란다.</div>':'')+planChart(c)
+      +'<div class="mut plnote">'+(lv?'적힌 예정과 카드 청구, 은행 상환표에서 생활비 몫까지 뺐다. 생활비는 예산으로 어림한 값이고, 카드로 써도 쓴 날 빠지는 것으로 센다.':'적힌 예정과 카드 청구, 은행 상환표만 셈한다. 식비처럼 그때그때 쓰는 돈은 빠져 있어 실제 잔액은 이보다 적다.')+'</div></div>'+(lv?plLiveBox(c1.V):'')
     +(c.late.length?'<div class="sec"><h4>지났는데 확인 안 된 것 <span class="mut">아래 셈에 넣지 않았다</span></h4>'+c.late.map(function(r){return planRow(r,true);}).join('')+'</div>':'')
     +(ms.length?ms.map(function(m){var s=by[m].reduce(function(x,r){return x+r.d;},0);
       return '<div class="sec"><h4>'+(+m.slice(5))+'월 <span class="mut">'+(s>=0?'+':'−')+comma(Math.abs(s))+'</span></h4><div class="plr plh"><span>날짜</span><span>항목</span><b>금액</b><span class="plb">그날 끝 잔액</span></div>'+by[m].map(function(r){return planRow(r);}).join('')+'</div>';}).join('')
@@ -19102,7 +19146,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.75';
+var APP_VERSION='5.76';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -19116,6 +19160,7 @@ function footWho(){
    예: 기능 추가 v1.0 → v1.1, 그 뒤 세부 수정 v1.1 → v1.11 → v1.12.
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 var CHANGELOG=[
+  {v:'5.76',date:'2027-01-01',note:'<b>🍚 앞으로 90일에서 생활비까지 뺀다.</b> 예산에서 이미 쓴 만큼을 뺀 몫을 남은 날에 나눠 뺀다. 추정이라고 적혀 있고, 안 뺀 잔액으로 바꿔 볼 수 있다. 어느 과목을 뺄지는 누르면 바뀐다.<br><b>📅 수입이 속한 해.</b> 1월에 받은 12월 급여를 앞 해 수입으로 센다. 수입을 적을 때 고른다. 가계부와 통장 잔액은 그대로다.'},
   {v:'5.75',date:'2027-01-01',note:'<b>💊 약은 거른 날만.</b> 1월 1일부터 아침약·저녁약을 매일 찍지 않는다. 걸렀을 때만 누른다. 지난 날은 「지난 7일 채우기」나 그 날의 루틴에서 적는다. 달력과 진료용 글에는 「적은 거름」으로 나온다. 루틴 달성률에서 약은 빠진다. 로그인 칸에는 아이디만 적어도 된다.'},
   {v:'5.74',date:'2027-01-01',note:'<b>👁 보기 전용 계정 · 사주 자체 채점.</b> 부장들이 로한의 화면을 볼 수 있는 계정을 받는다. 읽기만 되고 서버가 쓰기를 막는다. 사주 「예측과 검증」에 점술부장의 자체 채점과 성적표가 나온다. 수연의 공식 판정과 따로 세고 합치지 않는다.'},
   {v:'5.73',date:'2027-01-01',note:'<b>📝 1차 모의시험.</b> 연도를 고르면 민법·행정법·행정학을 이어서 75분 동안 푼다. 정답은 채점한 뒤에 보이고, 건너뛰고 돌아올 수 있다. 앱을 닫아도 그 기기에 답과 남은 시간이 남는다. 과목별 점수와 평균, 걸린 시간이 나온다. 문제와 카드마다 걸린 시간도 저절로 남는다. 정답이 둘인 기출을 하나만 골라도 틀렸다고 하던 것을 고쳤다.'},
@@ -21187,7 +21232,7 @@ function txnModal(id){
    +'<div class="field" id="noteField" style="display:none"><label id="noteLabel">📝 무엇을 샀나</label>'
      +'<input id="fNote" list="noteList" value="'+sajuEsc(t.memo||'')+'" placeholder="예: 다이소 수납함" autocomplete="off" oninput="mxSumSync()">'
      +'<datalist id="noteList"></datalist></div>'
-   +'<div class="field" id="incomeOnly" style="display:'+(isInc?'block':'none')+'"><label>소득구분 <span class="mut">(종합소득세 연동)</span></label><div id="fIncInfo" class="autoNote" style="margin-top:0"></div></div>'
+   +'<div class="field" id="incomeOnly" style="display:'+(isInc?'block':'none')+'"><label>소득구분 <span class="mut">(종합소득세 연동)</span></label><div id="fIncInfo" class="autoNote" style="margin-top:0"></div></div><div class="field" id="tyField" style="display:none"></div>'
    /* ── 결제수단 · 계좌 ── */
    /* 🧾 v4.64 — 로한: 「즉시출금, 후불 카드값이랑 금액이랑 한줄로 묶어도 되고」 → 한 줄(.txrow).
       휴대폰 폭에서는 금액만 아래로 내린다(CSS) — 셋을 억지로 넣으면 숫자가 잘린다 */
@@ -21241,7 +21286,7 @@ function txnModal(id){
    /* 🧾 v4.64 — 날짜 칩 [오늘][어제] + 칸. 칸은 그대로 손으로 고칠 수 있다 */
    +'<div class="field"><label>날짜</label><div class="txdate">'
      +'<span class="dchip" data-dd="0" onclick="txDay(0)">오늘</span><span class="dchip" data-dd="-1" onclick="txDay(-1)">어제</span>'
-     +'<input id="fDate" value="'+t.date+'" onchange="txDayPaint();instPreview();debtPick();trPreview()" onkeydown="txEnter(event)"></div></div>'
+     +'<input id="fDate" value="'+t.date+'" onchange="txDayPaint();instPreview();debtPick();trPreview();tySync()" onkeydown="txEnter(event)"></div></div>'
    /* ── 아래부터는 **가끔 쓰는 것** — 접어두되 요약은 접힌 채로 보인다 ── */
    +'<details class="mx" id="mxBox"'+(_openMx?' open':'')+' ontoggle="mxSumSync()">'
      +'<summary><span class="mxs"><span>기타</span><span class="mut" id="mxSum"></span></span></summary>'
@@ -21264,7 +21309,7 @@ function txnModal(id){
   /* 🔒 저장된 tk 가 자동값과 같으면 **자동으로 본다** — 그래야 계정과목을 바꿀 때 따라온다.
      다르면 사람이 일부러 고른 것이므로 수동으로 두고 4지선다를 펼쳐 놓는다. */
   modal._tk=t.id?txTaxKind(t):txAutoTk(t.type,t.scope,t.cat);
-  modal._tkAuto=!_tkManual;
+  modal._tkAuto=!_tkManual; modal._tyP=id?(t.type==='income'&&String(txYear(t))!==String(t.date).slice(0,4)):null;
   modal._slot=t.slot||'';
   modal._shop=t.shop||'';modal._buys=(t.buys||[]).map(function(b,i){return Object.assign({},b,{id:b.id||t.id+':'+i});});modal._buyKeep=null;modal._sumAmt=0;modal._amtFree=!!(id&&t.amt&&t.amt!==modal._buys.reduce(function(a,b){return a+(frNum(b.price)||0);},0));modal._cHand=modal._mHand=modal._sHand=false;modal._mDef=_defM||'';modal._buyOn=!!(modal._buys.length||(modal._shop&&!t.food&&!t.slot));
   setTimeout(taxKindSync,0);
@@ -21364,7 +21409,7 @@ function amtFmt(el){
   try{var p=Math.max(0,el.value.length-pos);el.setSelectionRange(p,p);}catch(e){}
 }
 function txEnter(e){if(e&&e.key==='Enter'&&!e.isComposing){e.preventDefault();var b=document.getElementById('txnSave');if(b)b.click();}}
-function txDay(off){var el=document.getElementById('fDate');if(!el)return;el.value=addDays(todayStr(),off);txDayPaint();instPreview();debtPick();trPreview();}
+function txDay(off){var el=document.getElementById('fDate');if(!el)return;el.value=addDays(todayStr(),off);txDayPaint();instPreview();debtPick();trPreview();tySync();}
 function txDayPaint(){
   var v=(document.getElementById('fDate')||{}).value;
   [].forEach.call(document.querySelectorAll('.txdate .dchip'),function(c){c.classList.toggle('on',v===addDays(todayStr(),+c.dataset.dd));});
@@ -21687,6 +21732,7 @@ function saveTxnRun(id){
     var _wl=parseFloat(((document.getElementById('fWhtL')||{}).value||'').replace(/[^0-9.]/g,''))||0;
     if(_wt||_wl)rec.wht={t:_wt,l:_wl};
   }
+  if(modal._type==='income'&&modal._tyV)rec.ty=modal._tyV;
   /* 🍽 음식은 음식성 계정과목일 때만 남긴다.
      ⚠️ rec.food=undefined 로 두면 JS 는 키를 '만든다'. 빈 서랍이 남는다 → 조건부로 넣는다. */
   /* 🧊 v5.44 산 곳과 재료 — 거래 한 건에 딸린다(거래를 늘리지 않는다). 안 적었으면 칸을 만들지 않는다 */
@@ -21719,7 +21765,7 @@ function saveTxnRun(id){
   if(id){var _to=DB.transactions.filter(function(x){return x.id===id})[0];
     Object.assign(_to,rec); if(!_wantFood)delete _to.food; if(!_slot)delete _to.slot; if(!rec.buys)delete _to.buys; if(!rec.shop)delete _to.shop;
     /* 🔒 카드 기본값으로 되돌렸으면 옛 credit 을 지운다 — 안 지우면 설정을 바꿔도 안 따라온다 */
-    if(!('credit' in rec))delete _to.credit;}
+    if(!('credit' in rec))delete _to.credit; if(!rec.ty)delete _to.ty;}
   else{
     rec.id=uid();
     /* 💚 지갑 결제인데 잔액이 모자라면 **충전 이체를 같이 만든다.**
