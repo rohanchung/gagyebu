@@ -229,27 +229,8 @@ const dailyCodes = p => p.evaluate(()=>[].map.call(
     readings:{}};
   const {b,p,errs}=await boot(st);
 
-  /* 판정 규칙 — 충·형이 있으면 凶, 합 계열만 있으면 吉, 아무것도 없으면 平 */
-  const v=await p.evaluate(()=>{
-    const mk=fl=>dayVerdict({flags:fl});
-    return {
-      chung:mk([{t:'충'}]).k, hyeong:mk([{t:'형'}]).k, ganchung:mk([{t:'천간충'}]).k,
-      hap:mk([{t:'합'}]).k, samhap:mk([{t:'삼합'}]).k, banhap:mk([{t:'반합'}]).k,
-      none:mk([]).k, gongmang:mk([{t:'공망'}]).k,
-      mixed:mk([{t:'충'},{t:'합'}]).k,          /* 충이 있으면 합이 있어도 凶 */
-      marks:[mk([{t:'충'}]).mark,mk([{t:'합'}]).mark,mk([]).mark]
-    };
-  });
-  ok('J1 충·형·천간충 → 凶',v.chung==='bad'&&v.hyeong==='bad'&&v.ganchung==='bad',
-     `${v.chung}/${v.hyeong}/${v.ganchung}`);
-  ok('J2 합·삼합·반합 → 吉',v.hap==='good'&&v.samhap==='good'&&v.banhap==='good',
-     `${v.hap}/${v.samhap}/${v.banhap}`);
-  ok('J3 아무것도 없으면 平',v.none==='neu',v.none);
-  ok('J4 공망만 있으면 平',v.gongmang==='neu',v.gongmang);
-  ok('J5 충이 섞이면 합이 있어도 凶',v.mixed==='bad',v.mixed);
-  /* ⚠️ ⚔/⚜ 는 폰트에 따라 두부(□)로 뜬다 — 한자만 쓴다. */
-  ok('J6 표기가 凶/吉/平',v.marks.join(',')==='凶,吉,平',v.marks.join(','));
-
+  /* v5.72 앱은 길흉을 찍지 않는다(점술 304-1) */
+  ok('J1 길흉 판정 함수가 없다',await p.evaluate(()=>typeof dayVerdict==='undefined'&&typeof dayVerdictBadge==='undefined'));
   /* 화면 */
   await p.evaluate(()=>gotoTab('daily'));await p.evaluate(()=>{DB.ui.dview='month';dayOpenSet(true);});   /* v4.98 — 달력 칸(월간)을 본다 */
  await p.waitForTimeout(400);   /* v4.97 — 그 날 표는 서랍이다. 쓰기 전에 연다 */
@@ -262,7 +243,7 @@ const dailyCodes = p => p.evaluate(()=>[].map.call(
       top:!!document.querySelector('#v-daily .dtop .bub')}:null;
   },await p.evaluate(()=>'#v-daily .gcell[data-gcal="'+curDate()+'"] .gchd'));
   ok('J7 보는 날의 달력 칸 머리에 일진이 있다',ui!==null);
-  ok('J8 길흉 판정(吉凶平)이 붙는다',ui&&ui.badge===true&&/^[吉凶平]$/.test(ui.mark||''),ui&&ui.mark);
+  ok('J8 칸 머리에 일진 두 글자 · 길흉 표시 없음',ui&&ui.badge===true&&/^[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]$/.test(ui.mark||''),ui&&ui.mark);
   ok('J9 말풍선이 붙는다 · 날마다 하나 · 상단엔 없다',ui&&ui.bub===true&&ui.cells>=28&&!ui.top,ui&&(ui.cells+'/'+ui.top));
   ok('J10 근거가 툴팁에 들어간다',ui&&typeof ui.tip==='string'&&ui.tip.length>0,ui&&ui.tip);
 
@@ -283,17 +264,8 @@ const dailyCodes = p => p.evaluate(()=>[].map.call(
   });
   ok('J13 눌러서 해석을 읽을 수 있다',opened===true);
 
-  /* 🔒 사주 페이지가 같은 판정을 쓰는가 — 두 벌로 갈라지면 반드시 어긋난다.
-     ⚠️ [테스트 결함] 전엔 renderSaju 안에서 **함수 이름**(dayVerdictBadge)을 찾았다.
-        v4.27 에서 특이일 목록이 가로 캐스케이드(sjCascade)로 옮겨가고, 칸이 36px 라
-        배지 대신 판정만 받아 쓰게 되면서(dayVerdict) 깨졌다 — 중복은 생기지 않았는데도.
-        🔒 지키려는 건 **판정을 재구현하지 않는다**이지 특정 함수 이름이 아니다. */
-  const dup=await p.evaluate(()=>{
-    const src=renderSaju.toString()
-      +(typeof sjCascade==='function'?sjCascade.toString():'');
-    return /dayVerdict(Badge)?\s*\(/.test(src) && src.indexOf("f.t==='충'")<0;
-  });
-  ok('J14 사주 화면도 공용 판정을 쓴다 (길흉 로직 재구현 없음)',dup===true);
+  const no=await p.evaluate(()=>{gotoTab('daily');const a=document.getElementById('v-daily').innerText;gotoTab('saju');return !/[吉凶平]/.test(a+document.getElementById('v-saju').innerText);});
+  ok('J14 데일리와 사주 화면 어디에도 길흉 글자가 없다',no===true);
 
   ok('J15 JS 에러 0',errs.length===0,errs[0]);
   await b.close();

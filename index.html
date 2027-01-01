@@ -1827,7 +1827,6 @@ html.tch .dwr{min-height:40px}html.tch .dwck{flex-basis:36px;min-height:40px;fon
 .sjc.day{min-width:36px;padding:4px 3px}
 .sjc.day.on{padding:3px 2px}
 .sjc .cf{font-size:11px;font-weight:600}
-.sjc .cf.bad{color:var(--neg)}.sjc .cf.good{color:#8a6d12}.sjc .cf.neu{color:#b9c0cc}
 .sjsj{font-size:8.5px;font-weight:600;color:#a32d2d}
 /* 고른 칸의 명리 해석 — 캐스케이드 바로 아래 한 줄 */
 /* 고른 칸의 해석 — 🔒 💬 를 없애고 **바로 펼친다**(로한 지시). 이미 칸을 눌러 골랐는데
@@ -1844,7 +1843,6 @@ html.tch .dwr{min-height:40px}html.tch .dwck{flex-basis:36px;min-height:40px;fon
 .sjnow b{font-family:var(--serif);font-size:13px}
 .bub{cursor:pointer;font-size:13px;margin-left:6px;opacity:.28;user-select:none}
 .bub.on{opacity:1}.bub:hover{opacity:.8}
-.fbadge{font-family:var(--serif);font-size:12px;font-weight:600;padding:1px 7px;border-radius:4px;white-space:nowrap}
 /* 데일리 상단 일진 — 뱃지·간지·근거·말풍선을 한 덩어리로 */
 .dsaju{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .dsaju b{font-family:var(--serif);font-size:12px}
@@ -1854,9 +1852,6 @@ html.tch .dwr{min-height:40px}html.tch .dwck{flex-basis:36px;min-height:40px;fon
 .rsort{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);
   background:var(--soft);color:var(--muted);cursor:pointer;user-select:none}
 .rsort.on{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:700}
-.fbadge.good{background:#f3ead2;color:#8a6d12;border:1px solid #e3d3a0}
-.fbadge.bad{background:#fadfd9;color:#a3301f;border:1px solid #edb6ab}
-.fbadge.neu{background:#eceae3;color:#6b6552;border:1px solid #ddd8c8}
 .moodchip{display:inline-block;font-family:var(--serif);font-size:12px;padding:4px 11px;border-radius:999px;border:1px solid var(--mc);color:var(--mc);cursor:pointer;margin:3px 3px 0 0;user-select:none}
 .moodchip.on{background:var(--mc);color:#fff}
 .jgrid{column-count:3;column-gap:12px}
@@ -2014,9 +2009,8 @@ html.tch .dwr{min-height:40px}html.tch .dwck{flex-basis:36px;min-height:40px;fon
 .gcmks{display:flex;gap:1px;line-height:1}
 .gmk{font-style:normal;font-size:11px;line-height:1;opacity:.9}
 .gmk.yin{color:#7b6bb0;font-size:11px}
-/* 🔮 v4.74 칸 머리 아이콘 — 판정(吉凶平)·말풍선. 미래 칸도 말풍선은 눌린다 */
-.gmk.fv{font-family:var(--serif);font-weight:600;font-size:11px;padding:0 2px;border-radius:3px}
-.gmk.fv.good{color:#8a6d12;background:#f3ead2}.gmk.fv.bad{color:#a3301f;background:#fadfd9}.gmk.fv.neu{color:#8b8574}
+/* 🔮 v4.74 칸 머리 아이콘 — 일진·말풍선. 미래 칸도 말풍선은 눌린다 */
+.gmk.fv{font-family:var(--serif);font-weight:500;font-size:11px;padding:0;color:var(--muted);white-space:nowrap}
 .gchd .bub{font-size:11px;margin-left:1px;line-height:1}
 .gcmks{align-items:center;min-width:0;overflow:hidden}
 .gcell.fut .gchd .bub{pointer-events:auto;cursor:pointer}
@@ -2700,6 +2694,12 @@ article.gcard header{flex-wrap:nowrap;gap:6px}article.gcard h3{flex:1;min-width:
 #fAmt.amtsum{background:transparent;border-color:transparent;padding-right:0;cursor:default;outline:0;box-shadow:none}#amtNote{align-items:center;justify-content:space-between;gap:8px;margin:-4px 0 10px;font-size:12px;color:var(--muted)}
 @media(max-width:900px){#amtNote button{min-height:44px}}
 .buyr .b_unit,.buyr .b_qty{padding-left:8px;padding-right:6px}
+.chip.evst{margin:0 4px 0 0;background:#f0f0f4;color:#5f5f74}.chip.evst.live{background:#fff6e2;color:#92580a}.chip.evst.watch{background:#eef2fb;color:#3a5599}.chip.evst.plan{background:#e7f6ee;color:#1c6b45}
+.emrev.next{border-color:#9fc9b3;box-shadow:inset 3px 0 #3f9a6c}.emrnx{font-size:13px;font-weight:600;color:#1c6b45;margin-bottom:3px}
+.hlr.hlpo{align-items:center}.hlpo button{margin-left:auto}.hlpv{padding-left:40px}.hlpl{margin-top:12px;border-top:1px solid var(--line)}.hlpl>div{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;font-size:13px;padding:5px 0;border-bottom:1px solid var(--line)}.hlpl button{margin-left:auto}
+.tdr2{display:inline-flex;border:1px solid var(--line);background:var(--card);border-radius:999px;overflow:hidden}.tdr2 button{border:0;background:none;font:inherit;font-size:12px;color:var(--ink);cursor:pointer;padding:4px 10px}.tdr2 .tr2c{width:32px;padding:4px 0;border-right:1px solid var(--line);color:var(--accent)}.tdr2.on{background:var(--accent-bg);border-color:#c9dafd}.tdr2 i,.rtnx i{font-style:normal;color:var(--muted)}
+.rtnb{flex:1 1 100%;white-space:pre-line;font-size:13px;line-height:1.65;background:var(--accent-bg);border-radius:9px;padding:8px 11px;margin:2px 0 4px}.rtnx{border:0;background:none;font:inherit;font-size:12px;color:var(--accent);cursor:pointer;padding:2px 8px}
+@media(max-width:600px){.tdr2 button,.rtnx,.hlpo button,.hlpl button{min-height:44px}.tdr2 .tr2c{width:44px}}
 .hlg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin:8px 0}.hlc{min-width:0;border:1px solid var(--line);border-radius:11px;background:var(--card);padding:10px 12px}
 .hlc h4{margin:0 0 4px;font-size:13px;font-weight:600}.hlr small,.hls{font-size:12px;color:var(--muted)}.hlgap{font-size:12px;color:#92580a;background:#fff6e2;border-radius:6px;padding:3px 7px;margin-top:5px;width:fit-content}
 .hlr{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;font-size:13px;padding:4px 0}.hlr span{flex:0 0 32px;color:var(--muted)}.hlr b{font-weight:600}.hlline{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;width:100%;border:0;background:none;font:inherit;font-size:12px;color:var(--muted);padding:5px 0;text-align:left;cursor:pointer}@media(max-width:700px){.hlline{min-height:44px}}.hlbs,.hlk{max-width:420px}.hlbs{display:flex;gap:3px;height:56px;margin-top:6px;border-bottom:1px solid var(--line)}.hlbs button{flex:1 1 0;min-width:0;height:100%;display:flex;align-items:flex-end;border:0;background:none;padding:0;cursor:pointer}.hlbs i{display:block;width:100%;border-radius:3px 3px 0 0}.hlbs i,.hlk i{background:var(--accent,#2f6fed)}.hlbs i.ph,.hlk i.ph{background:repeating-linear-gradient(45deg,#94a3b8 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px #94a3b8}.hlk{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);padding-top:4px}.hlk i{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 3px 0 5px}.wtre{font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 11px;margin:8px 0}.hlline b{font-weight:600;color:var(--ink)}
@@ -6366,7 +6366,7 @@ function renderWeight(){
     return '<div class="row" data-editweight="'+w.date+'" style="cursor:pointer;display:block;padding:9px 10px"><div style="display:flex;justify-content:space-between;align-items:center"><span><b>'+w.date+'</b>'+(w.memo?' <span class="mut">· '+w.memo+'</span>':'')+'</span><span class="acts"><span data-delweight="'+w.date+'">🗑</span></span></div>'+(hasComp?weightInline(w):'<div style="font-size:12px;color:#5a4a1a;margin-top:3px">'+w.kg+' kg <span class="mut" style="font-size:12px">· 체성분 미입력 (클릭→기록)</span></div>')+'</div>';
   }).join('');
   var ev=(H.events||[]).slice().sort(function(a,b){return a.date<b.date?1:-1;});
-  var evlist=ev.map(function(e){var st=e.status==='진행중'?'<span class="chip" style="background:#fff6e2;color:#b26a00">진행중</span>':'<span class="chip check">완치</span>';return '<div class="row"><span>'+st+' <b>'+e.name+'</b>'+(e.symptom?' <span class="mut">· '+e.symptom+'</span>':'')+(e.memo?' <span class="mut">📄</span>':'')+'</span><span>'+e.date+' <span class="acts"><span data-editevent="'+e.id+'">수정</span><span data-delevent="'+e.id+'">삭제</span></span></span></div>';}).join('');
+  var evlist=ev.map(function(e){var st='<span class="chip evst '+evKind(e)+'">'+mdEsc(e.status||'상태 없음')+'</span>';return '<div class="row"><span>'+st+' <b>'+e.name+'</b>'+(e.symptom?' <span class="mut">· '+e.symptom+'</span>':'')+(e.memo?' <span class="mut">📄</span>':'')+'</span><span>'+e.date+' <span class="acts"><span data-editevent="'+e.id+'">수정</span><span data-delevent="'+e.id+'">삭제</span></span></span></div>';}).join('');
   /* 🧭 v4.81 — 5,300px 한 줄(기록 75건이 다 펼쳐짐) → L1 체성분 / 사고·질병 · 기록은 최근 10건 + 더 보기 */
   var _wt=pfL1Get('weight','body'), _all=!!(DB.ui&&DB.ui.wtAll);
   var _rows=wlist.split('<div class="row" data-editweight=').filter(Boolean).map(function(x){return '<div class="row" data-editweight='+x;});
@@ -6375,9 +6375,9 @@ function renderWeight(){
     var a=ws.filter(function(w){return gv(w)!=null;});if(!a.length)return null;
     var x=gv(a[a.length-1]), y=a.length>1?gv(a[a.length-2]):null;
     return {l:lab,v:(Math.round(x*10)/10)+u,s:(f==='kg'?wkMD(a[a.length-1].date)+' 잼'+(y!=null?' · ':''):'')+(y!=null?((x-y>=0?'+':'')+(Math.round((x-y)*10)/10)+u+' 직전 대비'):'')};};
-  var _nlive=ev.filter(function(e){return e.status==='진행중';}).length;
+  var _nev=evCount(ev);
   document.getElementById('v-weight').innerHTML=pf('weight',{
-      status:(latest?'최근 '+latest.date+' · ':'')+'키 '+(whHeight()?whHeight()+'cm':'—')+' · 기록 '+ws.length+'건'+(_nlive?' · <b class="warnx">진행 중 '+_nlive+'건</b>':''),
+      status:(latest?'최근 '+latest.date+' · ':'')+'키 '+(whHeight()?whHeight()+'cm':'—')+' · 기록 '+ws.length+'건'+(_nev.live?' · <b class="warnx">진행 중 '+_nev.live+'건</b>':'')+(_nev.watch?' · 관찰 '+_nev.watch+'건':''),
       actions:_wt==='body'?'<button class="btn sm" id="addWeightBtn">+ 기록</button>':'<button class="btn sm" id="addEventBtn">+ 추가</button>',
       l1:uiTabs([{k:'body',label:'⚖️ 체성분'},{k:'event',label:'🤕 사고·질병',n:ev.length||null}],_wt,"pfL1Set('weight','%')"),
       kpi:_wt==='body'?[_kp('kg','체중','kg'),_kp('fatPct','체지방률','%'),_kp('muscle','근육량','kg'),_kp('bmi','BMI','')]:[]})
@@ -6417,7 +6417,10 @@ function delWeight(date){if(!confirm('삭제할까요?'))return;var H=DB.health;
    🔒 처방(rx)은 선택이다 — 없으면 칸을 만들지 않는다(빈 서랍 금지). 있으면 약마다 경로가 **필수**다.
    🔒 기존 기록(treatment 글)은 그대로 둔다 — 옛 기록을 칸으로 쪼개 옮기지 않는다(데이터 보존). */
 var RX_ROUTES=['경구','흡입','네뷸라이저','부착(패치)','주사','점안·점비','바르는 약','기타'];
-var EV_STATUS=['진행중','관찰','종결','완치'];
+var EV_STATUS=['진행중','관찰','예정','종결','완치'];
+/* v5.72 상태는 적힌 그대로 보인다(내과 308-1 · 외과 307-2). 🔒 배경 기록은 진행 중에도 관찰에도 세지 않는다. 두 화면이 이 함수 하나로 센다 */
+function evKind(e){var t=String((e&&e.status)||'');return /배경/.test(t)?'bg':/예정/.test(t)?'plan':/관찰/.test(t)?'watch':/진행|치료중/.test(t)?'live':'done';}
+function evCount(ev){var n={live:0,watch:0};ev.forEach(function(e){var k=evKind(e);if(k in n)n[k]++;});return n;}
 /* 쓰기용 — 없으면 만든다(기록을 넣는 순간이니 빈 서랍이 아니다). 「나」는 DB.health */
 function emrHealthW(k){
   if(!k||k==='me'){DB.health=DB.health||hBlank();return DB.health;}
@@ -6517,6 +6520,37 @@ function bpSave(k){
 }
 function bpDel(k,id){if(!confirm('이 혈압 기록을 지울까요?'))return;var H=emrHealthW(k);H.bp=(H.bp||[]).filter(function(x){return x.id!==id;});
   if(!H.bp.length)delete H.bp;save();if(typeof renderEmr==='function')renderEmr();}
+/* ══ 📐 v5.72 어깨·자세 측정(외과 307-1) — H.pose = [{id,date,back?,wall?}] · health/rest 안이라 외과가 rb_call 로 읽고 넣는다
+   back 오른손 뒷짐 높이(허리선 위 +, 아래 −) · wall 뒤통수와 벽 사이. 🔒 빈칸은 저장하지 않는다(0 이 아니다) · 점수·빨강·알림 없음 */
+var POSE=[['back','뒷짐 높이'],['wall','뒤통수와 벽']];
+function poseN(v){return (v>0?'+':v<0?'−':'')+Math.abs(v);}
+function poseHtml(){
+  var P=((DB.health||{}).pose||[]).slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});
+  return '<div class="hlr hlpo"><span>자세</span>'+(P.length?'':'<small>아직 잰 값 없음</small>')+'<button type="button" class="ghost sm" onclick="poseModal()">측정</button></div>'
+    +POSE.map(function(q){var a=P.filter(function(x){return typeof x[q[0]]==='number';});if(!a.length)return '';var z=a[a.length-1],d=+(z[q[0]]-a[0][q[0]]).toFixed(1);
+      return '<div class="hlr hlpv"><b>'+q[1]+' '+(q[0]==='back'?poseN(z[q[0]]):z[q[0]])+'cm</b><small>'+wkMD(z.date)+' · '+(a.length<2?'첫 값':Math.abs(d)<=2?'첫 값과 비슷함':'첫 값보다 '+poseN(d)+'cm')+'</small></div>';}).join('');
+}
+function poseModal(){
+  var P=((DB.health||{}).pose||[]).slice().sort(function(a,b){return a.date<b.date?1:-1;});
+  openModal('<div class="mtop"><h3>어깨·자세 측정</h3><span class="x" onclick="closeModal()">×</span></div>'
+   +'<div class="field"><label for="po_date">날짜</label><input id="po_date" type="date" value="'+todayStr()+'"></div>'
+   +'<div class="field"><label for="po_back">오른손 뒷짐 높이 <span class="mut">(cm · 바지 허리선 위쪽 끝이 0)</span></label><div style="display:flex;gap:8px"><select id="po_side" aria-label="허리선 위 또는 아래" style="flex:0 0 130px"><option value="1">허리선 위</option><option value="-1">허리선 아래</option></select><input id="po_back" inputmode="decimal" placeholder="0.5 단위"></div></div>'
+   +'<div class="field"><label for="po_wall">뒤통수와 벽 사이 <span class="mut">(cm · 닿으면 0)</span></label><input id="po_wall" inputmode="decimal" placeholder="0.5 단위"></div>'
+   +'<div class="mut" style="font-size:12px;margin-bottom:8px">한 칸만 적어도 됩니다. 같은 날짜에 다시 적으면 적은 칸만 바뀝니다.</div>'
+   +'<button class="btn" onclick="poseSave()">저장</button>'
+   +(P.length?'<div class="hlpl">'+P.map(function(x){return '<div><span>'+x.date+'</span><span>'+POSE.filter(function(q){return typeof x[q[0]]==='number';}).map(function(q){return q[1]+' '+(q[0]==='back'?poseN(x.back):x.wall);}).join(' · ')+'</span><button type="button" class="ghost sm" aria-label="'+x.date+' 측정 지우기" onclick="poseDel(\''+x.id+'\')">지우기</button></div>';}).join('')+'</div>':''));
+}
+function poseSave(){
+  var g=function(id){return document.getElementById(id).value.trim().replace('−','-').replace(',','.');},d=g('po_date'),b=g('po_back'),w=g('po_wall');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return alert('날짜를 고르세요');
+  if(!b&&!w)return alert('한 칸은 적어야 저장됩니다');
+  var ok=function(v,lo){return v===''||(/^-?\d+(\.\d+)?$/.test(v)&&+v>=lo&&+v<=60&&(+v*2)%1===0);};
+  if(!ok(b,-60)||!ok(w,0))return alert('0.5cm 단위 숫자로 적으세요');
+  var H=emrHealthW('me');H.pose=H.pose||[];var x=H.pose.filter(function(y){return y.date===d;})[0];if(!x){x={id:uid(),date:d};H.pose.push(x);}
+  if(b!=='')x.back=(+b<0?+b:+b*(+g('po_side')))||0; if(w!=='')x.wall=+w;
+  H.pose.sort(function(p,q){return p.date<q.date?-1:1;});logAct('자세 측정 · '+d);save();closeModal();if(typeof renderEmr==='function')renderEmr();
+}
+function poseDel(id){if(!confirm('이 측정을 지울까요?'))return;var H=DB.health;H.pose=(H.pose||[]).filter(function(x){return x.id!==id;});if(!H.pose.length)delete H.pose;save();closeModal();renderEmr();}
 /* ====== 💊 복약 (v2.5) ======
    🔒 저장 구조를 바꾸지 않는다. labMeds[i] = {am:[문자열], pm:[문자열]} 그대로다.
       "엔트레스토 100mg" 처럼 쓰면 이미 저장된다 — 21개 검사일 × 6~7개 약을
@@ -12261,28 +12295,33 @@ function renderEmr(){
    사고·증상 화면은 v4.45 부터 「나」 전용이다. 넣을 수는 있는데 볼 수 없는 칸이었다(숨기면 거짓말).
    🔒 EMR 의 사람 탭마다 그 사람의 기록(emrHealth(k).events)을 타임라인으로 보인다 — 문제를 안 골랐을 때의 기본 화면.
    🔒 진행중이 맨 위(지금 챙겨야 할 것), 그다음 최신 순. 앱은 읽기만 한다 — 고치는 건 순환기방(app_state)이다. */
+/* v5.72 가장 가까운 예정 진료(내과 308-5). 방이 할 일은 레코드에 room:true 를 달면 빠진다 */
+function evNext(ev){var t=todayStr();return ev.filter(function(e){return evKind(e)==='plan'&&!e.room&&String(e.date||'')>=t;}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;})[0]||null;}
 function emrEvents(k){
   var ev=((emrHealth(k)||{}).events||[]).filter(function(e){return e&&typeof e==='object';}).slice();
-  function live(e){return /진행|치료중|관찰/.test(String(e.status||''));}
-  return ev.sort(function(a,b){var la=live(a),lb=live(b);if(la!==lb)return la?-1:1;
+  function live(e){var k=evKind(e);return k==='live'||k==='watch';}
+  var nx=evNext(ev);
+  return ev.sort(function(a,b){if(a===nx||b===nx)return a===nx?-1:1;var la=live(a),lb=live(b);if(la!==lb)return la?-1:1;
     return String(b.date||'')<String(a.date||'')?-1:String(b.date||'')>String(a.date||'')?1:0;});
 }
 function emrTimelineHtml(k){
   var pi=emrPersonInfo(k), H=emrHealth(k)||{}, ps=H.person||{}, ev=emrEvents(k);
   var who=pi.ic+' '+pi.ko+(ps.name?' · '+mdEsc(ps.name):'')+(ps.birth?' <span class="mut">'+mdEsc(ps.birth)+'</span>':'');
-  var body=ev.length?ev.map(function(e){
-    var st=String(e.status||''), live=/진행|치료중|관찰/.test(st);
+  var nx=evNext(ev);
+  var card=function(e){
+    var st=String(e.status||''), ek=evKind(e), live=ek==='live'||ek==='watch', nxt=e===nx;
     /* v5.32 — 옛 메모에 줄바꿈 대신 글자 \\n 이 박힌 것이 있다(내과 43). 저장값은 두고 그릴 때만 줄로 바꾼다 */
     function sec(lb,v){return v&&String(v).trim()?'<div class="emrevs"><span class="emrevl">'+lb+'</span><div class="mdbody emrevt">'+mdRender(String(v).replace(/\\n/g,'\n'))+'</div></div>':'';}
-    return '<div class="emrev'+(live?' live':'')+'">'
+    return '<div class="emrev'+(live?' live':nxt?' next':'')+'">'+(nxt?'<div class="emrnx">다음 진료 · '+wkMD(e.date)+' '+DOW_KO[dowOf(e.date)]+' · '+(daysBetween(todayStr(),e.date)?daysBetween(todayStr(),e.date)+'일 뒤':'오늘')+'</div>':'')
       +'<div class="emrevh"><b>'+mdEsc(e.date||'날짜 미확인')+'</b> '+mdEsc(e.name||'')
         +(st?' <span class="pill'+(live?' emrlive':'')+'">'+mdEsc(st)+'</span>':'')+'</div>'
-      +sec('증상',e.symptom)+emrRxHtml(e.rx)+sec('치료·처방',e.treatment)+sec('메모',e.memo)
-      +'<div class="emrevf"><button class="ghost sm" onclick="eventModal(\''+String(e.id||'').replace(/'/g,'')+'\',\''+k+'\')">고치기</button></div></div>';}).join('')
+      +(nxt?sec('준비',e.treatment)+emrRxHtml(e.rx)+sec('달라진 것',e.symptom):sec('증상',e.symptom)+emrRxHtml(e.rx)+sec('치료·처방',e.treatment))+sec('메모',e.memo)
+      +'<div class="emrevf"><button class="ghost sm" onclick="eventModal(\''+String(e.id||'').replace(/'/g,'')+'\',\''+k+'\')">고치기</button></div></div>';};
+  var body=ev.length?ev.filter(function(e){return e!==nx;}).map(card).join('')
     :'<div class="emrempty">'+pi.ko+'의 진료·증상 기록이 아직 없다.</div>';
   return '<div class="emrtl"><div class="emrtlh"><h3>📋 진료·증상 기록</h3><span class="mut">'+who+' · '+ev.length+'건</span>'
     +'<span class="emrtlb"><button class="ghost sm" onclick="bpModal(\''+k+'\')">🩺 혈압</button><button class="btn sm" onclick="eventModal(null,\''+k+'\')">+ 기록</button></span></div>'
-    +emrBpHtml(k)+(k==='me'?emrHlHtml():'')+body
+    +(nx?card(nx):'')+emrBpHtml(k)+(k==='me'?emrHlHtml():'')+body
     +'<div class="mut emrhint">로한·내과방 모두 여기에 남긴다. 두 AI 에게 묻고 싶으면 왼쪽에서 문제를 고르거나 만든다 — 문제의 질문에는 이 기록(처방·혈압 포함)이 같이 간다.</div></div>';
 }
 /* 처방 표 — 🔒 경구가 아닌 약은 색과 글로 **「먹지 않는다」**를 말한다(이 칸을 만든 이유) */
@@ -12341,9 +12380,9 @@ function hlMove(){
     o.push('<div class="hlr"><span>'+q[0]+'</span><b>이번 주 '+w[0]+'/'+w[1]+'</b>'+(min?'<small>'+min+'분</small>':'')+'</div>');});
   if(a.length)o.push('<div class="hlr"><span>걸음</span><b>'+(A.length>2?'하루 '+comma(Math.round(hlAvg(A))):'평균 낼 날이 모자람')+'</b><small>최근 7일 중 '+A.length+'일'+(A.length>2?' 평균'+(B.length>2?' · 그 전 7일 '+comma(Math.round(hlAvg(B))):''):'')+'</small></div>');
   var gap=hlGap(S)-1;   /* 오늘은 세지 않는다 */
-  return o.length||a.length?'<div class="hlc hlmv"><h4>움직임</h4>'+o.join('')+hlBars()+(a.length?'<div class="hls">폰을 두고 움직인 걸음은 빠짐</div>':'')+hlStale(gap)+'</div>':'';
+  return '<div class="hlc hlmv"><h4>움직임</h4>'+o.join('')+poseHtml()+hlBars()+(a.length?'<div class="hls">폰을 두고 움직인 걸음은 빠짐</div>':'')+hlStale(gap)+'</div>';
 }
-function emrHlHtml(){var o=HL.rows.length?hlMove():'';return o?'<div class="hlg">'+o+'</div>':'';}
+function emrHlHtml(){return '<div class="hlg">'+hlMove()+'</div>';}
 function emrBpHtml(k){
   var bp=((emrHealth(k)||{}).bp||[]).slice(-14).reverse();
   if(!bp.length)return '';
@@ -12355,7 +12394,7 @@ function emrBpHtml(k){
 function emrTabsHtml(){var cur=emrPerson();
   return '<div class="seg2 emrptabs">'+EMR_PEOPLE.map(function(x){
     var n=EMR.problems.filter(function(p){return emrPersonOf(p)===x.k&&p.status!=='closed';}).length
-         +emrEvents(x.k).filter(function(e){return /진행|치료중|관찰/.test(String(e.status||''));}).length;
+         +evCount(emrEvents(x.k)).live;
     return '<button class="sg'+(cur===x.k?' on':'')+'" data-emrp="'+x.k+'" onclick="emrSetPerson(this.dataset.emrp)">'+x.ic+' '+x.ko
       +' <span class="tn">'+n+'</span></button>';}).join('')+'</div>';}
 function emrListHtml(sel){var who=emrPerson();
@@ -12367,9 +12406,9 @@ function emrListHtml(sel){var who=emrPerson();
     var h='<div class="emrgrp">'+g[1]+' '+EMR_ST[g[0]]+' <span class="mut">'+ps.length+'</span></div>';
     return g[0]==='closed'?'<details class="emrclosed"><summary>'+h+'</summary>'+items+'</details>':h+items;
   }).join('');
-  var nEv=emrEvents(who).length, nLive=emrEvents(who).filter(function(e){return /진행|치료중|관찰/.test(String(e.status||''));}).length;
+  var nEv=emrEvents(who).length, nC=evCount(emrEvents(who));
   var tl='<div class="emrli emrtlli'+(sel?'':' on')+'" onclick="emrPick(\'\')"><span>📋 진료·증상 기록</span><span class="mut">'
-    +(nLive?'<b class="emrpend" title="진행중">● '+nLive+'</b> ':'')+nEv+'</span></div>';
+    +(nC.live?'<b class="emrpend">진행 중 '+nC.live+'</b> ':'')+(nC.watch?'관찰 '+nC.watch+' · ':'')+'전체 '+nEv+'</span></div>';
   return '<div class="emrlist">'+tl+(html||'<div class="mut" style="font-size:12px;padding:6px 2px">'+emrPersonInfo(who).ko+'의 문제가 아직 없다.</div>')
     +'<div class="emrlistbtn"><button class="ghost sm" onclick="emrNewModal()">+ 신규 문제</button>'
     +'<button class="ghost sm" onclick="emrLoad()">↻ 새로고침</button></div></div>';
@@ -12631,7 +12670,7 @@ function labSpark(x){
 function labRowNow(x,mini){
   var n=sajuEsc(x.m.name),d=(typeof x.v==='number'&&typeof x.pv==='number')?+(x.v-x.pv).toFixed(2):null;
   return '<button class="lnr'+(mini?' mini':'')+'" data-lab="'+n.replace(/"/g,'&quot;')+'" data-i="'+x.i+'" onclick="labCell(this.dataset.lab,+this.dataset.i)" title="'+sajuEsc((x.m.func||'')+(x.m.range?' · 정상 '+x.m.range:'')).replace(/"/g,'&quot;')+'">'
-    +'<span class="lnn">'+n+(x.old||x.late?' <small'+(x.late?' class="lnlate" data-tip="잰 지 '+x.k.mo+'개월이 넘었다"':'')+'>'+x.date.slice(2).replace(/-/g,'.')+'</small>':'')+'</span>'+(mini?'':labSpark(x))
+    +'<span class="lnn">'+n+(x.old||x.late?' <small'+(x.late?' class="lnlate" data-tip="잰 지 '+x.k.mo+'개월이 넘었다"':'')+'>'+x.date.slice(2).replace(/-/g,'.')+'</small>':'')+(x.k&&x.f&&x.old?' <small class="lnlate" data-tip="벗어난 뒤 검사에 이 지표 값이 없다">그 뒤 값 없음</small>':'')+'</span>'+(mini?'':labSpark(x))
     +'<span class="lnv'+(x.f?' lab-'+x.f:'')+'">'+sajuEsc(String(x.v))+(x.f==='hi'?'↑':x.f==='lo'?'↓':'')+'</span>'
     +'<span class="lng">'+(mini?sajuEsc(x.m.range||''):(x.pv==null?'처음':'전 '+sajuEsc(String(x.pv))+(d?' ('+(d>0?'+':'')+d+')':''))+(x.m.range?' · 정상 '+sajuEsc(x.m.range):'')+(x.k&&x.k.note?' · '+sajuEsc(x.k.note):''))+'</span></button>';
 }
@@ -13207,19 +13246,10 @@ function dayFlags(y,m,d){var p=sjPillars(y,m,d),T=p.dayBranch,TG=p.dayStem,N=nat
   if(DB.saju.gongmang.indexOf(T)>=0)fl.push({t:'공망',w:'특이',d:T+'공망일'});
   // 중복 제거
   var seen={},out=[];fl.forEach(function(f){if(!seen[f.d]){seen[f.d]=1;out.push(f);}});return {gz:p.day,flags:out};}
-/* v1.9 — 길/흉/평 판정. v1.8까지 renderSaju 안에 인라인으로 박혀 있어 데일리가 못 썼다.
-   ⚠️ 명리는 유파마다 판정이 다르다. 이건 **충·형 계열이 있으면 凶 / 합 계열만 있으면 吉**
-      이라는 단순 규칙일 뿐, 확정된 길흉이 아니다. 근거(무엇이 걸렸는지)를 항상 같이 보여준다. */
-function dayVerdict(ft){
-  var fl=(ft&&ft.flags)||[];
-  var bad=fl.some(function(f){return f.t==='충'||f.t==='형'||f.t==='천간충';});
-  var good=fl.some(function(f){return f.t==='합'||f.t==='삼합'||f.t==='반합';});
-  /* ⚠️ ⚔/⚜ 이모지는 폰트에 따라 두부(□)로 뜬다. 한자만 남기고 색으로 구분한다. */
-  if(bad)return {k:'bad',mark:'凶',label:'주의'};
-  if(good)return {k:'good',mark:'吉',label:'순조'};
-  return {k:'neu',mark:'平',label:'평'};
-}
-function dayVerdictBadge(ft){var v=dayVerdict(ft);return '<span class="fbadge '+v.k+'">'+v.mark+'</span>';}
+/* v5.72 앱이 길흉을 찍지 않는다(점술 304-1). 일진과 점술부장이 단 그날 제목, 글이 없으면 걸린 충·합 이름만 */
+function dayTitle(ds){return sjTitle(((DB.saju&&DB.saju.readings||{})['day:'+ds]||{}).text);}
+function dayTip(ds,ft){var t=dayTitle(ds);return ft.gz+(t?' · '+t:'')+' · '+(ft.flags.map(function(f){return f.d;}).join(' · ')||'걸린 것 없음');}
+function dayGz(ds,ft){return '<i class="gmk fv" title="'+sajuEsc(dayTip(ds,ft)).replace(/"/g,'&quot;')+'">'+ft.gz+'</i>';}
 function sajuEsc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function rmk(key){return (DB.saju.readings&&DB.saju.readings[key])?' 💬':'';}
 /* 🔒 ① 「인생 총운」은 맨 아래 긴 섹션이 아니라 **총운 말머리 💬** 안에 있다.
@@ -13411,14 +13441,14 @@ function sjCascade(){
   var dim=new Date(P.y,P.m,0).getDate(), ds='';
   for(var d=1;d<=dim;d++){
     var dd=String(d).padStart(2,'0'), dkey=P.y+'-'+String(P.m).padStart(2,'0')+'-'+dd;
-    var df=dayFlags(P.y,P.m,d), vd=dayVerdict(df);
+    var df=dayFlags(P.y,P.m,d);
     var isT=(dkey===t), rt=((DB.saju.readings||{})['day:'+dkey]||{}).text, ti=sjTitle(rt);
     if(d===1)for(var bl=0;bl<dowOf(dkey);bl++)ds+='<span class="sjbl"></span>';
     ds+='<div class="sjc day'+(v===dkey&&SJ.unit==='day'?' on':'')+(isT?' now':'')
-      +'" onclick="sjPick(\''+dkey+'\')" title="'+mdEsc(dkey+' '+df.gz+' · '+vd.label
+      +'" onclick="sjPick(\''+dkey+'\')" title="'+mdEsc(dkey+' '+df.gz
         +(df.flags.length?' · '+df.flags.map(function(f){return f.d;}).join('·'):'')+(ti?' · '+ti:''))+'">'
       +'<div class="cn">'+d+'</div><div class="cg">'+df.gz+'</div>'
-      +'<div class="cf '+vd.k+'">'+vd.mark+'</div>'+(ti?'<div class="ct">'+sajuEsc(ti)+'</div>':'')+'</div>';
+      +(ti?'<div class="ct">'+sajuEsc(ti)+'</div>':'')+'</div>';
   }
   out+='<div class="sjlab">일運 <span class="mut" style="font-weight:600">'+P.y+'-'
      +String(P.m).padStart(2,'0')+'</span></div><div class="sjwd">'+DOW_KO.map(function(x){return '<span>'+x+'</span>';}).join('')+'</div><div class="sjrow sjcal">'+ds+'</div>';
@@ -13470,7 +13500,7 @@ function sjReader(){
   return '<div class="sec sjrd"><div class="sjnow">고른 기간 <b>'+mdEsc(gz2)+'</b> <span class="mut">'+mdEsc(n.lbl)
      +' · '+sipsin(ig,gz2[0])+'·'+jiSipsin(ig,gz2[1])+'</span>'
      +(fl2&&fl2.flags.length?'<span class="mut">· '+mdEsc(fl2.flags.map(function(f){return f.d;}).join('·'))+'</span>':'')
-     +(fl2?dayVerdictBadge(fl2):'')+(sjSel()===todayStr()?'':'<button class="ghost sm" style="margin-left:auto" onclick="sjPick(todayStr())">오늘로</button>')+'</div>'
+     +(sjSel()===todayStr()?'':'<button class="ghost sm" style="margin-left:auto" onclick="sjPick(todayStr())">오늘로</button>')+'</div>'
      +(rd?'<div class="sjread">'+sjDoc(rd.text)+'<div class="mut sjsv">Claude 해석 · 저장 '+mdEsc(rd.savedAt||'')+'</div></div>'
         :'<div class="sjread none">이 기간 해석이 아직 없다 — Claude 에게 <b>「'+mdEsc(n.lbl)+' 평가해줘」</b> 라고 하면 여기 저장된다.</div>')
    +'</div>'+sjAlso();
@@ -13494,8 +13524,19 @@ function sajuOpen(){renderSaju();sjLoad();}
 /* 🏛 v4.62 — 예측을 **누가** 썼나. 🔴 머리가 「🔮 로버트 · 사전예측」으로 박혀 있었다.
    대토론이 결재되면 같은 해에 R1 로버트 · R1 수연 · 합의안 셋이 잠긴다(핸드오프 §1·§5-3) —
    그대로면 **합의안을 로버트 예측이라고 거짓으로 적는다.** 🔒 작성자 칸이 말하게 한다. */
-var SJ_AUTHOR={claude:'🔮 로버트',suyeon:'💬 수연',consensus:'🏛 대토론 합의안'};
+var SJ_AUTHOR={claude:'🔮 점술부장',suyeon:'💬 수연',consensus:'🏛 대토론 합의안'};
 function sjAuthor(f){return SJ_AUTHOR[(f&&f.author)||'claude']||('🔮 '+((f&&f.author)||'?'));}
+/* v5.72 영역별 주장·확신·틀리는 조건 — 월간과 주간이 같이 쓴다(점술 304-3)
+   structured.sign 이 「이의」면 사유에 이름이 나오는 영역 밑에 붙인다(304-4). 못 찾으면 맨 아래. 🔒 잠긴 본문은 그대로 */
+function sjAreasHtml(st,ar,ev){
+  var S=st.sign,sg=S&&S.decision==='이의'?'<div class="sjconf"><b>이의 있음 · 수연</b><br>'+mdEsc(S.reason||'사유가 적혀 있지 않다')+'</div>':'';
+  var obj=sg?ar.filter(function(x){return String(S.reason||'').indexOf(x.area)>=0;})[0]||null:null;
+  return '<div class="sjcl">'+ar.map(function(x){var e=ev.filter(function(y){return y.area===x.area;})[0]||null,V=e?(SJ_VERDICT[e.verdict]||{l:e.verdict,c:'mut'}):null,cal=e&&e.known_overlap==='full';
+        return '<div><div class="sjch"><b>'+mdEsc(x.area)+'</b>'+(x.confidence?'<span class="mut">확신 '+mdEsc(String(x.confidence))+'</span>':'')+(V?'<span class="sjvd '+(cal?'mut':V.c)+'">'+V.l+(cal?' 달력':'')+'</span>':'')+'</div>'
+          +'<div class="sjav">'+mdEsc(String(x.claim||''))+'</div>'+(stNorm2(x.falsify)?'<details><summary>틀리는 조건</summary><div class="sjav">'+mdEsc(String(x.falsify))+'</div></details>':'')
+          +(obj===x?sg:'')+(stNorm2(x['근거요지'])?'<details><summary>근거</summary><div class="sjav">'+mdEsc(String(x['근거요지']))+'</div></details>':'')+'</div>';}).join('')+'</div>'
+      +(Array.isArray(st.excluded)&&st.excluded.length?'<details class="sjds"><summary><b>채점에서 뺀 것</b><span>'+mdEsc(st.excluded.map(function(x){return x.area;}).join(' · '))+'</span></summary><div>'+st.excluded.map(function(x){return '<b>'+mdEsc(x.area)+'</b> '+mdEsc(x.why||'');}).join('\n')+'</div></details>':'')+(sg&&!obj?sg:'');
+}
 /* 그 기간의 예측 — 마지막 버전이 대표, 옛 버전은 이력으로 남는다 */
 function sjFcOf(v){
   var r=sjRange(v), pt=(String(v).length===4)?'year':'month';   /* 🔴 [결함] 보는 단위로 찾아서, 월·일을 보는 동안 연 줄이 늘 「예측 없음」이었다. 그 칸의 단위로 찾는다 */
@@ -13515,7 +13556,8 @@ function sjWeekBox(){
   return '<div class="sec sjweek"><h4>🗓 주간 예측 <span class="mut">'+a.length+'주</span></h4>'+a.map(function(f){
     return '<details class="sjwk"><summary><b>'+f.target_start.slice(5)+' ~ '+f.target_end.slice(5)+'</b> <span class="mut">'+sjAuthor(f)+' v'+f.version+' · '
       +(f.status==='locked'?'🔒 '+({prior:'사전',mid:'중간',post:'사후'}[f.timing]||'')+(f.timing_trust==='server'?' · 서버 시각':''):'잠그지 않음')+'</span></summary>'
-      +'<div class="mdbody" style="padding:8px 2px">'+mdRender(f.content||'')+'</div></details>';}).join('')+'</div>';
+      +(function(){var st=f.structured&&typeof f.structured==='object'?f.structured:{},ar=Array.isArray(st.areas)?st.areas.filter(function(x){return x&&x.area;}):[],body='<div class="mdbody" style="padding:8px 2px">'+mdRender(f.content||'')+'</div>';
+        return ar.length?sjAreasHtml(st,ar,f.target_end<todayStr()?(SJ.ev[f.id]||[]):[])+'<details class="sjds"><summary><b>예측문 전문</b><span>'+mdEsc(sjTitle(f.content))+'</span></summary>'+body+'</details>':body;})()+'</details>';}).join('')+'</div>';
 }
 /* ── 📌 실제 기록 — 🔒 **파생이다. 저장하지 않는다.**
    설계 §8: 거래·학습·건강은 이미 app_state 에 있다. saju_events 테이블을 만들지 않았다. */
@@ -13572,7 +13614,7 @@ function sjBox(){
   if(!f){
     one='<div class="mut" style="font-size:12px;padding:10px 0">'
       +(ended?'이 기간엔 사전예측이 없다. 지나간 기간이라 <b>지금 써도 예측이 아니다</b>(timing=post).'
-        :'아직 예측이 없다. 사주방 로버트가 <code>saju_publish()</code> 로 쓴다.')
+        :'아직 예측이 없다. 점술부장이 <code>saju_publish()</code> 로 쓴다.')
       +'</div>';
   }else{
     var tm=SJ_TIMING[f.timing]||{l:f.timing||'-',t:''};
@@ -13600,11 +13642,7 @@ function sjBox(){
     }
     /* 📖 v5.39 — 영역이 목록(areas)으로 들어온 예측. 전엔 이름표(재물·공부…)만 찾아서 「틀리는 조건」이 화면에 안 나왔다 */
     var ar=st&&Array.isArray(st.areas)?st.areas.filter(function(x){return x&&x.area;}):[];
-    if(ar.length)one+='<div class="sjcl">'+ar.map(function(x){var e=ended?ev.filter(function(y){return y.area===x.area;})[0]:null,V=e?(SJ_VERDICT[e.verdict]||{l:e.verdict,c:'mut'}):null,cal=e&&e.known_overlap==='full';
-        return '<div><div class="sjch"><b>'+mdEsc(x.area)+'</b>'+(x.confidence?'<span class="mut">확신 '+mdEsc(String(x.confidence))+'</span>':'')+(V?'<span class="sjvd '+(cal?'mut':V.c)+'">'+V.l+(cal?' 달력':'')+'</span>':'')+'</div>'
-          +'<div class="sjav">'+mdEsc(String(x.claim||''))+'</div>'+(stNorm2(x.falsify)?'<details><summary>틀리는 조건</summary><div class="sjav">'+mdEsc(String(x.falsify))+'</div></details>':'')
-          +(stNorm2(x['근거요지'])?'<details><summary>근거</summary><div class="sjav">'+mdEsc(String(x['근거요지']))+'</div></details>':'')+'</div>';}).join('')+'</div>'
-      +(Array.isArray(st.excluded)&&st.excluded.length?'<details class="sjds"><summary><b>채점에서 뺀 것</b><span>'+mdEsc(st.excluded.map(function(x){return x.area;}).join(' · '))+'</span></summary><div>'+st.excluded.map(function(x){return '<b>'+mdEsc(x.area)+'</b> '+mdEsc(x.why||'');}).join('\n')+'</div></details>':'');
+    if(ar.length)one+=sjAreasHtml(st,ar,ended?ev:[]);
     one+=ar.length?'<details class="sjds"><summary><b>예측문 전문</b><span>'+mdEsc(sjTitle(f.content))+'</span></summary><div class="sjtext">'+mdEsc(f.content||'')+'</div></details>':'<div class="sjtext">'+mdEsc(f.content||'')+'</div>';
     if(stNorm2(f.basis))one+='<div class="sjsub"><b>근거로 삼은 기록</b> — '+mdEsc(f.basis)+'</div>';
     /* ⚖ 담당 방과 어긋나는 지점 — 설계 §0: 덮어쓰지 않고 드러낸다. 최종 판단은 로한이 */
@@ -13691,7 +13729,7 @@ function sjBox(){
      +(three?('<div class="sjarrow">▾</div><div class="sjstep three">'+three+'</div>'):'')
    +'</div>'
    +'<div class="mut" style="font-size:12px;margin-top:9px">'
-     +'로버트가 쓰고 잠그면 → 로한이 살고 → 수연이 검수한다. '
+     +'점술부장이 쓰고 잠그면 → 로한이 살고 → 수연이 검수한다. '
      +'작성시각은 <b>서버가 정한다</b> — 뒤에서 바꿀 수 없다. '
      +'<b>이미 알던 일정(🗓)은 적중으로 세지 않는다</b> — 그건 달력이다.</div>'
    +'</div>';
@@ -14762,7 +14800,7 @@ function smAreas(D){return (D&&Array.isArray(D.areas)&&D.areas.length)?D.areas:S
 function smAreaLb(a){return SM_AREA_LB[a]||a;}
 /* 결재할 수 있나 — 🔒 서버 규칙과 같다: 최신 최종안에 수연 서명이 있거나, 수연이 R1 결석 */
 function smSigned(D){return !!(D&&(D.sign||D.suyeon_absent));}
-var SM_WHO={claude:'🤖 로버트',suyeon:'💬 수연'};
+var SM_WHO={claude:'🤖 점술부장',suyeon:'💬 수연'};
 var SM={data:null,err:'',loading:false,dry:false,pick:{},busy:false};
 /* 🔴 v5.13 — 새 탭 값을 여기서 빠뜨리면 눌러도 사주로 되돌아간다(id 62 위험 1) */
 function sjTab(){var t=DB.ui&&DB.ui.sajuTab;return (t==='summit'||t==='tojeong'||t==='tarot'||t==='parents')?t:'main';}
@@ -14977,15 +15015,15 @@ function smStatus(D){
   /* 🔴 v4.66 — 로한: 「자료팩을 다 모았다는데 모으는 중이라고 떠 있다」. 내용과 상관없이 같은 문구를 박아 뒀었다 */
   if(ph==='r0'){var nk=Object.keys(D.dossier||{}).length;
     return nk?('📦 자료팩 '+nk+'칸 적재됨 — 로한이 확인하고 동결하면 R1 이 열린다. 동결 뒤엔 아무도 못 고친다.')
-             :'자료팩이 아직 비었다 — 로버트가 적재하고, 로한이 known 을 확인한 뒤 동결한다.';}
+             :'자료팩이 아직 비었다 — 점술부장이 적재하고, 로한이 known 을 확인한 뒤 동결한다.';}
   if(ph==='done')return '✅ 결재됨 '+String(D.summit.approved_at||'').slice(0,16).replace('T',' ')+(D.summit.dry?' · 드라이런(예측표에 안 들어갔다)':' · 2027 공식 예측으로 잠겼다');
   if(ph==='r4'){
     var fin=smFinal(D);
-    if(!fin)return '로버트가 최종안을 쓰는 중이다.';
+    if(!fin)return '점술부장이 최종안을 쓰는 중이다.';
     /* 🔒 v4.65 — 서명은 **최신 최종안**에 묶인다. 옛 안에 한 서명은 새 안에 이어지지 않는다(사주방 v3 §11-2 ②) */
     if(D.sign)return '수연 서명: '+D.sign.decision+(D.sign.decision==='이의'?' — '+D.sign.reason:'')+' · 로한 결재 대기';
-    if(D.suyeon_absent)return '수연 R1 결석 — 로버트 단독안이라 서명 없이 결재된다(§7)';
-    if((D.signs||[]).length)return '⚠️ 수연 서명은 옛 최종안에 있다 — 로버트가 안을 고쳤으니 새 안에 다시 서명해야 결재된다';
+    if(D.suyeon_absent)return '수연 R1 결석 — 점술부장 단독안이라 서명 없이 결재된다(§7)';
+    if((D.signs||[]).length)return '⚠️ 수연 서명은 옛 최종안에 있다 — 점술부장이 안을 고쳤으니 새 안에 다시 서명해야 결재된다';
     return '수연 서명 대기 — 🔒 서명(동의·이의)이 있어야 결재된다';
   }
   var n=+ph.slice(1), rd=D.rounds[n-1]||{};
@@ -15001,7 +15039,7 @@ function renderSummit(){
   if(SM.data===null){ if(!SM.loading)smLoad(); return head+'<div class="mut">불러오는 중…</div></div>'; }
   if(SM.data==='none')return head
     +'<div class="mut" style="font-size:12px;line-height:1.7">'+(SM.dry?'드라이런':SM_YEAR+'년')+' 대회가 아직 안 열렸다.<br>'
-    +'열면 R0(자료팩) 단계부터 시작한다. 로버트·수연은 각자 방에서 <code>summit_pending</code> 으로 차례를 확인한다.</div>'
+    +'열면 R0(자료팩) 단계부터 시작한다. 점술부장·수연은 각자 방에서 <code>summit_pending</code> 으로 차례를 확인한다.</div>'
     +'<div style="margin-top:10px"><button class="btn" onclick="smOpen()">🏛 대회 열기</button></div></div>';
   var D=SM.data, ph=D.summit.phase, dos=D.dossier||{};
   var body=smStepper(D)+'<div class="smstat">'+mdEsc(smStatus(D))+'</div>';
@@ -16613,9 +16651,9 @@ function gcalCell(ds,compact){
   var mk=(yin?'<i class="gmk yin" title="陰 음기일">陰</i>':'')
         +(used.length?'<i class="gmk" title="'+sajuEsc(used.map(function(c){return c.code+' '+c.title;}).join(', '))+'">🎁</i>':'');
   /* 🔮 v4.74 — 일진 판정 · 💬 말풍선은 **날짜 칸 머리**에 있다(로한: 「캘린더 날짜별로 · 오른쪽 상단」).
-     🔒 판정(dayVerdict)·말풍선 키(day:YYYY-MM-DD)는 사주 페이지와 같은 것이다. 미래 날도 열린다(미리 본다). */
-  try{var ft=dayFlags(parseInt(ds.slice(0,4),10),parseInt(ds.slice(5,7),10),dd), vd=dayVerdict(ft);
-    mk+='<i class="gmk fv '+vd.k+'" title="'+sajuEsc(ft.gz+' · '+(ft.flags.map(function(f){return f.d;}).join(' · ')||'걸린 것 없음'))+'">'+vd.mark+'</i>'
+     🔒 일진·말풍선 키(day:YYYY-MM-DD)는 사주 페이지와 같은 것이다. 미래 날도 열린다(미리 본다). */
+  try{var ft=dayFlags(parseInt(ds.slice(0,4),10),parseInt(ds.slice(5,7),10),dd);
+    mk+=dayGz(ds,ft)
       +bub('day:'+ds,ds+' '+ft.gz);
   }catch(e){}
   var body='',tip='';
@@ -16748,16 +16786,23 @@ function todayGroups(t){
   });
   return groups;
 }
+/* 📝 v5.72 루틴에 「할 것」(외과 307-3) — health/rest 의 rtNotes{루틴 id: 글}. 외과가 rb_call 로 바꾼다
+   🔒 글이 없는 루틴은 전과 똑같다 · 펼침은 기억하지 않는다 */
+var RTN={};
+function rtNote(r){var n=((DB.health||{}).rtNotes||{})[r.id];return typeof n==='string'?n.trim():'';}
+function rtNoteTog(id){RTN[id]=!RTN[id];renderDaily();}
+function rtNoteBtn(r,cls,txt){return '<button type="button" class="'+cls+'" aria-expanded="'+!!RTN[r.id]+'" onclick="event.stopPropagation();rtNoteTog(\''+r.id+'\')">'+txt+' <i>'+(RTN[r.id]?'▴':'▾')+'</i></button>';}
+function rtNoteBox(r){return rtNote(r)&&RTN[r.id]?'<div class="rtnb">'+mdEsc(rtNote(r))+'</div>':'';}
 function routineRow(t,r,g){
   var on=checkGet(t,r.code),ms=missOf(t)[r.code], fut=dayFut(t);
   return '<div class="rtask'+(on?' on':'')+(fut?' ro':'')+'"'+(fut?'':' data-rcheck="'+r.code+'"')+'>'
    +'<span class="bx">'+(on?'✓':'')+'</span>'
-   +'<span class="rn"><span class="rcode">'+r.code+'</span> '+sajuEsc(r.title)
+   +'<span class="rn"><span class="rcode">'+r.code+'</span> '+sajuEsc(r.title)+(rtNote(r)?rtNoteBtn(r,'rtnx','할 것'):'')
    +(g&&g.kind==='milestone'?'<span class="rg">'+g.code+(r.end?'':' <b style="color:var(--warn)">기간없음</b>')+'</span>':'')
    +(r.end?'<span class="rg">~'+parseInt(r.end.slice(5,7),10)+'/'+parseInt(r.end.slice(8),10)+'</span>':'')
    +(ms?'<span class="misstag">'+sajuEsc(ms.tag||'사유')+(ms.memo?' · '+sajuEsc(ms.memo):'')+'</span>':'')
    +'</span>'
-   +'<span class="acts">'+(on||fut?'':'<span data-rmiss="'+r.code+'" title="못한 이유">💬</span>')+'<span data-rtedit="'+r.id+'">✎</span></span></div>';
+   +'<span class="acts">'+(on||fut?'':'<span data-rmiss="'+r.code+'" title="못한 이유">💬</span>')+'<span data-rtedit="'+r.id+'">✎</span></span></div>'+rtNoteBox(r);
 }
 
 /* ── 보상 칩: 각 층에 붙어 그 층의 계단 상태를 말한다 ── */
@@ -17245,8 +17290,8 @@ function dvHead(ds,full,noWork){
   if(full){var used=cardsUsedOn(ds);ext=(isYinDay(ds)?'<i class="gmk yin" title="陰 음기일">陰</i>':'')
     +(used.length?'<i class="gmk" title="'+sajuEsc(used.map(function(c){return c.code+' '+c.title;}).join(', '))+'">🎁</i>':'');}
   var fv='';
-  try{var ft=dayFlags(parseInt(ds.slice(0,4),10),parseInt(ds.slice(5,7),10),dd), vd=dayVerdict(ft);
-    fv='<i class="gmk fv '+vd.k+'" title="'+sajuEsc(ft.gz+' · '+(ft.flags.map(function(f){return f.d;}).join(' · ')||'걸린 것 없음'))+'">'+vd.mark+'</i>'+bub('day:'+ds,ds+' '+ft.gz);}catch(e){}
+  try{var ft=dayFlags(parseInt(ds.slice(0,4),10),parseInt(ds.slice(5,7),10),dd);
+    fv=dayGz(ds,ft)+bub('day:'+ds,ds+' '+ft.gz);}catch(e){}
   var wok=(!full&&dowOf(ds)===0&&dvWkOk(ds))?'<i class="dwok" title="이 주 완전달성 성공">✓</i>':'';
   return '<div class="gchd dvh" data-gcal="'+ds+'">'+wok+'<span class="gcd'+(ds===t?' td':'')+'">'+dd+'</span>'
     +(full?'<span class="dvdow">'+DOW_KO[dowOf(ds)]+'</span>':'')
@@ -17392,8 +17437,8 @@ function tdItems(t){
   return {pick:pick,rest:rest};
 }
 function tdOpen(tab){DB.ui=DB.ui||{};DB.ui.dailyTab=tab;var t=todayStr();DB.ui.goalDate=t;dayOpenSet(true);}
-function tdSaju(t){try{var f=dayFlags(+t.slice(0,4),+t.slice(5,7),+t.slice(8)),v=dayVerdict(f);
-  return '<button class="tdx" onclick="gotoTab(\'saju\')">일진 '+sajuEsc(f.gz)+' <i class="gmk fv '+v.k+'">'+v.mark+'</i> '+sajuEsc((f.flags[0]&&f.flags[0].d)||'걸린 것 없음')+'</button>';}catch(e){return '';}}
+function tdSaju(t){try{var f=dayFlags(+t.slice(0,4),+t.slice(5,7),+t.slice(8)),n=dayTitle(t);
+  return '<button class="tdx" onclick="gotoTab(\'saju\')">일진 '+sajuEsc(f.gz)+' · '+sajuEsc(n||f.flags.map(function(x){return x.d;}).join(' · ')||'걸린 것 없음')+'</button>';}catch(e){return '';}}
 /* ══ ☀️ v5.37 「오늘」 칸에서 바로 적는다 ══
    28일 실사용: 식사·지출은 거의 매일, 루틴 체크는 3일 — 매일 적는 것이 서랍 두 번 안에 숨어 있었다.
    🔒 저장 자리는 옛 것 그대로(meals · checks · transactions). 여기는 적는 자리일 뿐이다 */
@@ -17449,6 +17494,7 @@ function tdMealSet(k,v){var t=todayStr();mealSet(t,k,'a',v);logAct('식사 기�
 function tdRoutines(t){
   var L=routinesForDay(t); if(!L.length)return '';
   return '<section class="tds"><h5>루틴 <span>'+doneOf(t).length+'/'+L.length+' <button class="rt7b" onclick="rt7Open()">지난 7일 채우기</button></span></h5><div class="tdrs">'+L.map(function(r){var on=checkGet(t,r.code);
+    if(rtNote(r))return '<span class="tdr2'+(on?' on':'')+'"><button class="tr2c" aria-pressed="'+on+'" aria-label="'+mdEsc(r.title)+' 체크" onclick="checkToggle(\''+t+'\',\''+r.code+'\')">'+(on?'✓':'')+'</button>'+rtNoteBtn(r,'tr2n',mdEsc(r.title))+'</span>'+rtNoteBox(r);
     return '<button class="tdr'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="checkToggle(\''+t+'\',\''+r.code+'\')">'+(on?'✓ ':'')+mdEsc(r.title)+'</button>';}).join('')+'</div></section>';
 }
 /* 🗓 v5.40 지난 7일 채우기(외과 F1) — 빈칸 = 안 적음 · ✓ = 했다 · − = 안 했다. 안 함은 checks[날].miss 에 남는다 */
@@ -18944,7 +18990,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.71';
+var APP_VERSION='5.72';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -18958,6 +19004,7 @@ function footWho(){
    예: 기능 추가 v1.0 → v1.1, 그 뒤 세부 수정 v1.1 → v1.11 → v1.12.
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 var CHANGELOG=[
+  {v:'5.72',date:'2027-01-01',note:'<b>🩺 건강 상태 그대로 · 🔮 사주에서 길흉 표시 걷음.</b> 사고·질병 목록이 진행 중이 아니면 모두 완치로 보이던 것을 고쳤다. 적힌 상태가 그대로 나오고 관찰 건수도 보인다. 다음 진료가 진료 기록 맨 위에 선다. 주요 지표가 벗어난 뒤 값이 없으면 바로 표시한다. 어깨·자세 측정 칸과 루틴의 「할 것」이 생겼다. 사주는 앱이 찍던 길흉을 없애고 그날 제목을 보인다. 주간 예측에도 틀리는 조건이 나오고, 2027 공식안의 이의가 보인다.'},
   {v:'5.71',date:'2026-12-31',note:'<b>🎓 2차 드릴에 단계 상한.</b> 학습 계획에 상한이 있으면 그 단계까지만 올리고 졸업으로 센다. 지금은 3단계(문장 쓰기)까지다. 상한을 올리면 통과한 논점은 다음 단계부터 이어진다.'},
   {v:'5.70',date:'2026-12-31',note:'<b>📅 메뉴를 누르면 늘 오늘.</b> 가계부·사주·데일리·업무·예산·학습 달력·아고라가 지난번에 보던 날짜를 기억하지 않는다. 뒤로가기로 돌아올 때만 보던 자리가 남는다.'},
   {v:'5.69',date:'2026-12-31',note:'<b>📷 일지에 사진.</b> 기록 창에서 사진을 고르거나 캡처를 Ctrl+V 로 붙인다(한 기록에 10장). 카드의 사진을 누르면 크게 보인다. 사진은 줄여서 올리고 위치 정보는 남기지 않는다.'},
@@ -19589,6 +19636,7 @@ function routineModal(id){
   openModal('<div class="mtop"><h3>'+(id?('루틴 수정 <span class="gcode">'+r.code+'</span>'):'루틴 추가')+'</h3><span class="x" onclick="closeModal()">×</span></div>'
    +(id&&nChk?'<div class="mut" style="font-size:12px;margin-bottom:8px">체크 기록 '+nChk+'일 — 삭제해도 이 기록은 남는다</div>':'')
    +'<div class="field"><label>루틴 이름</label><input id="rt_title" value="'+sajuEsc(r.title)+'" placeholder="예: 아침 스트레칭 10분"></div>'
+   +(id?'<div class="field"><label for="rt_note">할 것 <span class="mut">(선택 · 데일리에서 이름을 누르면 펼쳐진다)</span></label><textarea id="rt_note" rows="3">'+mdEsc(rtNote(r))+'</textarea></div>':'')
    +'<div class="field"><label>어느 목표를 위한 것인가 <span class="mut">(코드가 여기서 정해진다)</span></label>'
    +'<select id="rt_goal" onchange="rtSpanHint()">'+goalOptions(r.goalId)+'</select>'
    +(id?('<label style="display:flex;align-items:center;gap:7px;font-size:12px;margin-top:7px;cursor:pointer" class="mut">'
@@ -19679,6 +19727,8 @@ function saveRoutine(id){
       var moved=renameRoutineCode(oldCode,r.code);
       logAct('루틴이동 · '+oldCode+' → '+r.code+' '+title+(moved?' · 기록 '+moved+'건 이관':''));
     }else logAct('루틴수정 · '+r.code+' '+title);
+    var _nt=document.getElementById('rt_note');
+    if(_nt&&_nt.value.trim()!==rtNote(r)){var _h=emrHealthW('me');_h.rtNotes=_h.rtNotes||{};if(_nt.value.trim())_h.rtNotes[r.id]=_nt.value.trim();else delete _h.rtNotes[r.id];}
   }else{
     rec.id=uid();rec.code=issueRoutineCode(gid);rec.status='active';
     if(modal._rrest.length)rec.rest=modal._rrest.slice();
