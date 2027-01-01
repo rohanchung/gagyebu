@@ -119,7 +119,7 @@ const show=async(p,data)=>{
    const v=[...row.querySelectorAll('.smr2')].filter(x=>!x.closest('details'));
    return {n:v.length, suyeonCell:cells[2].textContent, inDetails:row.querySelectorAll('details .smr2').length};});
  ok('D9 🔴 R2 반론은 접지 않고 셀 밑에 펼쳐 보인다',r2v.n===2&&r2v.inDetails===0,JSON.stringify(r2v));
- ok('D9b 수연 칸 밑에 로버트의 반론(동의·반대·수정 + 근거)',r2v.suyeonCell.indexOf('로버트 · 반대')>=0&&r2v.suyeonCell.indexOf('7월 적자 기록')>=0,r2v.suyeonCell);
+ ok('D9b 수연 칸 밑에 점술부장의 반론(동의·반대·수정 + 근거)',r2v.suyeonCell.indexOf('점술부장 · 반대')>=0&&r2v.suyeonCell.indexOf('7월 적자 기록')>=0,r2v.suyeonCell);
  const orig=await p.evaluate(()=>{const o=document.querySelector('#v-saju .smorig');return o?{t:o.textContent,open:[...o.querySelectorAll('details')].map(d=>d.open)}:null;});
  ok('D10 🔴 라운드 원문(본문)이 보이고, 가장 최근 열린 라운드가 펼쳐져 있다',!!orig&&orig.t.indexOf('R2 교차반론')>=0&&orig.open[orig.open.length-1]===true,JSON.stringify(orig&&orig.open));
 

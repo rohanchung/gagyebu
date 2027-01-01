@@ -118,7 +118,7 @@ const STATE={schemaVersion:7,goals:[],routines:[],checks:{},rewards:[],rewardCar
 
  /* ── B) 10월: 예측 있음 · 아직 안 끝남 ── */
  let t=await txt();
- ok('B1 로버트 사전예측이 보인다',/로버트 · 사전예측/.test(t));
+ ok('B1 점술부장 사전예측이 보인다',/점술부장 · 사전예측/.test(t));
  ok('B2 timing=prior 를 「사전」으로 표시',/사전/.test(t)&&(await q('.sjtm.prior'))===1);
  ok('B3 잠금·버전이 보인다',/v1/.test(t)&&/잠김/.test(t));
  ok('B4 영역별 예측이 격자로',(await q('.sjarea'))===3,String(await q('.sjarea')));

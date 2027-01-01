@@ -2487,7 +2487,7 @@ html.tch .wkfloat{right:auto;left:max(10px,env(safe-area-inset-left));bottom:cal
   body.navopen .side .m{min-height:44px;border-radius:10px;justify-content:flex-start;padding:8px 10px;font-size:13px;white-space:normal;display:flex;align-items:center}
   body.drilling .bnav{display:none}
   .main{padding-bottom:calc(76px + env(safe-area-inset-bottom))}body.drilling .main{padding-bottom:24px}
-  body:not(.drilling) .savebadge{bottom:calc(68px + env(safe-area-inset-bottom))}body:not(.drilling) .wkfloat{bottom:calc(112px + env(safe-area-inset-bottom))}body:not(.drilling) .navtoast{bottom:calc(72px + env(safe-area-inset-bottom))}
+  body.viewonly .savebadge{display:block!important;width:auto!important;height:auto!important;font-size:12px!important;line-height:1.5!important;padding:4px 10px!important}body:not(.drilling) .savebadge{bottom:calc(68px + env(safe-area-inset-bottom))}body:not(.drilling) .wkfloat{bottom:calc(112px + env(safe-area-inset-bottom))}body:not(.drilling) .navtoast{bottom:calc(72px + env(safe-area-inset-bottom))}
   html.tch #v-work .wkfab{bottom:calc(70px + env(safe-area-inset-bottom))}html.tch body:not(.drilling) .stnext,html.tch body:not(.drilling) .stnext.stfin{bottom:calc(70px + env(safe-area-inset-bottom))}
   .tdc{display:block;padding:10px 12px}.tdl{display:block}.tdi{min-height:44px;border-bottom:1px solid var(--line)}.tdc button.tdt{flex:1;min-height:44px}.tdc button.tdck{width:26px;height:26px}.tdc .tdx{min-height:44px}
   .tdm{padding:2px 0 6px}.tde{width:100%;padding-top:8px;color:var(--ink);font-size:13px}.tdq button{flex:1;min-height:44px}
@@ -2602,6 +2602,7 @@ html.tch .wkfloat{right:auto;left:max(10px,env(safe-area-inset-left));bottom:cal
 .sjpil{display:grid;grid-template-columns:repeat(4,minmax(0,84px));gap:8px;margin:4px 0 12px}.sjpil>div{text-align:center;border:1px solid var(--line);border-radius:10px;padding:8px 4px}.sjpil .me{border-color:var(--accent);background:var(--accent-bg)}.sjpil b{display:block;font-size:24px;line-height:1.25;font-family:var(--serif)}.sjpil small{font-size:12px;color:var(--muted)}
 .sjmore{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;font-size:13px}
 @media(min-width:900px){.sjsplit.fc{display:grid;grid-template-columns:250px minmax(0,1fr);gap:12px;align-items:start}.sjsplit.fc>div:last-child{max-width:860px}}
+.sjscr table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}.sjscr th{font-weight:400;font-size:12px;color:var(--muted)}.sjscr th,.sjscr td{padding:7px 2px;border-bottom:1px solid var(--line);text-align:center;word-break:keep-all}.sjscr td:first-child{text-align:left}
 @media(max-width:600px){.sjper button{min-height:44px}}
 /* v5.40 글자 단계 — 11 표시 · 12 보조 · 13 본문 · 14 제목 · 16 숫자 · 18 페이지 · 22~ 큰 숫자.
    굵기는 이름표 500 · 숫자와 제목 600 · 페이지 제목 700. 새 화면도 이 단계만 쓴다(ui-frame-plan.md) */
@@ -2906,7 +2907,7 @@ function saveBadge(t,c){var el=document.getElementById('savebadge');if(!el)retur
    ⚠️ 접속 직후에 따로 저장하지 않는다 — 처음엔 그렇게 만들었다가 t20·t21 이 잡았다.
      사용자가 아무것도 안 했는데 쓰면 updated_at 이 밀려 <b>다른 탭과 헛된 충돌</b>이 난다.
    거래 하나만 써도 같이 올라가므로 실질적으로 매일 갱신된다. */
-function save(){ if(!USER||!DB)return; netSnapTouch(); SAVE_DIRTY=true;
+function save(){ if(!USER||!DB||VIEW)return; netSnapTouch(); SAVE_DIRTY=true;
   /* 💾 v4.89 — 드릴 중엔 **모아서** 올린다. 실측 11/07: 한 문항마다 단어장 전체(26만 자)를 올려 하루 914번.
      🔒 30초에 한 번(타이머를 미루지 않는다 — 5초마다 답하면 영영 안 올라간다) · 세트가 끝나면 바로 · 화면을 떠나면 바로.
      🔒 답마다 기기에는 바로 남긴다(pendWrite) — 올리기 전에 창이 닫혀도 다음 접속에 건져 올린다. */
@@ -2934,7 +2935,7 @@ function saveRelease(){
   if(SAVE_QUEUED){ SAVE_QUEUED=false; setTimeout(doSave,0); }
 }
 function doSave(){
-  if(!USER||!DB)return;
+  if(!USER||!DB||VIEW)return;
   if(SAVE_INFLIGHT&&Date.now()-SAVE_INFLIGHT<20000){ SAVE_QUEUED=true; pendWrite(); return; }
   SAVE_INFLIGHT=Date.now();
   pendWrite();   /* 🔒 v4.31 보내기 **전에** 로컬에 박는다 — 서버에 닿지 못해도 남아 있어야 한다 */
@@ -3626,7 +3627,7 @@ function loadFailScreen(){
 /* ---- 로컬 복원지점: 접속 직후 상태를 하루에 한 번 localStorage 에 박아둔다.
      저장마다 쓰지 않는 이유: 사고가 난 뒤에 써버리면 복원지점이 아니라 사고 사본이 된다. ---- */
 function localBackup(){
-  if(LOCAL_BAK_DONE)return; LOCAL_BAK_DONE=true;
+  if(LOCAL_BAK_DONE||VIEW)return; LOCAL_BAK_DONE=true;
   try{
     var s=JSON.stringify(DB); if(s.length>4000000)return;
     localStorage.setItem('rb_bak_'+todayStr(),s);
@@ -3655,7 +3656,7 @@ function localBakList(){
 var PEND_KEY='rb_pending';
 /* alert 는 HTML 이 아니라 평문이다 — 줄바꿈은 개행 문자로만 된다 */
 var NL='\n', NL2='\n\n';
-function pendWrite(){
+function pendWrite(){ if(VIEW)return;
   try{
     var s=JSON.stringify({at:new Date().toISOString(),
       ver:(typeof APP_VERSION!=='undefined'?APP_VERSION:''),data:DB});
@@ -3675,7 +3676,7 @@ function pendRead(){ try{ var v=localStorage.getItem(PEND_KEY); return v?JSON.pa
 /* 접속 직후 — 못 보낸 변경이 있으면 서버 스냅샷으로 건져 올린다.
    🔒 서버본과 내용이 같으면 그냥 지운다(저장은 됐고 확인 응답만 못 받은 경우다).
    🔒 올리기가 실패하면 **지우지 않는다** — 다음 접속에 다시 시도한다. */
-function pendRescue(srvData){
+function pendRescue(srvData){ if(VIEW)return;
   var p=pendRead(); if(!p||!p.data)return;
   var same=false;
   try{ same=stableStr(p.data)===stableStr(srvData); }catch(e){}
@@ -3716,7 +3717,7 @@ function snapInsert(kind,note){
   return SB.from('app_state_snap').insert({user_id:USER.id,day:todayStr(),kind:kind,note:note||null,bytes:s.length,data:DB});
 }
 function snapAutoOnLoad(){
-  if(SNAP_DONE||!USER||!DB)return; SNAP_DONE=true;
+  if(SNAP_DONE||!USER||!DB||VIEW)return; SNAP_DONE=true;
   SB.from('app_state_snap').select('id').eq('user_id',USER.id).eq('day',todayStr()).eq('kind','auto').maybeSingle()
    .then(function(r){
      if(r&&r.data)return null;            /* 오늘 것이 이미 있다 */
@@ -11534,8 +11535,8 @@ var HJ_MODE={w:'틀린 것만',y:'연도순',g:'A등급만'};
 function hjDay(iso){var d=new Date(iso);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function hjCid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 /* ── 기기 줄 ── */
-function hjQ(){try{return JSON.parse(localStorage.getItem('rb_hjq')||'[]');}catch(e){return [];}}
-function hjQSet(a){try{localStorage.setItem('rb_hjq',JSON.stringify(a));return true;}catch(e){return false;}}
+function hjQ(){if(VIEW)return [];try{return JSON.parse(localStorage.getItem('rb_hjq')||'[]');}catch(e){return [];}}
+function hjQSet(a){if(VIEW)return true;try{localStorage.setItem('rb_hjq',JSON.stringify(a));return true;}catch(e){return false;}}
 function hjFlush(){
   var a=hjQ(); if(!a.length||HJ.sending||!USER)return; HJ.sending=1;
   var part=a.slice(0,200);
@@ -11705,7 +11706,7 @@ window.addEventListener('pagehide',function(){hjTFlush();hjMkPut();});
    🔒 채점하면 고른 문제만 풀이 기록에 들어간다. cid 가 정해져 있어 두 번 채점해도 한 번만 들어간다 · 점수는 hjday[날짜].mock 에 */
 var HJ_MK=null, HJ_MKT=75*60000, HJ_MKL=0, HJ_MKS=0;
 function hjMkGet(){if(HJ_MK===null){if(!USER)return null;var m=null;try{m=JSON.parse(localStorage.getItem('rb_hjmock')||'null');}catch(e){}HJ_MK=m&&m.v===1&&Array.isArray(m.ids)&&USER&&m.uid===USER.id?m:false;}return HJ_MK||null;}
-function hjMkPut(){if(!HJ_MK)return;try{localStorage.setItem('rb_hjmock',JSON.stringify(HJ_MK));HJ_MK.bad=0;}catch(e){HJ_MK.bad=1;}}
+function hjMkPut(){if(!HJ_MK||VIEW)return;try{localStorage.setItem('rb_hjmock',JSON.stringify(HJ_MK));HJ_MK.bad=0;}catch(e){HJ_MK.bad=1;}}
 function hjMkOn(){var m=hjMkGet();return !!(m&&!m.done);}
 function hjMkQ(y){return hjPool('1').filter(function(x){return x.year===y&&x.kind==='mc'&&x.src==='기출';}).sort(function(a,b){return HJ_SUBJ1.indexOf(a.subj)-HJ_SUBJ1.indexOf(b.subj)||(a.qno||0)-(b.qno||0);});}
 function hjMkYears(){var Y={};hjPool('1').forEach(function(x){if(x.year&&x.kind==='mc'&&x.src==='기출')(Y[x.year]=Y[x.year]||{})[x.subj]=1;});return Object.keys(Y).filter(function(y){return HJ_SUBJ1.every(function(z){return Y[y][z];});}).map(Number).sort(function(a,b){return b-a;});}
@@ -13387,7 +13388,7 @@ function bub(key,title){var has=DB.saju.readings&&DB.saju.readings[key];return '
    🔒 2단(실제 기록)은 **파생**이다. 거래·학습·건강은 이미 app_state 에 있다 — 복사하지 않는다. */
 /* 🔒 기본은 **오늘(일)** — 들어오면 오늘 칸이 골라져 있고 그 날 해석이 바로 보인다.
    로한: 「디폴트 값은 오늘로 하면 되고 안그러냐」. 맞다. */
-var SJ={fc:null,ev:{},notes:[],err:'',loading:false,unit:'day',open:{}};
+var SJ={fc:null,ev:{},se:{},notes:[],err:'',loading:false,unit:'day',open:{}};
 var SJ_AREAS=['사업','재물','공부','관계','건강','주의'];
 /* 🔒 평가 대상과 관찰 대상을 가른다(설계 §6).
    일지가 월 1~2건이라 관계·사업은 대조할 기록이 없다 — 예측은 하되 판정하지 않는다 */
@@ -13558,7 +13559,7 @@ function sjPeriods(){
   [t.slice(0,7),cur].forEach(function(k){if(!seen[k])seen[k]=null;});
   K=Object.keys(seen).sort(function(a,b){return a<b?1:-1;});
   return '<div class="sec sjper"><h4>기간</h4>'+K.map(function(k){var f=seen[k],r=sjRange(k),e=f?(SJ.ev[f.id]||[]):[];
-    var st=!f?'예측 없음':e.length?'채점됨':r[1]<t?'채점 대기':r[0]<=t?'진행 중':'예정';
+    var st=!f?'예측 없음':e.length?'채점됨':r[1]<t?((SJ.se[f.id]||[]).length?'자체 채점':'채점 대기'):r[0]<=t?'진행 중':'예정';
     return '<button class="'+(k===cur?'on':'')+'" onclick="sjPick(\''+k+'\')"><b>'+sjPerLab(k)+'</b><small>'+st+'</small>'+(f&&sjTitle(f.content)?'<span>'+sajuEsc(sjTitle(f.content))+'</span>':'')+'</button>';}).join('')+'</div>';
 }
 function sjNoText(what){return '<div class="mut">아직 저장된 글이 없다 — Claude 에게 <b>「'+what+'」</b> 라고 하면 여기 저장된다.</div>';}
@@ -13596,7 +13597,8 @@ function sjLoad(){
       return SB.from('saju_evaluations').select('*');})
     .then(function(r){if(r&&r.error)throw r.error;
       SJ.ev={};((r&&r.data)||[]).forEach(function(e){(SJ.ev[e.forecast_id]=SJ.ev[e.forecast_id]||[]).push(e);});
-      return SB.from('saju_notes').select('*').order('note_date',{ascending:false});})
+      return Promise.resolve(SB.from('saju_self_evals').select('*')).then(function(q){SJ.se={};(!q||q.error||!Array.isArray(q.data)?[]:q.data).forEach(function(e){(SJ.se[e.forecast_id]=SJ.se[e.forecast_id]||[]).push(e);});},function(){});})
+    .then(function(){return SB.from('saju_notes').select('*').order('note_date',{ascending:false});})
     .then(function(r){if(r&&r.error)throw r.error;SJ.notes=(r&&r.data)||[];})
     .catch(function(e){SJ.err=(e&&e.message)||String(e);if(!SJ.fc)SJ.fc=[];})
     .then(function(){SJ.loading=false;renderSaju();});
@@ -13609,13 +13611,22 @@ function sajuOpen(){renderSaju();sjLoad();}
    그대로면 **합의안을 로버트 예측이라고 거짓으로 적는다.** 🔒 작성자 칸이 말하게 한다. */
 var SJ_AUTHOR={claude:'🔮 점술부장',suyeon:'💬 수연',consensus:'🏛 대토론 합의안'};
 function sjAuthor(f){return SJ_AUTHOR[(f&&f.author)||'claude']||('🔮 '+((f&&f.author)||'?'));}
+/* v5.74 점술부장 자체 채점(304-2) — 수연의 공식 판정과 따로 센다. 🔒 둘을 합치지 않는다. 달력과 완전히 겹친 것은 적중에 넣지 않는다 */
+function sjSelfChip(e){if(!e)return '';var V=SJ_VERDICT[e.verdict]||{l:e.verdict,c:'mut'},c=e.known_overlap==='full';return '<span class="sjvd '+(c?'mut':V.c)+'">자체 '+V.l+(c?' 달력':'')+'</span>';}
+function sjSelfBox(f){var a=SJ.se[f.id]||[];if(!a.length)return '';
+  return '<div class="sjhd" style="margin-top:14px"><span class="sjwho">🔮 점술부장 · 자체 채점</span><span class="mut" style="font-size:12px">'+String(a[0].evaluated_at||'').slice(0,10)+' · 공식 판정이 아니다</span></div>'
+    +a.map(function(e){return '<div class="sjev"><div class="sjch"><b>'+mdEsc(e.area)+'</b>'+sjSelfChip(e)+'</div>'+(stNorm2(e.evidence)?'<div class="sjsub"><b>근거가 된 실제 기록</b> — '+mdEsc(e.evidence)+'</div>':'')+(stNorm2(e.reasoning)?'<div class="sjav">'+mdEsc(e.reasoning)+'</div>':'')+'</div>';}).join('');}
+function sjScore(){
+  function cnt(m){var c={hit:0,partial:0,miss:0,indeterminate:0,cal:0,n:0};Object.keys(m||{}).forEach(function(k){m[k].forEach(function(e){c.n++;if(e.known_overlap==='full')c.cal++;else if(c[e.verdict]!=null)c[e.verdict]++;});});return c;}
+  var R=[['수연 공식',cnt(SJ.ev)],['점술부장 자체',cnt(SJ.se)]];if(!R[0][1].n&&!R[1][1].n)return '';
+  return '<div class="sec sjscr"><h4>성적표</h4><table><thead><tr><th></th><th>적중</th><th>부분</th><th>빗나감</th><th>판정 불가</th><th>달력</th></tr></thead><tbody>'+R.map(function(x){var c=x[1];return '<tr><td>'+x[0]+'</td>'+(c.n?[c.hit,c.partial,c.miss,c.indeterminate,c.cal].map(function(v){return '<td>'+v+'</td>';}).join(''):'<td colspan="5" class="mut">기록 없음</td>')+'</tr>';}).join('')+'</tbody></table><div class="mut">영역 하나를 1로 센다. 달력은 이미 알던 일정이라 적중에 넣지 않는다.</div></div>';}
 /* v5.72 영역별 주장·확신·틀리는 조건 — 월간과 주간이 같이 쓴다(점술 304-3)
    structured.sign 이 「이의」면 사유에 이름이 나오는 영역 밑에 붙인다(304-4). 못 찾으면 맨 아래. 🔒 잠긴 본문은 그대로 */
-function sjAreasHtml(st,ar,ev){
+function sjAreasHtml(st,ar,ev,se){
   var S=st.sign,sg=S&&S.decision==='이의'?'<div class="sjconf"><b>이의 있음 · 수연</b><br>'+mdEsc(S.reason||'사유가 적혀 있지 않다')+'</div>':'';
   var obj=sg?ar.filter(function(x){return String(S.reason||'').indexOf(x.area)>=0;})[0]||null:null;
   return '<div class="sjcl">'+ar.map(function(x){var e=ev.filter(function(y){return y.area===x.area;})[0]||null,V=e?(SJ_VERDICT[e.verdict]||{l:e.verdict,c:'mut'}):null,cal=e&&e.known_overlap==='full';
-        return '<div><div class="sjch"><b>'+mdEsc(x.area)+'</b>'+(x.confidence?'<span class="mut">확신 '+mdEsc(String(x.confidence))+'</span>':'')+(V?'<span class="sjvd '+(cal?'mut':V.c)+'">'+V.l+(cal?' 달력':'')+'</span>':'')+'</div>'
+        return '<div><div class="sjch"><b>'+mdEsc(x.area)+'</b>'+(x.confidence?'<span class="mut">확신 '+mdEsc(String(x.confidence))+'</span>':'')+(V?'<span class="sjvd '+(cal?'mut':V.c)+'">'+(se&&se.length?'수연 ':'')+V.l+(cal?' 달력':'')+'</span>':'')+sjSelfChip((se||[]).filter(function(y){return y.area===x.area;})[0])+'</div>'
           +'<div class="sjav">'+mdEsc(String(x.claim||''))+'</div>'+(stNorm2(x.falsify)?'<details><summary>틀리는 조건</summary><div class="sjav">'+mdEsc(String(x.falsify))+'</div></details>':'')
           +(obj===x?sg:'')+(stNorm2(x['근거요지'])?'<details><summary>근거</summary><div class="sjav">'+mdEsc(String(x['근거요지']))+'</div></details>':'')+'</div>';}).join('')+'</div>'
       +(Array.isArray(st.excluded)&&st.excluded.length?'<details class="sjds"><summary><b>채점에서 뺀 것</b><span>'+mdEsc(st.excluded.map(function(x){return x.area;}).join(' · '))+'</span></summary><div>'+st.excluded.map(function(x){return '<b>'+mdEsc(x.area)+'</b> '+mdEsc(x.why||'');}).join('\n')+'</div></details>':'')+(sg&&!obj?sg:'');
@@ -13640,7 +13651,7 @@ function sjWeekBox(){
     return '<details class="sjwk"><summary><b>'+f.target_start.slice(5)+' ~ '+f.target_end.slice(5)+'</b> <span class="mut">'+sjAuthor(f)+' v'+f.version+' · '
       +(f.status==='locked'?'🔒 '+({prior:'사전',mid:'중간',post:'사후'}[f.timing]||'')+(f.timing_trust==='server'?' · 서버 시각':''):'잠그지 않음')+'</span></summary>'
       +(function(){var st=f.structured&&typeof f.structured==='object'?f.structured:{},ar=Array.isArray(st.areas)?st.areas.filter(function(x){return x&&x.area;}):[],body='<div class="mdbody" style="padding:8px 2px">'+mdRender(f.content||'')+'</div>';
-        return ar.length?sjAreasHtml(st,ar,f.target_end<todayStr()?(SJ.ev[f.id]||[]):[])+'<details class="sjds"><summary><b>예측문 전문</b><span>'+mdEsc(sjTitle(f.content))+'</span></summary>'+body+'</details>':body;})()+'</details>';}).join('')+'</div>';
+        return ar.length?sjAreasHtml(st,ar,f.target_end<todayStr()?(SJ.ev[f.id]||[]):[],f.target_end<todayStr()?(SJ.se[f.id]||[]):[])+'<details class="sjds"><summary><b>예측문 전문</b><span>'+mdEsc(sjTitle(f.content))+'</span></summary>'+body+'</details>':body;})()+'</details>';}).join('')+'</div>';
 }
 /* ── 📌 실제 기록 — 🔒 **파생이다. 저장하지 않는다.**
    설계 §8: 거래·학습·건강은 이미 app_state 에 있다. saju_events 테이블을 만들지 않았다. */
@@ -13725,7 +13736,7 @@ function sjBox(){
     }
     /* 📖 v5.39 — 영역이 목록(areas)으로 들어온 예측. 전엔 이름표(재물·공부…)만 찾아서 「틀리는 조건」이 화면에 안 나왔다 */
     var ar=st&&Array.isArray(st.areas)?st.areas.filter(function(x){return x&&x.area;}):[];
-    if(ar.length)one+=sjAreasHtml(st,ar,ended?ev:[]);
+    if(ar.length)one+=sjAreasHtml(st,ar,ended?ev:[],ended?(SJ.se[f.id]||[]):[]);
     one+=ar.length?'<details class="sjds"><summary><b>예측문 전문</b><span>'+mdEsc(sjTitle(f.content))+'</span></summary><div class="sjtext">'+mdEsc(f.content||'')+'</div></details>':'<div class="sjtext">'+mdEsc(f.content||'')+'</div>';
     if(stNorm2(f.basis))one+='<div class="sjsub"><b>근거로 삼은 기록</b> — '+mdEsc(f.basis)+'</div>';
     /* ⚖ 담당 방과 어긋나는 지점 — 설계 §0: 덮어쓰지 않고 드러낸다. 최종 판단은 로한이 */
@@ -13798,6 +13809,7 @@ function sjBox(){
     }else{
       three+='<div class="mut" style="font-size:12px;padding:8px 0">기간이 끝났다. 수연의 검수를 기다린다 — <code>saju_due()</code></div>';
     }
+    three+=sjSelfBox(f);
   }
 
   return '<div class="sec">'
@@ -15502,7 +15514,7 @@ function renderSaju(){
   var cas=sjCascade();
   document.getElementById('v-saju').innerHTML=tabs+'<div class="sjbody">'
     +pane('time','<div class="sjsplit"><div>'+cas+'</div><div>'+sjReader()+'</div></div>')
-    +pane('fc','<div class="sjsplit fc"><div>'+sjPeriods()+'</div><div>'+sjBox()+sjWeekBox()+'</div></div>')
+    +pane('fc','<div class="sjsplit fc"><div>'+sjPeriods()+sjScore()+'</div><div>'+sjBox()+sjWeekBox()+'</div></div>')
     +pane('natal',sjNatalPane())+pane('daeun',sjDaeunPane())+'</div>';
   if(SJ.q)sjFind(SJ.q);
   /* 가로로 미는 줄(폰)은 고른 칸·지금 칸이 보이게 */
@@ -18701,7 +18713,7 @@ function jnKindPick(b){var p=b.parentNode;[].forEach.call(p.querySelectorAll('.s
    🔒 줄여서 다시 그린 것만 올린다(긴 변 1600 · 목록용 480) — 원본의 위치 정보(EXIF)가 남지 않고 가볍다.
    🔒 올리기는 저장을 누를 때 — 쓰다 닫으면 서버에 아무것도 안 남는다. 다 올라간 뒤에만 기록에 적는다 */
 var JNP_MAX=10, JNP_URL={}, JNP=null;
-function jnpBox(){return SB.storage.from('journal');}
+function jnpBox(){var b=SB.storage.from('journal');if(VIEW){b.upload=viewNo;b.remove=viewNo;}return b;}
 function jnpT(p){return p.replace(/\.jpg$/,'_t.jpg');}
 function jnpFiles(L){var o=[];(L||[]).forEach(function(x){o.push(x.p,jnpT(x.p));});return o;}
 function jnpDrop(L){var f=jnpFiles(L);if(f.length)jnpBox().remove(f).then(function(){},function(){});}
@@ -19073,20 +19085,21 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.73';
+var APP_VERSION='5.74';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
    🔒 계정은 모든 데이터의 전제다. 전제를 숨기면 나머지 화면이 전부 거짓이 될 수 있다. */
 function footWho(){
   var e=document.getElementById('footWho'); if(!e)return;
-  e.textContent=(USER&&USER.email)?('👤 '+USER.email):'👤 로그인 전';
+  e.textContent=(USER&&USER.email)?('👤 '+USER.email+(VIEW?' · 보기 전용':'')):'👤 로그인 전';
 }
 /* ⚠️ 버전 체계 (2026-08-20 로한 확정)
    v1.0 = 정식. 이후 **기능 추가 = 0.1 / 세부 수정 = 0.01**.
    예: 기능 추가 v1.0 → v1.1, 그 뒤 세부 수정 v1.1 → v1.11 → v1.12.
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 var CHANGELOG=[
+  {v:'5.74',date:'2027-01-01',note:'<b>👁 보기 전용 계정 · 사주 자체 채점.</b> 부장들이 로한의 화면을 볼 수 있는 계정을 받는다. 읽기만 되고 서버가 쓰기를 막는다. 사주 「예측과 검증」에 점술부장의 자체 채점과 성적표가 나온다. 수연의 공식 판정과 따로 세고 합치지 않는다.'},
   {v:'5.73',date:'2027-01-01',note:'<b>📝 1차 모의시험.</b> 연도를 고르면 민법·행정법·행정학을 이어서 75분 동안 푼다. 정답은 채점한 뒤에 보이고, 건너뛰고 돌아올 수 있다. 앱을 닫아도 그 기기에 답과 남은 시간이 남는다. 과목별 점수와 평균, 걸린 시간이 나온다. 문제와 카드마다 걸린 시간도 저절로 남는다. 정답이 둘인 기출을 하나만 골라도 틀렸다고 하던 것을 고쳤다.'},
   {v:'5.72',date:'2027-01-01',note:'<b>🩺 건강 상태 그대로 · 🔮 사주에서 길흉 표시 걷음.</b> 사고·질병 목록이 진행 중이 아니면 모두 완치로 보이던 것을 고쳤다. 적힌 상태가 그대로 나오고 관찰 건수도 보인다. 다음 진료가 진료 기록 맨 위에 선다. 주요 지표가 벗어난 뒤 값이 없으면 바로 표시한다. 어깨·자세 측정 칸과 루틴의 「할 것」이 생겼다. 사주는 앱이 찍던 길흉을 없애고 그날 제목을 보인다. 주간 예측에도 틀리는 조건이 나오고, 2027 공식안의 이의가 보인다.'},
   {v:'5.71',date:'2026-12-31',note:'<b>🎓 2차 드릴에 단계 상한.</b> 학습 계획에 상한이 있으면 그 단계까지만 올리고 졸업으로 센다. 지금은 3단계(문장 쓰기)까지다. 상한을 올리면 통과한 논점은 다음 단계부터 이어진다.'},
@@ -22322,12 +22335,21 @@ document.getElementById('logoutBtn').addEventListener('click',function(){SB.auth
 /* 🔒 v4.20 문지기 — 같은 Supabase 에 아버지 당구 연습장(billiards/) 계정이 산다.
    그 계정은 DB 에서도 로한북 테이블이 막혀 있지만(RLS), 화면도 들이지 않는다. 빈 가계부를 보여주면 헷갈린다 */
 function isBilliardsUser(u){ return !!(u&&u.app_metadata&&u.app_metadata.app==='billiards'); }
+/* 👁 v5.74 보기 전용 계정 — 부장들이 로한의 화면을 본다. 서버가 쓰기를 막고(view_read · view_no_*), 앱도 보내지 않는다
+   app_metadata.view_of 는 서버 관리자만 쓸 수 있다. 🔒 이 브라우저에 저장 대기·풀이 기록을 남기지 않는다 — 나중에 로한이 로그인하면 올라가 버린다 */
+var VIEW=false, VIEW_RPC=['hj_pull','hj_read','hj_teach','saju_ganji','agora_facts'];
+function viewNo(){var p=Promise.resolve({data:null,error:{message:'보기 전용 계정입니다. 저장하지 않았습니다.'}});['eq','neq','in','is','select','maybeSingle','single','order','limit'].forEach(function(k){p[k]=function(){return p;};});return p;}
+function viewOn(){var o=USER&&USER.app_metadata&&USER.app_metadata.view_of;if(!o||VIEW)return;VIEW=true;USER=Object.assign({},USER,{id:o});document.body.classList.add('viewonly');
+  var f=SB.from.bind(SB),c=SB.rpc.bind(SB);
+  SB.from=function(t){var q=f(t);['insert','update','upsert','delete'].forEach(function(k){q[k]=viewNo;});return q;};
+  SB.rpc=function(n,a){return VIEW_RPC.indexOf(n)>=0?c(n,a):viewNo();};footWho();saveBadge('보기 전용','wait');}
 function bootDone(){document.documentElement.classList.remove('boot');}
 setTimeout(bootDone,10000);
 function enter(){
   /* 🔒 v3.5.1(당구) 로그아웃은 이 브라우저만(scope local) — 기본값(global)이면 아버지의 폰·PC 로그인까지 전부 끊겼다 */
   if(isBilliardsUser(USER)){ USER=null; SB.auth.signOut({scope:'local'});
     document.getElementById('loginErr').innerHTML='이 계정은 로한북 계정이 아닙니다. <a href="billiards/">당구 연습장으로 가기</a>'; bootDone(); return; }
+  viewOn();
   document.getElementById('login').style.display='none';document.getElementById('app').classList.add('on');loadState().then(function(d){
     if(!d||d.loadFail)return loadFailScreen();   /* 🔴 v5.15 — 못 불러왔으면 빈 씨앗으로 시작하지 않는다(저장 0) */
     /* 🔒 v4.13 병합 기준본 = 서버에서 받은 **원본**(마이그레이션 전). 마이그레이션도 '내가 바꾼 것'으로 쳐야 병합 때 살아남는다 */
