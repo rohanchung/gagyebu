@@ -2565,6 +2565,9 @@ html.tch .wkfloat{right:auto;left:max(10px,env(safe-area-inset-left));bottom:cal
 .tdh{margin:0 0 6px;font-size:16px;font-weight:700}
 .tdc .tdl{display:block}.tdc .tdi{padding:3px 0}.tdc .tdm{padding:6px 0 0}.tdm .tde{width:100%;color:var(--ink);font-size:13px}
 .tds{border-top:1px solid var(--line);margin-top:9px;padding-top:8px}.tds h5{margin:0 0 5px;font-size:12px;font-weight:600;color:var(--muted);display:flex;justify-content:space-between}.tds h5 span{font-weight:400;font-variant-numeric:tabular-nums}
+.mtw{position:relative;min-width:0}.mts>div{position:absolute;left:0;right:0;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(20,30,50,.16);overflow:hidden}.tds .mts>div{left:42px}
+.mts button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:36px;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:13px;color:var(--ink);padding:4px 10px;text-align:left;cursor:pointer}.mts button:first-child{border-top:0}.mts button.on,.mts button:hover{background:#eef4ff}.mts span{min-width:0;overflow-wrap:anywhere}.mts small{flex:none;color:var(--muted);font-size:12px}
+.mtc{display:flex;flex-wrap:wrap;gap:5px;margin:3px 0 6px}.tds .mtc{padding-left:42px}.mtg{display:inline-flex;align-items:center;max-width:100%;border-radius:8px;background:#eef4ff;color:#23467e;font-size:12px}.mtg .mtn{padding:4px 2px 4px 9px;min-width:0;text-align:left;overflow-wrap:anywhere}.mtg button{border:0;background:none;color:inherit;font:inherit;min-width:28px;min-height:28px;padding:0 4px;cursor:pointer}
 .tdml{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:3px}.tdml>span{flex:0 0 34px;color:var(--muted);font-size:12px}
 .tdml input{flex:1;min-width:0;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:var(--ink);padding:4px 2px;border-radius:0}.tdml input:focus{outline:0;border-color:var(--accent)}.tdml input::placeholder{color:#a9b1bf}
 .tdml button,.tdgap button{border:0;background:none;color:var(--accent);font:inherit;font-size:12px;cursor:pointer;padding:2px 4px}.tdgap{font-size:12px;color:var(--muted);margin-top:4px}
@@ -2573,7 +2576,7 @@ html.tch .wkfloat{right:auto;left:max(10px,env(safe-area-inset-left));bottom:cal
 .tdc .tdq{margin-top:10px}.tdside .tdq button{flex:1}
 .dwg-ml .dwi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.dwg-mn .dwi{cursor:pointer}.dwg-mn .dwi b{font-weight:500}
 @media(min-width:601px) and (max-width:1199px){#v-daily>.tdc{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-items:start}#v-daily>.tdc>.tdh{grid-column:1/-1}}
-@media(max-width:600px){.tdml input{min-height:44px;font-size:16px}.tdr{min-height:44px}}
+@media(max-width:600px){.mts button{min-height:44px;font-size:14px}.mtg{font-size:13px}.mtg button{min-width:44px;min-height:44px}.mtg .mtn{padding-right:0}.tdml input{min-height:44px;font-size:16px}.tdr{min-height:44px}}
 /* 🔮 v5.38 사주 — 고르는 자리와 읽는 자리를 나란히 */
 .sjtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}.sjtop h4{margin:0}.sjps,.sjdn{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}.sjpl small,.sjd small{font-size:12px;color:var(--muted);margin-right:4px}.sjpl b{font-size:18px}.sjdn{font-size:13px;gap:4px 8px}.sjd{padding:2px 7px;border-radius:8px}.sjd b{font-weight:600}.sjd.on{background:var(--accent-bg);color:var(--accent)}
 @media(min-width:1200px){.sjsplit .sjrow{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));overflow:visible}.sjsplit .sjrow:has(.day){grid-template-columns:repeat(16,minmax(0,1fr))}.sjsplit .sjc{min-width:0;padding-left:2px;padding-right:2px;overflow:hidden}.sjsplit{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:start}}
@@ -17525,9 +17528,9 @@ function mealsAll(){DB.meals=DB.meals||{};return DB.meals;}
 function mealOf(ds){return mealsAll()[ds]||{};}
 /* 옛 문자열도 그대로 읽는다 — 마이그레이션 전에 렌더가 먼저 돌 수 있다 */
 function mealCell(ds,k){var v=mealOf(ds)[k];
-  if(v==null)return {p:'',a:''};
-  if(typeof v==='string')return {p:'',a:v};
-  return {p:v.p||'',a:v.a||''};}
+  if(v==null)return {p:'',a:'',f:[]};
+  if(typeof v==='string')return {p:'',a:v,f:[]};
+  return {p:v.p||'',a:v.a||'',f:Array.isArray(v.f)?v.f:[]};}
 function mealHas(ds,side){
   var m=mealOf(ds);
   for(var i=0;i<MEAL_SLOTS.length;i++){var c=mealCell(ds,MEAL_SLOTS[i].k);
@@ -17537,15 +17540,93 @@ function mealHas(ds,side){
 function mealSet(ds,k,side,txt){
   var all=mealsAll(), m=all[ds]||{}, c=mealCell(ds,k), v=(txt||'').trim();
   c[side]=v;
-  if(c.p||c.a)m[k]={p:c.p,a:c.a}; else delete m[k];
+  /* 글에서 사라진 재료 태그는 냉장고로 되돌린다 */
+  if(side==='a')c.f=c.f.filter(function(g){if(g&&g.id&&v.indexOf(mtLab(g))>=0)return true;if(g&&g.id)frTake(g.id,-(g.n||0),ds);return false;});
+  if(c.p||c.a){m[k]={p:c.p,a:c.a};if(c.f.length)m[k].f=c.f;} else delete m[k];
   var any=false;for(var x in m)any=true;
   if(any)all[ds]=m; else delete all[ds];   /* 빈 날은 서랍째 지운다 */
 }
+/* ══ 🧊 v5.85 식사 ↔ 냉장고(로한 1/2) — 치면 재료가 뜨고, 고르면 태그가 되고, 그만큼 냉장고에서 준다 ══
+   🔒 meals[날짜][끼니].a 는 늘 사람이 읽는 전체 글이다(다른 방이 읽는다). 태그는 그 글의 끝에 「이름 양」으로 들어 있고
+      f:[{id:냉장고 줄,x:이름,n:양,u:단위}] 는 어느 줄에서 얼마를 뺐는지만 적는다. 글에서 지워지면 태그도 없어지고 양이 돌아간다.
+   🔒 양을 모르는 재료(김치 · 소금)는 태그만 달고 냉장고는 그대로 둔다. 다 먹었는지는 로한이 안다 */
+var MT={el:null,L:[],i:-1,n:null}, MT_OPEN='';
+function mtLab(g){return (g.x||'')+(g.n!=null?' '+frAmt(g.n,g.u):'');}
+function mtTags(c){return c.f.filter(function(g){return g&&g.id&&c.a.indexOf(mtLab(g))>=0;});}
+function mtJoin(r,f){return [String(r||'').trim()].concat(f.map(mtLab)).filter(Boolean).join('+');}
+/* 태그를 뺀 나머지 글 */
+function mtRest(c){
+  var f=mtTags(c),a=c.a;if(!f.length)return a;
+  var z=f.map(mtLab).join('+');if(a===z)return '';
+  if(a.slice(-z.length-1)==='+'+z)return a.slice(0,-z.length-1);
+  f.slice().reverse().forEach(function(g){var l=mtLab(g),i=a.lastIndexOf(l);if(i>=0)a=a.slice(0,i)+'\u0001'+a.slice(i+l.length);});
+  return a.replace(/\s*[+,]?\s*\u0001/g,'').replace(/^[\s+,]+/,'').trim();
+}
+function mtRestSet(ds,k,r){var c=mealCell(ds,k);mealSet(ds,k,'a',mtJoin(r,mtTags(c)));}
+/* 냉장고에서 d 만큼 뺀다(음수면 되돌린다). 지운 재료·양을 모르는 재료는 건드리지 않는다 */
+function frTake(id,d,ds){var x=frGet(id);if(!x||x.qty==null||!d)return;var o=frOv(id),u=Math.round(((+o.used||0)+d)*100)/100;
+  if(u)o.used=u;else delete o.used;if(u>=x.qty)o.gone=ds;else if(d<0)delete o.gone;}
+function mtWide(x){return /^(g|kg|ml|l)$/i.test(x.unit)||x.qty>30;}
+/* 지금 치는 토막 — 「계란 2개」면 이름과 양을 가른다 */
+function mtTok(e){
+  var p=e.selectionStart==null?e.value.length:e.selectionStart,b=e.value.slice(0,p),i=Math.max(b.lastIndexOf('+'),b.lastIndexOf(','),b.lastIndexOf('\n'))+1,t=b.slice(i),m=t.match(/^(.*\S)\s+(\d+(?:\.\d+)?|반)\s*[가-힣a-z]*\s*$/i);
+  return {i:i,p:p,q:(m?m[1]:t).trim(),n:m?(m[2]==='반'?.5:parseFloat(m[2])):null};
+}
+function mtFind(q){
+  var k=frKey(q),seen={};if(!k)return [];
+  var rank=function(x){var n=frKey(x.name);return n===k?0:n.indexOf(k)===0?1:String(x.name).split(/\s+/).some(function(w){return frKey(w).indexOf(k)===0;})?2:n.length-k.length===n.lastIndexOf(k)?3:4;};
+  return frAll().filter(function(x){return frHas(x)&&frKey(x.name).indexOf(k)>=0;})
+    .sort(function(a,b){var d=rank(a)-rank(b);if(d)return d;var m=(a.exp||'9999')+a.at,n=(b.exp||'9999')+b.at;return m<n?-1:m>n?1:0;})
+    .filter(function(x){var n=frKey(x.name);if(seen[n])return false;return seen[n]=true;}).slice(0,6);   /* 같은 이름이면 먼저 먹을 것 하나 */
+}
+function mtBox(e){return e.closest('.mtw').querySelector('.mts');}
+function mtHide(e){MT.L=[];MT.i=-1;if(e&&e.closest('.mtw'))mtBox(e).innerHTML='';}
+function mtType(e){var t=mtTok(e);MT={el:e,L:mtFind(t.q),i:-1,n:t.n};mtDraw();}
+function mtDraw(){
+  mtBox(MT.el).innerHTML=MT.L.length?'<div role="listbox" aria-label="냉장고 재료">'+MT.L.map(function(x,i){return '<button type="button" role="option" aria-selected="'+(i===MT.i)+'" class="'+(i===MT.i?'on':'')+'" onmousedown="event.preventDefault()" onclick="mtPick('+i+')"><span>'+mdEsc(x.name)+'</span><small>'+(x.left!=null?mdEsc(frAmt(x.left,x.unit))+' 남음':x.place)+'</small></button>';}).join('')+'</div>':'';
+}
+function mtKey(ev,e){
+  if(ev.isComposing||MT.el!==e||!MT.L.length)return;
+  if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();var n=MT.L.length;MT.i=ev.key==='ArrowDown'?(MT.i+1)%n:(MT.i<=0?n-1:MT.i-1);mtDraw();}
+  else if(ev.key==='Escape'){ev.stopPropagation();mtHide(e);}
+  else if(ev.key==='Enter'){var i=MT.i>=0?MT.i:frKey(MT.L[0].name)===frKey(mtTok(e).q)?0:-1;if(i>=0){ev.preventDefault();mtPick(i);}}
+}
+function mtPick(i){
+  var e=MT.el,x=MT.L[i];if(!e||!x)return;
+  var D=e.dataset.mt.split('|'),ds=D[0],k=D[1],ing=D[2]==='i',t=mtTok(e),b=e.value.slice(0,t.i).replace(/[\s+,]+$/,''),z=e.value.slice(t.p).replace(/^[\s+,]+/,''),v=[b,z].filter(Boolean).join('+'),q=MT.n;
+  e.value=v;
+  if(/^ml_/.test(e.id))MEAL_SLOTS.forEach(function(s){var pe=document.getElementById('mp_'+s.k),ae=document.getElementById('ml_'+s.k);if(pe)mealSet(ds,s.k,'p',pe.value);if(ae)mtRestSet(ds,s.k,ae.value);});   /* 서랍에서 적던 다른 칸도 함께 남긴다 */
+  else if(!ing)mtRestSet(ds,k,v);
+  var c=mealCell(ds,k),r=mtRest(c),f=mtTags(c),n=x.left==null?null:Math.min(x.left,q>0?q:frStep(x)),g=f.filter(function(y){return y.id===x.id;})[0];
+  if(g){if(n!=null)g.n=Math.round(((g.n||0)+n)*100)/100;}else f.push({id:x.id,x:x.name,n:n,u:x.unit||''});
+  if(n==null&&!g)delete f[f.length-1].n;
+  if(n)frTake(x.id,n,ds);
+  mtPut(ds,k,r,f);mtHide(e);
+}
+function mtPut(ds,k,r,f){var all=mealsAll(),m=all[ds]||(all[ds]={}),c=mealCell(ds,k);m[k]={p:c.p,a:mtJoin(r,f)};if(f.length)m[k].f=f;
+  if(!m[k].p&&!m[k].a)delete m[k];if(!Object.keys(m).length)delete all[ds];
+  logAct('식사 기록 · '+ds);save();renderDaily();}
+/* 태그의 양 고치기(d=±1) · 빼기(d=0) */
+function mtAdj(ds,k,id,d){
+  var c=mealCell(ds,k),r=mtRest(c),f=mtTags(c),g=f.filter(function(y){return y.id===id;})[0],x=frGet(id);if(!g)return;
+  if(!d){frTake(id,-(g.n||0),ds);f=f.filter(function(y){return y!==g;});MT_OPEN='';return mtPut(ds,k,r,f);}
+  if(!x||g.n==null)return;
+  var st=mtWide(x)?Math.max(1,Math.round(x.qty/10)):.5,n=Math.round((d>0?Math.min(st,x.left||0):-Math.min(st,g.n-st))*100)/100;if(!n||g.n+n<=0)return;
+  g.n=Math.round((g.n+n)*100)/100;frTake(id,n,ds);mtPut(ds,k,r,f);
+}
+function mtChips(ds,k,c){
+  var f=mtTags(c);if(!f.length)return '';
+  return '<div class="mtc">'+f.map(function(g){var id=frQ(g.id),key=ds+k+g.id,op=MT_OPEN===key,a="'"+ds+"','"+k+"','"+id+"',";
+    return '<span class="mtg">'+(g.n!=null?'<button type="button" class="mtn" aria-expanded="'+op+'" title="양 고치기" onclick="MT_OPEN=\''+(op?'':frQ(key))+'\';renderDaily()">'+mdEsc(mtLab(g))+'</button>':'<span class="mtn">'+mdEsc(mtLab(g))+'</span>')
+      +(op?'<button type="button" aria-label="'+frQ(g.x)+' 덜" onclick="mtAdj('+a+'-1)">−</button><button type="button" aria-label="'+frQ(g.x)+' 더" onclick="mtAdj('+a+'1)">+</button>':'')
+      +'<button type="button" aria-label="'+frQ(g.x)+' 빼기" onclick="mtAdj('+a+'0)">×</button></span>';}).join('')+'</div>';
+}
+function mtAttr(ds,k,ing){return ' data-mt="'+ds+'|'+k+(ing?'|i':'')+'" autocomplete="off" oninput="mtType(this)" onkeydown="mtKey(event,this)" onblur="mtHide(this)"';}
 function mealSaveAll(ds){
   MEAL_SLOTS.forEach(function(s){
     var pe=document.getElementById('mp_'+s.k), ae=document.getElementById('ml_'+s.k);
     if(pe)mealSet(ds,s.k,'p',pe.value);
-    if(ae)mealSet(ds,s.k,'a',ae.value);
+    if(ae)mtRestSet(ds,s.k,ae.value);
   });
   logAct('식사 기록 · '+ds); save(); renderDaily();
 }
@@ -17578,14 +17659,14 @@ function dietRow(ds){if(ds>todayStr())return '';var D=dietOf(ds), v=D.ok===null?
     +'<input id="md_why" class="mldwhy" placeholder="못 지킨 이유" value="'+mdEsc(D.why).replace(/"/g,'&quot;')+'"'+(D.ok===false?'':' hidden')+' onchange="dietPick(\''+ds+'\',\'0\')"></div>';}
 function mealPanel(ds){
   return dietRow(ds)+'<div class="mut" style="font-size:12px;margin:2px 0 9px">'
-     +'왼쪽은 <b>로버트가 짠 제안</b>, 오른쪽은 <b>실제로 먹은 것</b>. 양·칼로리는 안 받는다 — 채우지 못할 칸은 만들지 않는다.</div>'
+     +'왼쪽은 <b>로버트가 짠 제안</b>, 오른쪽은 <b>실제로 먹은 것</b>. 냉장고에 있는 재료를 치면 골라서 태그로 단다.</div>'
    +'<div class="mlhd"><span>🍽 제안 <span class="mut">로버트(생활)</span></span><span>✍ 실제</span></div>'
    +MEAL_SLOTS.map(function(s){
-      var c=mealCell(ds,s.k), same=!!c.a&&c.a===c.p;
+      var c=mealCell(ds,s.k), same=!!c.a&&c.a===c.p, r=mtRest(c);
       return '<div class="mlrow"><div class="mlslot">'+s.ico+' '+s.label+'</div>'
        +'<div class="mlpair">'
          +'<textarea id="mp_'+s.k+'" class="mlp" rows="2" placeholder="제안 없음">'+mdEsc(c.p)+'</textarea>'
-         +'<textarea id="ml_'+s.k+'" class="mla'+(same?' same':'')+'" rows="2" placeholder="뭘 먹었나">'+mdEsc(c.a)+'</textarea>'
+         +'<div class="mtw"><textarea id="ml_'+s.k+'" class="mla'+(same?' same':'')+'" rows="2" placeholder="뭘 먹었나"'+mtAttr(ds,s.k)+'>'+mdEsc(r)+'</textarea><div class="mts"></div>'+mtChips(ds,s.k,c)+'</div>'
        +'</div></div>';
      }).join('')
    +'<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">'
@@ -17916,8 +17997,8 @@ function tdSaju(t){try{var f=dayFlags(+t.slice(0,4),+t.slice(5,7),+t.slice(8)),n
 function tdMeals(t){
   var gap=[],i,ds; for(i=1;i<=7;i++){ds=addDays(t,-i);if(!mealHas(ds,'a'))gap.push(ds);}
   return '<section class="tds"><h5>먹은 것</h5>'+MEAL_SLOTS.filter(function(s){return s.k!=='d'||!dmList().length;}).map(function(s){var c=mealCell(t,s.k),q=function(x){return mdEsc(x).replace(/"/g,'&quot;');};
-      return '<label class="tdml"><span>'+s.label+'</span><input id="tdm_'+s.k+'" value="'+q(c.a)+'" placeholder="'+(c.p?'제안 '+q(c.p):'')+'" onchange="tdMealSet(\''+s.k+'\',this.value)">'
-        +(c.p&&!c.a?'<button onclick="tdMealSet(\''+s.k+'\',mealCell(todayStr(),\''+s.k+'\').p)" title="제안대로 먹었다">그대로</button>':'')+'</label>';}).join('')
+      return '<div class="mtw"><label class="tdml"><span>'+s.label+'</span><input id="tdm_'+s.k+'"'+mtAttr(t,s.k)+' value="'+q(mtRest(c))+'" placeholder="'+(c.p?'제안 '+q(c.p):'')+'" onchange="tdMealSet(\''+s.k+'\',this.value)">'
+        +(c.p&&!c.a?'<button onclick="tdMealSet(\''+s.k+'\',mealCell(todayStr(),\''+s.k+'\').p)" title="제안대로 먹었다">그대로</button>':'')+'</label><div class="mts"></div>'+mtChips(t,s.k,c)+'</div>';}).join('')
     +(gap.length?'<div class="tdgap">안 적은 날 '+gap.slice(0,3).map(function(d){return '<button onclick="dayOpenTab(\''+d+'\',\'meal\')">'+(+d.slice(8))+'일</button>';}).join('')+(gap.length>3?'<span>외 '+(gap.length-3)+'일</span>':'')+'</div>':'')+'</section>';
 }
 /* ══ 📌 v5.82 부장 요청(로한 1/1 · 홍연 전달) — 각 방이 로한에게 청하는 것이 그날 한 줄로 뜬다 ══
@@ -17996,17 +18077,19 @@ function dmList(){return dietArr('dietMenu');}
 var TD_DOTHER=false;
 function tdDinner(t){
   var L=dmList();if(!L.length)return '';
-  var c=mealCell(t,'d'),q=function(x){return mdEsc(x).replace(/"/g,'&quot;');},hit=L.filter(function(m){return m.name===c.a;})[0],oth=TD_DOTHER||(!hit&&!!c.a);if(TD_DOTHER)hit=null;
+  var c=mealCell(t,'d'),q=function(x){return mdEsc(x).replace(/"/g,'&quot;');},r=mtRest(c),hit=L.filter(function(m){return m.name===r;})[0],oth=TD_DOTHER||(!hit&&!!c.a);if(TD_DOTHER)hit=null;
   return '<section class="tds tddn"><h5>오늘 저녁</h5><div class="tddl">'+L.map(function(m){var on=hit===m,x=[];if(+m.price)x.push(comma(+m.price)+'원');if(+m.protein)x.push('단백질 '+(+m.protein)+'g');
       return '<button class="tddm'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="tdDinnerPick(\''+q(m.id)+'\')"><b>'+(on?'✓ ':'')+mdEsc(m.name)+'</b>'+(x.length?'<small>'+x.join(' · ')+'</small>':'')+(m.note?'<small>'+mdEsc(m.note)+'</small>':'')+'</button>';}).join('')
     +'<button class="tddm'+(oth?' on':'')+'" aria-pressed="'+oth+'" onclick="tdDinnerOther()"><b>다른 것</b></button></div>'
-    +(oth?'<label class="tdml"><span>저녁</span><input id="tdm_d" value="'+q(c.a)+'" placeholder="뭘 먹었나" onchange="TD_DOTHER=false;tdMealSet(\'d\',this.value)"></label>':'')
+    +(oth?'<div class="mtw"><label class="tdml"><span>저녁</span><input id="tdm_d"'+mtAttr(t,'d')+' value="'+q(r)+'" placeholder="뭘 먹었나" onchange="TD_DOTHER=false;tdMealSet(\'d\',this.value)"></label><div class="mts"></div>'+mtChips(t,'d',c)+'</div>'
+      :hit?'<div class="mtw"><label class="tdml"><span>재료</span><input id="tdm_di"'+mtAttr(t,'d',true)+' value="" placeholder="쓴 재료를 치면 냉장고에서 준다" onchange="this.value=\'\'"></label><div class="mts"></div>'+mtChips(t,'d',c)+'</div>':'')
     +(c.p&&!c.a?'<div class="tdgap">제안 '+mdEsc(c.p)+' <button onclick="tdMealSet(\'d\',mealCell(todayStr(),\'d\').p)">그대로</button></div>':'')+'</section>';
 }
 function tdDinnerPick(id){
   var L=dmList(),m=L.filter(function(x){return x.id===id;})[0],c=mealCell(todayStr(),'d');if(!m)return;
-  if(c.a&&!L.some(function(x){return x.name===c.a;})&&!confirm('적어 둔 「'+c.a+'」 대신 「'+m.name+'」으로 바꿀까?'))return;   /* 손으로 적은 글은 말없이 덮지 않는다 */
-  var was=TD_DOTHER;TD_DOTHER=false;tdMealSet('d',c.a===m.name&&!was?'':m.name);
+  var r=mtRest(c);
+  if(r&&!L.some(function(x){return x.name===r;})&&!confirm('적어 둔 「'+r+'」 대신 「'+m.name+'」으로 바꿀까?'))return;   /* 손으로 적은 글은 말없이 덮지 않는다 */
+  var was=TD_DOTHER;TD_DOTHER=false;tdMealSet('d',r===m.name&&!was?'':m.name);
 }
 function tdDinnerOther(){
   TD_DOTHER=!TD_DOTHER;   /* 열어 보기만 해서는 고른 메뉴가 지워지지 않는다 — 새로 적을 때 바뀐다 */
@@ -18029,7 +18112,7 @@ function tdShop(t){
 }
 function shopTick(id){var x=(DB.dietShop||[]).filter(function(o){return o&&o.id===id;})[0],t=todayStr();if(!x)return;
   if(x.got&&x.got>=weekStart(t))delete x.got;else x.got=t;if(TD_SHOP==null)TD_SHOP=true;save();renderDaily();}
-function tdMealSet(k,v){var t=todayStr();mealSet(t,k,'a',v);logAct('식사 기록 · '+t);save();setTimeout(renderDaily,0);}
+function tdMealSet(k,v){var t=todayStr();mtRestSet(t,k,v);logAct('식사 기록 · '+t);save();setTimeout(renderDaily,0);}
 function tdRoutines(t){
   var L=routinesForDay(t); if(!L.length)return '';
   return '<section class="tds"><h5>루틴 <span>'+L.filter(function(r){return checkGet(t,r.code);}).length+'/'+L.length+' <button class="rt7b" onclick="rt7Open()">지난 7일 채우기</button></span></h5><div class="tdrs">'+L.map(function(r){var on=checkGet(t,r.code);
@@ -19576,7 +19659,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.84';
+var APP_VERSION='5.85';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -19591,6 +19674,7 @@ function footWho(){
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 /* 지난 기록은 changelog.js 에 있다 — 「이전 기록 보기」를 누를 때만 받는다(v5.78). 새 기록은 여기 맨 위에 적고 version.json 도 같이 올린다 */
 var CHANGELOG_OLD=null,CHANGELOG=[
+  {v:'5.85',date:'2027-01-02',note:'<b>🧊 먹은 것을 적으면 냉장고 재료가 뜬다.</b> 고르면 태그가 되고, 그만큼 냉장고에서 준다. 「계란 2개」처럼 양을 같이 치면 그만큼 뺀다.<br>태그를 누르면 양을 고치고, × 를 누르면 빠지면서 냉장고로 돌아간다. 양을 안 적어 둔 재료(김치·소금)는 태그만 달린다. 냉장고에 없는 음식은 지금처럼 글로 적는다.<br>저녁은 메뉴를 고르면 「재료」 칸이 열린다. 지난 날은 날짜를 눌러 식사에서 똑같이 한다.'},
   {v:'5.84',date:'2027-01-02',note:'<b>🖋 일지에 「대화」가 생겼다.</b> 필연이 나와 나눈 이야기를 직접 써 둔다. 긴 대화는 앞부분만 보이고, 누르면 전부 읽는 창이 열린다. 고칠 것은 그 창의 「고치기」로 고친다.<br>필연은 자기가 쓴 대화만 고칠 수 있다. 내가 쓴 일기는 건드리지 못한다.'},
   {v:'5.83',date:'2027-01-01',note:'<b>⚡ 데일리에서 무엇을 눌러도 오른쪽 칸이 다시 그려지지 않는다.</b> 부장 요청을 펼치면 그 자리 아래로만 열린다. 피부·저녁 메뉴·장보기·루틴·약·업무를 눌러도 누른 것만 바뀌고, 보던 자리는 그대로다.'},
   {v:'5.82',date:'2027-01-01',note:'<b>📌 부장들이 청하는 것이 데일리 맨 위에 모인다.</b> 무엇을, 어느 방이, 몇 시까지인지 한 줄로 나온다. 네모를 누르면 끝난다. 값을 묻는 것은 그 자리에 적으면 끝난다.<br>못 한 것은 다음 날로 넘어와 ↷ 로 보인다. 안 할 것은 글을 눌러 「안 하기로 한다」를 고른다. 내가 적은 할 일과는 섞이지 않는다.<br><b>장보기 주문</b> — 주문할 날에 뜬다. 누르면 그 장보기 줄도 산 것으로 지운다.'},
