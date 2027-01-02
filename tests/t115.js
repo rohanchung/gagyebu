@@ -128,7 +128,7 @@ const FAKE=()=>{
     [HJ.st,HJ.log,DB.hjplan,HJ.cap]=keep;return r;});
   ok('D2 상한 3 — A 첫 출제 3 · 이틀 확실이면 7일 뒤(v5.89)',cap.first===3&&!cap.one&&cap.two==='true,2027-01-09,3',cap);
   ok('D2 상한을 올리면 4부터 · 다시 내리면 졸업 그대로',cap.up==='4,false'&&cap.back==='true,2027-01-09',cap);
-  ok('D2 7일 뒤 맞히면 30일 뒤 · 그런 논점도 올리면 4부터',cap.rev==='2027-03-03'&&cap.upRev==='4,false',cap);
+  ok('D2 7일 뒤 맞히면 14일 뒤 · 그런 논점도 올리면 4부터',cap.rev==='2027-02-15'&&cap.upRev==='4,false',cap);
   ok('D2 틀리면 졸업이 풀리고, 올려도 3부터 다시',cap.miss==='3,false,2027-03-04'&&cap.upMiss===3,cap);
   ok('D2 첫 출제에서 막히면 1 · B 는 그대로 3',cap.down===1&&cap.b===3&&cap.b5===3,cap);
   ok('D2 없거나 이상한 값이면 지금과 같다',cap.bad==='55555555'&&cap.str===3,cap);
@@ -157,6 +157,10 @@ const FAKE=()=>{
   ok('Y3 힌트를 보면 확실이 없고, 이틀 맞혀도 그 칸',Y.btn==='맞음 · 힌트 봄|틀림'&&Y.rec==='true,false,힌트/쓰던 글,3'&&Y.days===0&&Y.btn0===3&&Y.hint2==='1122333false',JSON.stringify(Y));
   ok('Y4 모의시험 날이 보인다 · 예/아니오 목표에 「지금 값 없음」이 없다',Y.wk==='모의시험'&&Y.wk0==='복습만'&&!Y.gb&&Y.gn,JSON.stringify(Y));
   await p.evaluate(()=>__half());await wide('half');await p.evaluate(()=>__long());await wide('hint');await p.evaluate(()=>__back());
+  const GV=await p.evaluate(()=>{const keep=[HJ.st,DB.hjplan];DB.hjplan={rules:{capStep:3}};const run=a=>{HJ.st={};return a.map(([d,ok,su])=>{hjApply({at:d+'T12:00:00',card:'A1',step:3,ok:!!ok,sure:!!su});return HJ.st['c:A1'].due.slice(5);}).join();},g=[['2027-01-04',1,1],['2027-01-05',1,1]];
+    const r={all:run(g.concat([['2027-01-12',1,1],['2027-01-26',1,1],['2027-02-25',1,1]])),same:run(g.concat([['2027-01-05',1,1]])),early:run(g.concat([['2027-01-08',1,1]])),un:run(g.concat([['2027-01-12',1,0],['2027-01-19',1,1]])),miss:run(g.concat([['2027-01-12',1,1],['2027-01-26',0,0],['2027-01-27',1,1],['2027-01-28',1,1]]))};[HJ.st,DB.hjplan]=keep;return r;});
+  ok('Y5 졸업 뒤 7 → 14 → 30 → 30',GV.all==='01-05,01-12,01-26,02-25,03-27',JSON.stringify(GV));
+  ok('Y5 미리 풀거나 애매하면 같은 간격 · 틀리면 처음부터',GV.same.endsWith('01-12,01-12')&&GV.early.endsWith('01-15')&&GV.un.endsWith('01-19,02-02')&&GV.miss.endsWith('01-26,01-27,01-28,02-04'),JSON.stringify(GV));
   const E=await p.evaluate(()=>[hjSame('파란 우산','파란우산'),hjSame('파란우신','파란우산'),hjSame('노란우산옷','파란우산'),hjSame('30일 이내','20일 이내'),hjSame('','가'),hjSame('기각','각하')].map(Number).join(''));
   ok('E 띄어쓰기·한 글자는 봐주고 숫자·빈칸·다른 말은 틀림',E==='110000',E);
   const F=await p.evaluate(async()=>{const w=()=>new Promise(r=>setTimeout(r,150));HJ.st={};HJ.recent=[];localStorage.removeItem('rb_hjq');window.__HJ.got=[];window.__HJ.off=1;hjGo();
