@@ -1858,6 +1858,9 @@ html.tch .dwr{min-height:40px}html.tch .dwck{flex-basis:36px;min-height:40px;fon
 @media(max-width:1100px){.jgrid{column-count:2}}
 @media(max-width:680px){.jgrid{column-count:1}}
 .jentry{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 12px;cursor:pointer;background:var(--card);break-inside:avoid;-webkit-column-break-inside:avoid;display:inline-block;width:100%;vertical-align:top}
+.jnclip{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:12;overflow:hidden;overflow-wrap:anywhere}
+.jnmore{font-size:12px;color:var(--blue,#3b6fd4);margin-top:6px}
+.jnread{font-size:14px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:14px}
 .jentry:hover{border-color:var(--gold)}
 /* v5.69 일지 사진 */
 .jnp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 0 8px}
@@ -19181,9 +19184,11 @@ function wkWeekMv(n){DB.ui=DB.ui||{};var ws=weekStart(todayStr()),w0=(DB.ui.wkWe
 
 /* 🏵️ v5.07 일지 종류(notion-import-spec §1-1) — 'diary'(칸 없음 = 이것) · 'meet' 만남 · 'review' 회고
    🔒 일기는 칸을 두지 않는다 — 기존 기록을 손대지 않고, 일기로 되돌리면 칸을 지운다 · 고른 칩은 기기 것(DB.ui.jnKind) */
-var JN_KINDS=[{k:'diary',label:'일기'},{k:'meet',label:'만남'},{k:'review',label:'회고'}];
-function jnKind(e){return e&&(e.kind==='meet'||e.kind==='review')?e.kind:'diary';}
-function jnKindCur(){var k=DB.ui&&DB.ui.jnKind;return (k==='diary'||k==='meet'||k==='review')?k:'all';}
+var JN_KINDS=[{k:'diary',label:'일기'},{k:'meet',label:'만남'},{k:'review',label:'회고'},{k:'talk',label:'대화'}];   /* talk = 필연이 rb_call 로 넣는 로한과의 대화(by:'필연') — v5.84 */
+function jnKind(e){return e&&(e.kind==='meet'||e.kind==='review'||e.kind==='talk')?e.kind:'diary';}
+function jnEsc(t){return sajuEsc(t).replace(/"/g,'&quot;');}
+function jnLong(e){var b=e.body||'';return jnKind(e)==='talk'&&(b.length>400||b.split('\n').length>12);}
+function jnKindCur(){var k=DB.ui&&DB.ui.jnKind;return JN_KINDS.some(function(x){return x.k===k;})?k:'all';}
 function jnKindSet(k){DB.ui=DB.ui||{};DB.ui.jnKind=k;kvUiWrite();renderJournal();}
 function jnKindPick(b){var p=b.parentNode;[].forEach.call(p.querySelectorAll('.sg'),function(x){x.classList.toggle('on',x===b);});}
 /* 📷 v5.69 일지 사진 — 기록에는 자리(imgs:[{p,w,h}])만 두고, 그림은 서버의 비공개 보관함 `journal` 에 둔다.
@@ -19276,27 +19281,36 @@ function renderJournal(){
   var jcnt=function(k){return JA.filter(function(e){return jnKind(e)===k;}).length;};
   var rows=J.map(function(e){
     var tags=(e.moods||[]).map(function(mn){var c=moodColor(mn);return '<span class="jtag" style="background:'+c+'1f;color:'+c+'">'+mn+'</span>';}).join('');
-    var kb=jnKind(e)!=='diary'?'<span class="jkind">'+(jnKind(e)==='meet'?'만남':'회고')+'</span> ':'';
-    return '<div class="jentry" data-editjournal="'+e.id+'"><div style="margin-bottom:5px"><div style="font-family:var(--serif);font-weight:700;font-size:14px">'+kb+(e.title||'(무제)')+'</div><div class="mut" style="font-size:12px">'+fmtJ(e.date)+(e.place?' · '+e.place:'')+'</div></div>'+(tags?'<div style="margin-bottom:6px">'+tags+'</div>':'')+jnpCard(e)+((e.body||'')?'<div style="font-size:12px;color:#41506a;line-height:1.65;white-space:pre-wrap">'+sajuEsc(e.body)+'</div>':'')+'</div>';
+    var kb=jnKind(e)!=='diary'?'<span class="jkind">'+(jnKind(e)==='talk'&&e.by?jnEsc(e.by)+' · ':'')+JN_KINDS.filter(function(x){return x.k===jnKind(e);})[0].label+'</span> ':'';
+    return '<div class="jentry" data-editjournal="'+e.id+'"><div style="margin-bottom:5px"><div style="font-family:var(--serif);font-weight:700;font-size:14px">'+kb+(sajuEsc(e.title)||'(무제)')+'</div><div class="mut" style="font-size:12px">'+fmtJ(e.date)+(e.place?' · '+sajuEsc(e.place):'')+'</div></div>'+(tags?'<div style="margin-bottom:6px">'+tags+'</div>':'')+jnpCard(e)+((e.body||'')?'<div'+(jnLong(e)?' class="jnclip"':'')+' style="font-size:12px;color:#41506a;line-height:1.65;white-space:pre-wrap">'+sajuEsc(e.body)+'</div>'+(jnLong(e)?'<div class="jnmore">이어 읽기</div>':''):'')+'</div>';
   }).join('');
   var grid=rows?'<div class="jgrid">'+rows+'</div>':(JA.length?'<div class="mut" style="padding:10px 0">이 종류의 기록은 아직 없다.</div>':'<div class="mut" style="padding:10px 0">아직 기록이 없다. 생각·마음·흔들림·기쁨을 그때그때 남겨라.</div>');
   document.getElementById('v-journal').innerHTML=pf('journal',{
-      status:'생각·마음·흔들림·기쁨 '+JA.length+'개'+(JA.length?' · 마지막 '+fmtJ(JA[0].date).slice(0,10):'')+' · 카드를 누르면 수정',
+      status:'생각·마음·흔들림·기쁨 '+JA.length+'개'+(JA.length?' · 마지막 '+fmtJ(JA[0].date).slice(0,10):'')+' · 카드를 누르면 열린다',
       actions:'<button class="btn sm" id="addJournalBtn">+ 기록</button>',
       cond:uiChips([{k:'all',label:'전체',n:JA.length}].concat(JN_KINDS.map(function(x){return {k:x.k,label:x.label,n:jcnt(x.k)};})),jk,"jnKindSet('%')")})
     +'<div class="sec">'+grid+'</div>';
   jnpFill(document.getElementById('v-journal'));
+}
+/* 대화는 길다 — 누르면 고치는 창이 아니라 읽는 창이 먼저 열린다 */
+function journalRead(id){
+  var e=(DB.journal||[]).filter(function(x){return x.id===id;})[0]; if(!e)return;
+  openModal('<div class="mtop"><h3 style="font-family:var(--serif)">'+(sajuEsc(e.title)||'(무제)')+'</h3><span class="x" onclick="closeModal()">×</span></div>'
+    +'<div class="mut" style="font-size:12px;margin-bottom:10px">'+(e.by?sajuEsc(e.by)+'과 나눈 대화 · ':'')+fmtJ(e.date)+(e.place?' · '+sajuEsc(e.place):'')+'</div>'
+    +jnpCard(e)+'<div class="jnread">'+sajuEsc(e.body)+'</div>'
+    +'<button class="ghost" onclick="journalModal(\''+jnEsc(id)+'\')">고치기</button>');
+  jnpFill(document.getElementById('modal'));
 }
 function journalModal(id){
   var e=id?(DB.journal||[]).filter(function(x){return x.id===id})[0]:{date:nowLocal(),title:'',moods:[],place:'',body:'',kind:jnKindCur()==='all'?'diary':jnKindCur()};
   var chips=MOODS.map(function(m){var on=(e.moods||[]).indexOf(m[0])>=0;return '<span class="moodchip'+(on?' on':'')+'" data-mood="'+m[0]+'" style="--mc:'+m[1]+'" onclick="this.classList.toggle(\'on\')">'+m[0]+'</span>';}).join('');
   openModal('<div class="mtop"><h3 style="font-family:var(--serif)">'+(id?'일지 수정':'일지 기록')+'</h3><span class="x" onclick="closeModal()">×</span></div>'
    +'<div class="field"><label>종류</label><div id="j_kind">'+uiSeg(JN_KINDS,jnKind(e),'jnKindPick(this)')+'</div></div>'
-   +'<div class="field"><label>한줄 메모</label><input id="j_title" value="'+(e.title||'').replace(/"/g,'&quot;')+'" placeholder="오늘의 한 줄"></div>'
-   +'<div style="display:flex;gap:8px"><div class="field" style="flex:1"><label>날짜·시간</label><input id="j_date" type="datetime-local" value="'+(e.date||nowLocal())+'"></div><div class="field" style="flex:1"><label>장소</label><input id="j_place" value="'+(e.place||'').replace(/"/g,'&quot;')+'" placeholder="선택"></div></div>'
+   +'<div class="field"><label>한줄 메모</label><input id="j_title" value="'+jnEsc(e.title)+'" placeholder="오늘의 한 줄"></div>'
+   +'<div style="display:flex;gap:8px"><div class="field" style="flex:1"><label>날짜·시간</label><input id="j_date" type="datetime-local" value="'+(e.date||nowLocal())+'"></div><div class="field" style="flex:1"><label>장소</label><input id="j_place" value="'+jnEsc(e.place)+'" placeholder="선택"></div></div>'
    +'<div class="field"><label>감정 <span class="mut">(복수 선택)</span></label><div id="j_moods">'+chips+'</div></div>'
    +'<div class="field"><label>사진 <span class="mut">('+JNP_MAX+'장까지'+(matchMedia('(pointer:coarse)').matches?'':' · 캡처는 Ctrl+V')+')</span></label><div class="jnpe" id="j_imgs"></div><div class="jnpmsg" id="j_imsg" role="alert"></div></div>'
-   +'<div class="field"><label>텍스트</label><textarea id="j_body" rows="15" style="min-height:280px;line-height:1.7" placeholder="마음 가는 대로…">'+(e.body||'')+'</textarea></div>'
+   +'<div class="field"><label>텍스트</label><textarea id="j_body" rows="15" style="min-height:280px;line-height:1.7" placeholder="마음 가는 대로…">'+sajuEsc(e.body)+'</textarea></div>'
    +'<button class="btn" id="j_save" onclick="saveJournal('+(id?"'"+id+"'":'null')+')">저장</button>'+(id?' <button class="ghost" onclick="delJournal(\''+id+'\')">삭제</button>':''));
   JNP={L:(e.imgs||[]).slice(),out:[],busy:false};jnpEdit();
 }
@@ -19306,7 +19320,7 @@ function saveJournal(id){
   if(!title&&!body.trim()&&!me.L.length)return alert('한줄 메모나 텍스트를 입력하거나 사진을 넣으세요');
   var moods=[];var ch=document.querySelectorAll('#j_moods .moodchip.on');for(var i=0;i<ch.length;i++)moods.push(ch[i].dataset.mood);
   var rec={date:document.getElementById('j_date').value||nowLocal(),title:title,moods:moods,place:document.getElementById('j_place').value.trim(),body:body};
-  var kb=document.querySelector('#j_kind .sg.on'), kind=kb&&(kb.dataset.seg==='meet'||kb.dataset.seg==='review')?kb.dataset.seg:'diary';
+  var kb=document.querySelector('#j_kind .sg.on'), kind=kb?jnKind({kind:kb.dataset.seg}):'diary';
   if(kind!=='diary')rec.kind=kind;
   var put=function(imgs){
     DB.journal=DB.journal||[]; if(imgs.length)rec.imgs=imgs;
@@ -19562,7 +19576,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.83';
+var APP_VERSION='5.84';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -19577,6 +19591,7 @@ function footWho(){
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 /* 지난 기록은 changelog.js 에 있다 — 「이전 기록 보기」를 누를 때만 받는다(v5.78). 새 기록은 여기 맨 위에 적고 version.json 도 같이 올린다 */
 var CHANGELOG_OLD=null,CHANGELOG=[
+  {v:'5.84',date:'2027-01-02',note:'<b>🖋 일지에 「대화」가 생겼다.</b> 필연이 나와 나눈 이야기를 직접 써 둔다. 긴 대화는 앞부분만 보이고, 누르면 전부 읽는 창이 열린다. 고칠 것은 그 창의 「고치기」로 고친다.<br>필연은 자기가 쓴 대화만 고칠 수 있다. 내가 쓴 일기는 건드리지 못한다.'},
   {v:'5.83',date:'2027-01-01',note:'<b>⚡ 데일리에서 무엇을 눌러도 오른쪽 칸이 다시 그려지지 않는다.</b> 부장 요청을 펼치면 그 자리 아래로만 열린다. 피부·저녁 메뉴·장보기·루틴·약·업무를 눌러도 누른 것만 바뀌고, 보던 자리는 그대로다.'},
   {v:'5.82',date:'2027-01-01',note:'<b>📌 부장들이 청하는 것이 데일리 맨 위에 모인다.</b> 무엇을, 어느 방이, 몇 시까지인지 한 줄로 나온다. 네모를 누르면 끝난다. 값을 묻는 것은 그 자리에 적으면 끝난다.<br>못 한 것은 다음 날로 넘어와 ↷ 로 보인다. 안 할 것은 글을 눌러 「안 하기로 한다」를 고른다. 내가 적은 할 일과는 섞이지 않는다.<br><b>장보기 주문</b> — 주문할 날에 뜬다. 누르면 그 장보기 줄도 산 것으로 지운다.'},
   {v:'5.81',date:'2027-01-01',note:'<b>🧴 데일리에 아침·저녁 피부 순서가 보인다.</b> 바를 것과 순서가 바로 보이고, 자세한 방법은 「방법」을 누르면 펼쳐진다. 체크는 아침 하나, 저녁 하나다.<br>정한 날 저녁에는 그날 순서로 바뀐다. 그날 평소대로 했으면 「평소 저녁으로 했다」를 누른다. 안 누른 날은 세지 않는다.'},
@@ -22532,7 +22547,7 @@ document.addEventListener('click',function(e){
   var _lm=e.target.closest('[data-labmet]');if(_lm)return labMetricModal(_lm.dataset.labmet);
   if(e.target.id==='addJournalBtn')return journalModal(null);
   var jv=e.target.closest('[data-jnpv]');if(jv){var ja=jv.dataset.jnpv.split(':'),je=(DB.journal||[]).filter(function(x){return x.id===ja[0];})[0];if(je)jnpView(je.imgs,+ja[1]);return;}
-  var ej=e.target.closest('[data-editjournal]');if(ej)return journalModal(ej.dataset.editjournal);
+  var ej=e.target.closest('[data-editjournal]');if(ej){var eo=(DB.journal||[]).filter(function(x){return x.id===ej.dataset.editjournal;})[0];return eo&&jnKind(eo)==='talk'?journalRead(eo.id):journalModal(ej.dataset.editjournal);}
   var cell=e.target.closest('.cell[data-date]');if(cell)return renderDay(cell.dataset.date);
   var mv=e.target.closest('[data-mv]');if(mv){var d=new Date(DB.ui.month+'-01');d.setMonth(d.getMonth()+parseInt(mv.dataset.mv));DB.ui.month=d.toISOString().slice(0,7);kvUiWrite();selDate=null;return renderCal();}
   if(e.target.id==='calPick'||e.target.id==='calTitle')return monthPicker();
