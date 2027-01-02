@@ -58,7 +58,7 @@ const FAKE=()=>{
   await p.route('**/*supabase*',r=>r.abort());await p.goto('file://'+file,{timeout:60000});await p.waitForTimeout(1500);await p.evaluate(RICH);return p;};
  const p=await open(1536,760);
  const A=await p.evaluate(()=>{const s=document.querySelector('.side'),v=[...s.querySelectorAll('.m,.hub')].filter(e=>e.offsetHeight);return {n:v.length,all:s.querySelectorAll('.m[data-v]').length,over:s.scrollHeight-s.clientHeight,w:s.offsetWidth};});
- ok('A1 옆 메뉴 9줄 · 화면 26개(v5.86 아이디어) · 스크롤 없음',A.n===9&&A.all===26&&A.over<=0&&A.w<=90,A);
+ ok('A1 옆 메뉴 9줄 · 화면 27개(v5.88 소설) · 스크롤 없음',A.n===9&&A.all===27&&A.over<=0&&A.w<=90,A);
  await p.click('.side .hub[data-h="money"]');ok('A2 재정을 누르면 가계부',await p.evaluate(()=>navCur())==='cal');
  await p.click('#v-cal .ph-n button:has-text("예산")');ok('A3 제목 줄에서 예산으로 · 묶음은 켜진 채',await p.evaluate(()=>navCur()==='budget'&&document.querySelector('.hub[data-h="money"]').classList.contains('on')));
  await p.evaluate(()=>gotoTab('daily'));await p.click('.side .hub[data-h="money"]');ok('A4 다시 누르면 마지막에 본 화면',await p.evaluate(()=>navCur())==='budget');

@@ -28,7 +28,7 @@ const ok=(n,c,x)=>{if(c)pass++;else{fail++;bad.push(n+(x!==undefined?'  → '+x:
    await p.route('**/*supabase*',r=>r.abort());
    await p.goto('file://'+file);await p.waitForTimeout(1500);
    const views=await p.$$eval('.side .m[data-v]',es=>es.map(e=>e.dataset.v));
-   ok('F0 페이지 26개 @'+W,views.length===26,views.length);   /* v4.96 💼 업무 · v5.07 🏵️ 연대기 · v5.44 🧊 냉장고 · v5.61 🧭 홍연 */
+   ok('F0 페이지 27개 @'+W,views.length===27,views.length);   /* v4.96 💼 업무 · v5.07 🏵️ 연대기 · v5.44 🧊 냉장고 · v5.61 🧭 홍연 */
    const fails=[];
    for(const v of views){
     const e0=errs.length;

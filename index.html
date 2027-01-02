@@ -2407,6 +2407,8 @@ html.tch .wkfloat{right:auto;left:max(10px,env(safe-area-inset-left));bottom:cal
 .mdbody code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:12px}
 /* 🎨 v4.69 마크다운 v2 — 표·인용·코드 블록·하이라이트·색 띠 */
 /* 👩‍💼 홍연(v5.61) */
+.nvw{border-top:1px solid var(--line)}.nvw:first-child{border-top:0}.nvh{display:flex;gap:10px;align-items:center;width:100%;min-height:44px;padding:8px 0;background:none;border:0;text-align:left;font-family:inherit;color:var(--ink);cursor:pointer}.nvt{flex:1;min-width:0;font-size:14px;font-weight:600;overflow-wrap:anywhere}.nvh .mut{font-size:12px;flex:none}.nvx{font-size:14px;color:var(--muted)}.nvw.open .nvx{transform:rotate(180deg)}.nve{display:none;padding-bottom:12px}.nvw.open .nve{display:block}
+.nvr{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;width:100%;min-height:36px;align-items:center;padding:6px 0;background:none;border:0;border-top:1px solid var(--line);text-align:left;font-family:inherit;font-size:13px;color:var(--ink);cursor:pointer;overflow-wrap:anywhere}.nvr:hover,.nvh:hover .nvt{color:var(--accent)}.nvr .mut{font-size:12px}.nvd{margin-top:10px}.nvup{cursor:pointer;display:inline-flex;align-items:center}.nvb{font-size:16px;line-height:1.8}.nvn{display:flex;justify-content:space-between;gap:8px;margin-top:16px}.nvn button{min-height:44px}.nvk{margin:10px 0;font-size:13px;max-height:40vh;overflow:auto}.nvk div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line)}@media(max-width:900px){.nvr,.nvd{min-height:44px}}
 .hyf,.hybs{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:none}.hyf{margin:10px 0 0;padding:0 16px}.hyf summary{cursor:pointer;font-size:14px;font-weight:600;min-height:44px;line-height:44px}.hyf summary .mut{font-size:12px;font-weight:400;margin-left:4px}.hyf .hyc{border:0;box-shadow:none;background:none;padding:0 0 14px;border-radius:0}.hyf .hyc h3{color:var(--muted);font-size:12px}
 .hybs{margin:0;padding:14px 16px 4px}.hybq{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}.hybq h3{font-size:16px;font-weight:600;margin:0}
 .hyb{display:grid;grid-template-columns:190px minmax(0,1fr) minmax(0,240px);gap:4px 18px;padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere;align-items:start}
@@ -2827,6 +2829,7 @@ article.gcard header{flex-wrap:nowrap;gap:6px}article.gcard h3{flex:1;min-width:
     <div class="m" data-v="items">🗡️ 재물관리</div>
     <div class="m" data-v="fridge">🧊 냉장고</div>
     <div class="m" data-v="vanity">💄 화장대</div>
+    <div class="m" data-v="novel">📚 소설</div>
     <div class="m" data-v="src">📂 증빙함</div>
     <div class="m" data-v="log">🪶 로그</div>
   </div>
@@ -2859,6 +2862,7 @@ article.gcard header{flex-wrap:nowrap;gap:6px}article.gcard h3{flex:1;min-width:
     <div class="view" id="v-fridge"></div>
     <div class="view" id="v-vanity"></div>
     <div class="view" id="v-budget"></div>
+    <div class="view" id="v-novel"></div>
     <div class="view" id="v-src"></div>
     <div class="view" id="v-log"></div>
     <div class="foot"><span id="footVer"></span> · <b id="footWho"></b> · 데이터는 Supabase에 안전 저장 · <a id="reloadBtn">새로고침</a> · <a id="logoutBtn">로그아웃</a></div>
@@ -4283,7 +4287,7 @@ function topupNeed(bal,amt){
    🔒 틀은 각 화면(.view) **안의 맨 위**에 그린다 — 렌더 한 번에 틀과 본문이 같이 새로 그려져 엇갈릴 수 없다.
    🔒 부품은 하나씩: uiTabs · uiSeg · uiChips · uiPnav · uiKpi. 같은 역할에 다른 모양을 만들지 않는다. */
 var HUBS={goal:{i:'🎯',t:'목표',v:['goal','reward','hong']},money:{i:'📜',t:'재정',v:['cal','dash','cashflow','budget','acct','tax']},
-  health:{i:'🩺',t:'건강',v:['emr','labs','weight','insu']},note:{i:'📖',t:'기록',v:['journal','idea','agora','life']},store:{i:'📂',t:'보관',v:['items','fridge','vanity','src','log']}};
+  health:{i:'🩺',t:'건강',v:['emr','labs','weight','insu']},note:{i:'📖',t:'기록',v:['journal','idea','agora','life']},store:{i:'📂',t:'보관',v:['items','fridge','vanity','novel','src','log']}};
 var HUB_LAST={};
 function hubOf(v){for(var k in HUBS)if(HUBS[k].v.indexOf(v)>=0)return k;return '';}
 function hubNav(v){
@@ -19465,6 +19469,105 @@ function idSave(id){
 }
 function idDel(id){if(!confirm('이 글을 삭제할까?'))return;DB.ideas=DB.ideas.filter(function(x){return !x||String(x.id)!==String(id);});save();closeModal();renderIdea();}
 
+/* ══ 📚 v5.88 소설 보관함(로한 1/2) — 내가 쓴 소설 원문을 잃지 않게 둔다 ══
+   🔒 표 novels 는 더하기만 된다. 고치기·지우기는 서버가 막는다. 같은 글을 또 올리면 건너뛰고, 고친 글은 새 판으로 쌓인다
+   🔒 로한 계정만 읽는다(보기 전용 계정도 못 읽는다). 본문은 DB·백업 파일·기기에 두지 않고 누를 때 받는다
+   🔒 올리기 전에 묶음 안의 보관_목록.json 과 글자 수·sha256 을 맞추고, 받은 서버도 다시 센다. 목록이 있으면 목록에 든 것만 올린다 */
+var NV={L:null,st:'',o:{},up:null,msg:''};
+function nvName(w){return String(w).replace(/_/g,' · ');}
+function nvNum(n){return n>=10000?comma(Math.round(n/10000))+'만':comma(n);}
+function novelOpen(){renderNovel();nvLoad();}
+function nvDraw(){var v=document.getElementById('v-novel');if(v&&v.classList.contains('on'))renderNovel();}
+async function nvAll(cols){   /* 한 번에 1000줄까지만 오므로 이어 받는다 */
+  for(var a=[],i=0;;i+=1000){var r=await SB.from('novels').select(cols).order('id').range(i,i+999);if(r.error)throw new Error(r.error.message);a=a.concat(r.data||[]);if((r.data||[]).length<1000)return a;}
+}
+async function nvLoad(force){
+  if(!USER||VIEW||!SB||!SB.from||NV.st==='load'||(NV.L&&!force))return;
+  NV.st='load';try{NV.L=await nvAll('id,work,file,seq,title,chars,added_at');NV.st='ok';}catch(e){NV.st='err';}nvDraw();
+}
+function nvWorks(){
+  var o={};(NV.L||[]).forEach(function(x){(o[x.work]=o[x.work]||[]).push(x);});
+  return Object.keys(o).sort(function(a,b){return a.localeCompare(b,'ko');}).map(function(w){return {w:w,l:o[w].sort(function(a,b){return a.seq-b.seq||a.file.localeCompare(b.file,'ko')||a.id-b.id;}),c:o[w].reduce(function(s,x){return s+x.chars;},0)};});
+}
+function renderNovel(){
+  var v=document.getElementById('v-novel');if(!v)return;var W=nvWorks(),n=(NV.L||[]).length,c=W.reduce(function(s,w){return s+w.c;},0),can=USER&&!VIEW;
+  var h=pf('novel',{status:n?W.length+'묶음 · '+n+'편 · '+nvNum(c)+' 자':'',actions:can&&!NV.up?'<label class="btn sm nvup" tabindex="0" onkeydown="if(event.key===\'Enter\')this.click()">+ 올리기<input type="file" id="nv_file" accept=".zip,application/zip" style="display:none" onchange="nvPick(this.files[0]);this.value=\'\'"></label>':''});
+  var box=function(x){return '<div class="sec"><div class="mut" style="font-size:13px;line-height:1.6">'+x+'</div></div>';};
+  if(!USER)h+=box('로그인하면 열린다.');else if(VIEW)h+=box('소설 원문은 로한 계정에서만 보인다.');
+  else{
+    if(NV.msg)h+='<div class="emrnotice'+(NV.bad?' emrbad':'')+'" role="status" id="nv_msg">'+mdEsc(NV.msg)+'</div>';
+    if(!NV.L)h+=NV.st==='err'?box('불러오지 못했다. <button class="ghost sm" onclick="nvLoad(true)">다시</button>'):box('불러오는 중…');
+    else if(!n)h+=box('아직 없다. 「+ 올리기」를 눌러 소설을 묶은 압축 파일(.zip)을 고른다.<br>한번 올린 글은 고치거나 지울 수 없다.');
+    else h+='<div class="sec nvl">'+W.map(function(w){var on=!!NV.o[w.w];return '<div class="nvw'+(on?' open':'')+'" data-w="'+jnEsc(w.w)+'"><button class="nvh" aria-expanded="'+on+'" onclick="nvFold(this)"><span class="nvt">'+mdEsc(nvName(w.w))+'</span><span class="mut">'+w.l.length+'편 · '+nvNum(w.c)+' 자</span><span class="nvx" aria-hidden="true">▾</span></button><div class="nve">'+(on?nvEps(w):'')+'</div></div>';}).join('')+'</div>';
+  }
+  v.innerHTML=h;
+}
+function nvEps(w){
+  var seen={};return w.l.map(function(x){var k=seen[x.file]=(seen[x.file]||0)+1;return '<button class="nvr" data-id="'+x.id+'" onclick="nvRead('+(+x.id)+')"><span class="mut">'+(x.seq||'·')+'</span><span>'+mdEsc(x.title)+(k>1?' <span class="mut">'+k+'번째 판 · '+wkMD(wkLocalDay(x.added_at))+'</span>':'')+'</span><span class="mut">'+comma(x.chars)+'</span></button>';}).join('')
+    +'<button class="ghost sm nvd" onclick="nvDown(this)">이 묶음 내려받기</button>';
+}
+function nvFold(b){var e=b.closest('.nvw'),k=e.dataset.w,on=NV.o[k]=!NV.o[k];if(on)e.querySelector('.nve').innerHTML=nvEps(nvWorks().filter(function(w){return w.w===k;})[0]);e.classList.toggle('open',on);b.setAttribute('aria-expanded',on);}
+async function nvRead(id){
+  var x=(NV.L||[]).filter(function(q){return +q.id===+id;})[0];if(!x)return;var l=nvWorks().filter(function(w){return w.w===x.work;})[0].l,i=l.indexOf(x),r;NV.rd=id;
+  try{r=await SB.from('novels').select('body').eq('id',id).limit(1);}catch(e){r={error:e};}
+  if(NV.rd!==id)return;if(r.error||!r.data||!r.data[0])return navToast('불러오지 못했다');
+  var go=function(y,t){return '<button class="ghost"'+(y?' onclick="nvRead('+(+y.id)+')"':' disabled')+'>'+t+'</button>';};
+  openModal('<div class="mtop"><h3 style="font-family:var(--serif)">'+mdEsc(x.title)+'</h3><span class="x" onclick="closeModal()">×</span></div><div class="mut" style="font-size:12px;margin-bottom:10px">'+mdEsc(nvName(x.work))+' · '+comma(x.chars)+'자 · '+wkMD(wkLocalDay(x.added_at))+' 보관</div><div class="jnread nvb">'+mdEsc(r.data[0].body)+'</div><div class="nvn">'+go(l[i-1],'‹ 앞 편')+go(l[i+1],'다음 편 ›')+'</div>');
+  var m=document.getElementById('modal');if(m){m.scrollTop=0;if(m.parentNode)m.parentNode.scrollTop=0;}
+}
+async function nvDown(b){
+  var k=b.closest('.nvw').dataset.w,w=nvWorks().filter(function(q){return q.w===k;})[0],o={};b.disabled=true;b.textContent='받는 중…';
+  try{for(var i=0;i<w.l.length;i+=50){var r=await SB.from('novels').select('id,body').in('id',w.l.slice(i,i+50).map(function(x){return x.id;}));if(r.error)throw r.error;r.data.forEach(function(x){o[x.id]=x.body;});}
+    if(w.l.some(function(x){return o[x.id]==null;}))throw new Error('빠진 편');
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([w.l.map(function(x){return '■ '+x.file.replace(/\.txt$/i,'')+'\n\n'+o[x.id];}).join('\n\n\n')],{type:'text/plain;charset=utf-8'}));a.download=nvName(k).replace(/[\\/:*?"<>|]/g,' ')+'.txt';a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},5000);}
+  catch(e){navToast('내려받지 못했다');}
+  b.disabled=false;b.textContent='이 묶음 내려받기';
+}
+/* 압축 파일 읽기 — 브라우저에 있는 것만으로 푼다. 끝의 차례표를 따라간다 */
+async function nvZip(f){
+  var B=new Uint8Array(await f.arrayBuffer()),V=new DataView(B.buffer),e=B.length-22,T=new TextDecoder('utf-8'),o=[];
+  while(e>=0&&V.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('압축 파일이 아니거나 깨졌다');
+  var n=V.getUint16(e+10,true),p=V.getUint32(e+16,true);
+  for(var i=0;i<n;i++){if(V.getUint32(p,true)!==0x02014b50)throw new Error('압축 파일이 깨졌다');
+    var m=V.getUint16(p+10,true),z=V.getUint32(p+20,true),nl=V.getUint16(p+28,true),h=V.getUint32(p+42,true),nm=T.decode(B.subarray(p+46,p+46+nl));
+    if(V.getUint16(p+8,true)&1)throw new Error('비밀번호가 걸린 압축 파일이다');
+    if(!/\/$/.test(nm)){var s=h+30+V.getUint16(h+26,true)+V.getUint16(h+28,true),d=B.slice(s,s+z);if(m!==0&&m!==8)throw new Error('풀 수 없는 압축 방식이다');
+      if(m===8)d=new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());o.push({n:nm,d:d});}
+    p+=46+nl+V.getUint16(p+30,true)+V.getUint16(p+32,true);}
+  return o;
+}
+async function nvRows(f){   /* 묶음 → 올릴 줄. 하나라도 목록과 다르면 아무것도 올리지 않는다 */
+  var Z=await nvZip(f),J=Z.filter(function(x){return /(^|\/)보관_목록\.json$/.test(x.n);})[0],M=null,out=[],skip=0,D=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true});
+  if(J){M={};JSON.parse(D.decode(J.d)).forEach(function(x){M[x.work+'/'+x.file]=x;});}
+  for(var i=0;i<Z.length;i++){var x=Z[i];if(x===J||!/\.txt$/i.test(x.n))continue;var a=x.n.split('/'),fl=a.pop(),w=a.pop();if(!w){skip++;continue;}
+    var q=M&&M[w+'/'+fl],t;if(M&&!q){skip++;continue;}try{t=D.decode(x.d);}catch(e){throw new Error('글자가 깨진 파일: '+x.n);}
+    var sh=[].map.call(new Uint8Array(await crypto.subtle.digest('SHA-256',x.d)),function(b){return (b<16?'0':'')+b.toString(16);}).join(''),c=Array.from(t).length,k=/^(\d+)[_ .-]*(.*)\.txt$/i.exec(fl);
+    if(q){if(q.sha256!==sh||q.chars!==c)throw new Error('목록과 다른 글: '+x.n);q.ok=1;}
+    if(t.indexOf('\0')>=0)throw new Error('담을 수 없는 글자가 있다: '+x.n);
+    out.push({work:w,file:fl,seq:k?+k[1]:0,title:(k&&k[2])||fl.replace(/\.txt$/i,''),body:t,chars:c,sha256:sh});}
+  if(M){var no=Object.keys(M).filter(function(k){return !M[k].ok;});if(no.length)throw new Error('목록에 있는데 묶음에 없는 글 '+no.length+'편: '+no[0]);}
+  if(!out.length)throw new Error('올릴 글이 없다. 「작품 이름/편.txt」 꼴로 묶은 파일이어야 한다');
+  return {rows:out,skip:skip,list:!!M};
+}
+async function nvPick(f){
+  if(!f||NV.up||VIEW)return;NV.msg='묶음을 읽는 중…';NV.bad=0;NV.up='read';renderNovel();
+  try{var R=await nvRows(f);NV.up=R;NV.msg='';var c=R.rows.reduce(function(s,x){return s+x.chars;},0),w={};R.rows.forEach(function(x){w[x.work]=(w[x.work]||0)+1;});
+    openModal('<div class="mtop"><h3>'+R.rows.length+'편을 보관할까?</h3><span class="x" onclick="nvNo()">×</span></div><div style="font-size:13px;line-height:1.6">'+Object.keys(w).length+'묶음 · '+comma(c)+'자.'+(R.list?' 목록과 글자 하나까지 맞다.':'')+(R.skip?' 목록에 없거나 폴더에 들지 않은 '+R.skip+'편은 뺐다.':'')+'</div><div class="nvk">'+Object.keys(w).map(function(k){return '<div><span>'+mdEsc(nvName(k))+'</span><span class="mut">'+w[k]+'편</span></div>';}).join('')+'</div><div class="mut" style="font-size:12px;margin-bottom:10px">올린 글은 고치거나 지울 수 없다. 이미 있는 글은 건너뛴다.</div><button class="btn" onclick="nvPut()">올리기</button> <button class="ghost" onclick="nvNo()">그만두기</button>');}
+  catch(e){NV.up=null;NV.bad=1;NV.msg='올리지 않았다. '+e.message;}
+  renderNovel();
+}
+function nvNo(){closeModal();NV.up=null;NV.msg='';renderNovel();}
+async function nvPut(){
+  var R=NV.up;if(!R||!R.rows||R.go)return;R.go=1;closeModal();var S=R.rows,k=function(x){return x.work+'/'+x.file+'/'+x.sha256;};
+  try{for(var i=0;i<S.length;i+=15){NV.msg='올리는 중 '+i+' / '+S.length+'편. 이 화면을 닫지 않는다.';nvDraw();
+      var r=await SB.from('novels').upsert(S.slice(i,i+15),{onConflict:'user_id,work,file,sha256',ignoreDuplicates:true});if(r.error)throw new Error(r.error.message);}
+    var has={};(await nvAll('id,work,file,sha256')).forEach(function(x){has[k(x)]=1;});var no=S.filter(function(x){return !has[k(x)];}).length;if(no)throw new Error(no+'편이 서버에 없다');
+    NV.bad=0;NV.msg=S.length+'편 모두 보관했다. 서버에 있는 글이 원본과 글자 하나까지 같다.';logAct('📚 소설 '+S.length+'편 보관');save();}
+  catch(e){NV.bad=1;NV.msg='다 올리지 못했다. 같은 파일을 다시 고르면 남은 것만 올라간다. ('+e.message+')';}
+  NV.up=null;NV.st='';await nvLoad(true);nvDraw();
+}
+window.addEventListener('beforeunload',function(e){if(NV.up&&NV.up.go){e.preventDefault();e.returnValue='';}});
+
 /* ══ 🏵️ v5.07 연대기 — 연표 · 서약 · 율법 · 견문록 (기획방 notion-import-spec + 수정 1 · notion-import-plan.md §2-1) ══
    로한: 「로한북 자체가 중세 느낌이잖아 … 디자인이 중세스럽게 잘해야 돼. 위치는 기타에」
    🔒 한 키(life) · 한 페이지 · 탭 넷. 존재 보장은 lifeEnsure 한 곳(migrateDB 가 부른다)
@@ -19698,7 +19801,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.87';
+var APP_VERSION='5.88';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -19713,6 +19816,7 @@ function footWho(){
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 /* 지난 기록은 changelog.js 에 있다 — 「이전 기록 보기」를 누를 때만 받는다(v5.78). 새 기록은 여기 맨 위에 적고 version.json 도 같이 올린다 */
 var CHANGELOG_OLD=null,CHANGELOG=[
+  {v:'5.88',date:'2027-01-02',note:'<b>📚 보관에 「소설」이 생겼다.</b> 내가 쓴 소설 원문을 압축 파일째 올려 둔다. 작품을 누르면 편이 펼쳐지고, 편을 누르면 읽는다. 묶음째 내려받을 수도 있다.<br>한번 올린 글은 고치거나 지울 수 없다. 나만 볼 수 있다.'},
   {v:'5.87',date:'2027-01-02',note:'<b>👩‍💼 홍연 페이지를 부장별 목록으로 바꿨다.</b> 부장마다 그 해 목표와 나에게 청한 것이 한 줄에 보인다. 위에서 해를 고르고, 이름을 누르면 그 자리에서 펼쳐진다.<br>오늘 · 밀린 것, 답할 것, 비즈니스, 판단기준은 아래에 접어 두었다.'},
   {v:'5.86',date:'2027-01-02',note:'<b>💡 기록에 「아이디어」 탭이 생겼다.</b> 필연이 쓰는 것은 모두 여기로 모인다. 아이디어와 대화로 나눠 본다. 나도 「+ 아이디어」로 적는다.<br>일지에 있던 필연의 대화는 이리로 옮겼고, 일지는 다시 내 기록만 있다.'},
   {v:'5.85',date:'2027-01-02',note:'<b>🧊 먹은 것을 적으면 냉장고 재료가 뜬다.</b> 고르면 태그가 되고, 그만큼 냉장고에서 준다. 「계란 2개」처럼 양을 같이 치면 그만큼 뺀다.<br>태그를 누르면 양을 고치고, × 를 누르면 빠지면서 냉장고로 돌아간다. 양을 안 적어 둔 재료(김치·소금)는 태그만 달린다. 냉장고에 없는 음식은 지금처럼 글로 적는다.<br>저녁은 메뉴를 고르면 「재료」 칸이 열린다. 지난 날은 날짜를 눌러 식사에서 똑같이 한다.'},
@@ -22504,7 +22608,7 @@ function hongDraw(){
 }
 var VIEW_RENDER={emr:emrOpen,daily:renderDaily,goal:renderGoal,reward:renderReward,dash:renderDash,cal:renderCal,cashflow:renderCashflow,
   acct:renderAcct,tax:renderTax,budget:renderBudget,weight:renderWeight,labs:renderLabs,insu:renderInsu,
-  saju:sajuOpen,journal:renderJournal,idea:renderIdea,life:renderLife,work:renderWork,agora:agoraOpen,items:renderItems,fridge:renderFridge,vanity:renderVanity,log:renderLog,study:renderStudy,src:renderSources,hong:hongOpen};
+  saju:sajuOpen,journal:renderJournal,idea:renderIdea,life:renderLife,work:renderWork,agora:agoraOpen,items:renderItems,fridge:renderFridge,vanity:renderVanity,novel:novelOpen,log:renderLog,study:renderStudy,src:renderSources,hong:hongOpen};
 
 /* ====== 이벤트 ====== */
 /* v2.5 ⇔ 메뉴 텍스트를 아이콘/글자로 가른다. 접을 때 글자만 숨기면 된다.
