@@ -130,7 +130,7 @@ const FAKE=()=>{
     jnKindSet('diary'); const shownD=[...document.querySelectorAll('#v-journal .jentry')].length;
     journalModal(m.id); document.querySelector('#j_kind .sg[data-seg="diary"]').click(); saveJournal(m.id); jnKindSet('all');
     return {chips,mk,shown,shownD,back:!('kind' in DB.journal.find(x=>x.id===m.id)),old:DB.journal.filter(x=>x.id==='j1'||x.id==='j2').every(x=>!('kind' in x)),n:DB.journal.length};});
-  ok('G1 일지 칩 전체·일기·만남·회고·대화 · 옛 기록 2건은 「일기」(칸 없음 그대로)',J.chips.map(c=>c.replace(/\s*\d+$/,'')).join()==='전체,일기,만남,회고,대화'&&/일기\s*2/.test(J.chips[1])&&J.old,JSON.stringify(J));
+  ok('G1 일지 칩 전체·일기·만남·회고 · 옛 기록 2건은 「일기」(칸 없음 그대로)',J.chips.map(c=>c.replace(/\s*\d+$/,'')).join()==='전체,일기,만남,회고'&&/일기\s*2/.test(J.chips[1])&&J.old,JSON.stringify(J));
   ok('G2 만남으로 쓰면 kind:meet · 칩으로 거른다 · 일기로 되돌리면 칸을 지운다 · 수 그대로',J.mk==='meet'&&J.shown===1&&J.shownD===2&&J.back&&J.n===3,JSON.stringify(J));
 
   /* 🥗 식단 */

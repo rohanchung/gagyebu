@@ -2813,6 +2813,7 @@ article.gcard header{flex-wrap:nowrap;gap:6px}article.gcard h3{flex:1;min-width:
     <div class="sub">🖋 성찰</div>
     <div class="hub" data-h="note" role="button" tabindex="0"></div>
     <div class="m" data-v="journal">📖 일지</div>
+    <div class="m" data-v="idea">💡 아이디어</div>
     <div class="m" data-v="agora">🏛 아고라</div>
     <div class="m" data-v="life">🏵️ 연대기</div>
     <div class="sub">🛡 기타</div>
@@ -2846,6 +2847,7 @@ article.gcard header{flex-wrap:nowrap;gap:6px}article.gcard h3{flex:1;min-width:
     <div class="view" id="v-saju"></div>
     <div class="view" id="v-journal"></div>
     <div class="view" id="v-life"></div>
+    <div class="view" id="v-idea"></div>
     <div class="view" id="v-agora"></div>
     <div class="view" id="v-items"></div>
     <div class="view" id="v-fridge"></div>
@@ -3032,6 +3034,7 @@ var SYNC_COLS=[
   {k:'cards',       label:'카드',    lab:function(x){return x.name||'';}},
   {k:'items',       label:'재물',    lab:function(x){return x.name||'';}},
   {k:'journal',     label:'일지',    lab:function(x){return (x.date||'')+' '+(x.title||'');}},
+  {k:'ideas',       label:'아이디어', lab:function(x){return (x.date||'')+' '+(x.title||'');}},
   /* 🔴 v3.6 — study 배열이 여기 **한 건도 등록돼 있지 않았다.**
      그래서 충돌창이 단어·예문·과제를 아예 비교하지 않았고, 화면에 "저쪽에만 96건"이 안 떴다.
      로한은 잃을 게 없다고 보고 덮어쓰기를 눌렀고, `words` 96건이 **두 번** 사라졌다.
@@ -3081,7 +3084,7 @@ var SYNC_COLS=[
    🔒 id 로 묶는 배열은 전부 본다 — SYNC_COLS 에 없는 것도 병합이 id 로 묶는 건 마찬가지다. */
 var DUP_FIX={n:0,where:[]};
 var DUP_PATHS=[['transactions','거래'],['routines','루틴'],['goals','목표'],['rewards','보상'],
-  ['accounts','계좌'],['cards','카드'],['items','재물'],['journal','일지'],['debts','부채'],
+  ['accounts','계좌'],['cards','카드'],['items','재물'],['journal','일지'],['ideas','아이디어'],['debts','부채'],
   ['fixed','고정지출'],['events','일정'],['posts','글'],['categories','분류'],
   ['study.words','🈶 단어'],['study.sents','📝 예문'],['study.units','🎓 과제'],
   ['study.errors','❌ 오답'],['study.tests','📊 테스트'],['study.drills','드릴 기록'],
@@ -4274,7 +4277,7 @@ function topupNeed(bal,amt){
    🔒 틀은 각 화면(.view) **안의 맨 위**에 그린다 — 렌더 한 번에 틀과 본문이 같이 새로 그려져 엇갈릴 수 없다.
    🔒 부품은 하나씩: uiTabs · uiSeg · uiChips · uiPnav · uiKpi. 같은 역할에 다른 모양을 만들지 않는다. */
 var HUBS={goal:{i:'🎯',t:'목표',v:['goal','reward','hong']},money:{i:'📜',t:'재정',v:['cal','dash','cashflow','budget','acct','tax']},
-  health:{i:'🩺',t:'건강',v:['emr','labs','weight','insu']},note:{i:'📖',t:'기록',v:['journal','agora','life']},store:{i:'📂',t:'보관',v:['items','fridge','vanity','src','log']}};
+  health:{i:'🩺',t:'건강',v:['emr','labs','weight','insu']},note:{i:'📖',t:'기록',v:['journal','idea','agora','life']},store:{i:'📂',t:'보관',v:['items','fridge','vanity','src','log']}};
 var HUB_LAST={};
 function hubOf(v){for(var k in HUBS)if(HUBS[k].v.indexOf(v)>=0)return k;return '';}
 function hubNav(v){
@@ -19267,10 +19270,10 @@ function wkWeekMv(n){DB.ui=DB.ui||{};var ws=weekStart(todayStr()),w0=(DB.ui.wkWe
 
 /* 🏵️ v5.07 일지 종류(notion-import-spec §1-1) — 'diary'(칸 없음 = 이것) · 'meet' 만남 · 'review' 회고
    🔒 일기는 칸을 두지 않는다 — 기존 기록을 손대지 않고, 일기로 되돌리면 칸을 지운다 · 고른 칩은 기기 것(DB.ui.jnKind) */
-var JN_KINDS=[{k:'diary',label:'일기'},{k:'meet',label:'만남'},{k:'review',label:'회고'},{k:'talk',label:'대화'}];   /* talk = 필연이 rb_call 로 넣는 로한과의 대화(by:'필연') — v5.84 */
-function jnKind(e){return e&&(e.kind==='meet'||e.kind==='review'||e.kind==='talk')?e.kind:'diary';}
+var JN_KINDS=[{k:'diary',label:'일기'},{k:'meet',label:'만남'},{k:'review',label:'회고'}];
+function jnKind(e){return e&&(e.kind==='meet'||e.kind==='review')?e.kind:'diary';}
 function jnEsc(t){return sajuEsc(t).replace(/"/g,'&quot;');}
-function jnLong(e){var b=e.body||'';return jnKind(e)==='talk'&&(b.length>400||b.split('\n').length>12);}
+function jnLong(e){var b=e.body||'';return b.length>400||b.split('\n').length>12;}
 function jnKindCur(){var k=DB.ui&&DB.ui.jnKind;return JN_KINDS.some(function(x){return x.k===k;})?k:'all';}
 function jnKindSet(k){DB.ui=DB.ui||{};DB.ui.jnKind=k;kvUiWrite();renderJournal();}
 function jnKindPick(b){var p=b.parentNode;[].forEach.call(p.querySelectorAll('.sg'),function(x){x.classList.toggle('on',x===b);});}
@@ -19364,25 +19367,16 @@ function renderJournal(){
   var jcnt=function(k){return JA.filter(function(e){return jnKind(e)===k;}).length;};
   var rows=J.map(function(e){
     var tags=(e.moods||[]).map(function(mn){var c=moodColor(mn);return '<span class="jtag" style="background:'+c+'1f;color:'+c+'">'+mn+'</span>';}).join('');
-    var kb=jnKind(e)!=='diary'?'<span class="jkind">'+(jnKind(e)==='talk'&&e.by?jnEsc(e.by)+' · ':'')+JN_KINDS.filter(function(x){return x.k===jnKind(e);})[0].label+'</span> ':'';
-    return '<div class="jentry" data-editjournal="'+e.id+'"><div style="margin-bottom:5px"><div style="font-family:var(--serif);font-weight:700;font-size:14px">'+kb+(sajuEsc(e.title)||'(무제)')+'</div><div class="mut" style="font-size:12px">'+fmtJ(e.date)+(e.place?' · '+sajuEsc(e.place):'')+'</div></div>'+(tags?'<div style="margin-bottom:6px">'+tags+'</div>':'')+jnpCard(e)+((e.body||'')?'<div'+(jnLong(e)?' class="jnclip"':'')+' style="font-size:12px;color:#41506a;line-height:1.65;white-space:pre-wrap">'+sajuEsc(e.body)+'</div>'+(jnLong(e)?'<div class="jnmore">이어 읽기</div>':''):'')+'</div>';
+    var kb=jnKind(e)!=='diary'?'<span class="jkind">'+JN_KINDS.filter(function(x){return x.k===jnKind(e);})[0].label+'</span> ':'';
+    return '<div class="jentry" data-editjournal="'+e.id+'"><div style="margin-bottom:5px"><div style="font-family:var(--serif);font-weight:700;font-size:14px">'+kb+(sajuEsc(e.title)||'(무제)')+'</div><div class="mut" style="font-size:12px">'+fmtJ(e.date)+(e.place?' · '+sajuEsc(e.place):'')+'</div></div>'+(tags?'<div style="margin-bottom:6px">'+tags+'</div>':'')+jnpCard(e)+((e.body||'')?'<div style="font-size:12px;color:#41506a;line-height:1.65;white-space:pre-wrap">'+sajuEsc(e.body)+'</div>':'')+'</div>';
   }).join('');
   var grid=rows?'<div class="jgrid">'+rows+'</div>':(JA.length?'<div class="mut" style="padding:10px 0">이 종류의 기록은 아직 없다.</div>':'<div class="mut" style="padding:10px 0">아직 기록이 없다. 생각·마음·흔들림·기쁨을 그때그때 남겨라.</div>');
   document.getElementById('v-journal').innerHTML=pf('journal',{
-      status:'생각·마음·흔들림·기쁨 '+JA.length+'개'+(JA.length?' · 마지막 '+fmtJ(JA[0].date).slice(0,10):'')+' · 카드를 누르면 열린다',
+      status:'생각·마음·흔들림·기쁨 '+JA.length+'개'+(JA.length?' · 마지막 '+fmtJ(JA[0].date).slice(0,10):'')+' · 카드를 누르면 수정',
       actions:'<button class="btn sm" id="addJournalBtn">+ 기록</button>',
       cond:uiChips([{k:'all',label:'전체',n:JA.length}].concat(JN_KINDS.map(function(x){return {k:x.k,label:x.label,n:jcnt(x.k)};})),jk,"jnKindSet('%')")})
     +'<div class="sec">'+grid+'</div>';
   jnpFill(document.getElementById('v-journal'));
-}
-/* 대화는 길다 — 누르면 고치는 창이 아니라 읽는 창이 먼저 열린다 */
-function journalRead(id){
-  var e=(DB.journal||[]).filter(function(x){return x.id===id;})[0]; if(!e)return;
-  openModal('<div class="mtop"><h3 style="font-family:var(--serif)">'+(sajuEsc(e.title)||'(무제)')+'</h3><span class="x" onclick="closeModal()">×</span></div>'
-    +'<div class="mut" style="font-size:12px;margin-bottom:10px">'+(e.by?sajuEsc(e.by)+'과 나눈 대화 · ':'')+fmtJ(e.date)+(e.place?' · '+sajuEsc(e.place):'')+'</div>'
-    +jnpCard(e)+'<div class="jnread">'+sajuEsc(e.body)+'</div>'
-    +'<button class="ghost" onclick="journalModal(\''+jnEsc(id)+'\')">고치기</button>');
-  jnpFill(document.getElementById('modal'));
 }
 function journalModal(id){
   var e=id?(DB.journal||[]).filter(function(x){return x.id===id})[0]:{date:nowLocal(),title:'',moods:[],place:'',body:'',kind:jnKindCur()==='all'?'diary':jnKindCur()};
@@ -19425,6 +19419,45 @@ function delJournal(id){
   if(!confirm(n?'이 기록과 사진 '+n+'장을 삭제할까요? 사진은 되살릴 수 없습니다.':'이 기록을 삭제할까요?'))return;
   DB.journal=DB.journal.filter(function(x){return x.id!==id;});save();if(n)jnpDrop(e.imgs);JNP=null;closeModal();renderJournal();
 }
+
+/* ══ 💡 v5.86 아이디어(로한 1/2) — 필연(크리에이티브 총괄)이 쓰는 자리. 로한도 적는다 ══
+   🔒 DB.ideas[{id,kind:'idea'|'talk',title,date:'YYYY-MM-DDTHH:MM',body,by}] — by 가 없으면 로한이 적은 것이다.
+      필연은 rb_call 로 이 칸에만 쓰고, 자기 글(by:'필연')만 고친다(서버가 막는다). 일지와 섞지 않는다 */
+var ID_KINDS=[{k:'idea',label:'아이디어'},{k:'talk',label:'대화'}],ID_K='all';
+function idAll(){return (Array.isArray(DB.ideas)?DB.ideas:[]).filter(function(x){return x&&x.id;}).sort(function(a,b){return (a.date||'')<(b.date||'')?1:-1;});}
+function idGet(id){return idAll().filter(function(x){return String(x.id)===String(id);})[0];}
+function idKind(e){return e.kind==='talk'?'talk':'idea';}
+function idTag(e){return (e.by?sajuEsc(e.by)+' · ':'')+(idKind(e)==='talk'?'대화':'아이디어');}
+function renderIdea(){
+  var v=document.getElementById('v-idea');if(!v)return;var A=idAll(),L=ID_K==='all'?A:A.filter(function(e){return idKind(e)===ID_K;});
+  v.innerHTML=pf('idea',{status:A.length?A.length+'개 · 마지막 '+fmtJ(A[0].date).slice(0,10):'',actions:'<button class="btn sm" onclick="idModal()">+ 아이디어</button>',
+      cond:uiChips([{k:'all',label:'전체',n:A.length}].concat(ID_KINDS.map(function(x){return {k:x.k,label:x.label,n:A.filter(function(e){return idKind(e)===x.k;}).length};})),ID_K,"ID_K='%';renderIdea()")})
+    +'<div class="sec">'+(L.length?'<div class="jgrid">'+L.map(function(e){return '<div class="jentry" role="button" tabindex="0" data-idea="'+jnEsc(String(e.id))+'" onclick="idRead(this.dataset.idea)" onkeydown="if(event.key===\'Enter\')idRead(this.dataset.idea)"><div style="margin-bottom:5px"><div style="font-family:var(--serif);font-weight:700;font-size:14px"><span class="jkind">'+idTag(e)+'</span> '+(sajuEsc(e.title)||'(무제)')+'</div><div class="mut" style="font-size:12px">'+fmtJ(e.date)+'</div></div>'
+        +(e.body?'<div'+(jnLong(e)?' class="jnclip"':'')+' style="font-size:12px;color:#41506a;line-height:1.65;white-space:pre-wrap">'+sajuEsc(e.body)+'</div>'+(jnLong(e)?'<div class="jnmore">이어 읽기</div>':''):'')+'</div>';}).join('')+'</div>'
+      :'<div class="mut" style="padding:10px 0">'+(A.length?'이 종류는 아직 없다.':'아직 없다. 떠오른 것을 적거나, 필연과 이야기하면 필연이 여기에 쓴다.')+'</div>')+'</div>';
+}
+function idRead(id){
+  var e=idGet(id);if(!e)return;
+  openModal('<div class="mtop"><h3 style="font-family:var(--serif)">'+(sajuEsc(e.title)||'(무제)')+'</h3><span class="x" onclick="closeModal()">×</span></div>'
+    +'<div class="mut" style="font-size:12px;margin-bottom:10px">'+idTag(e)+' · '+fmtJ(e.date)+'</div><div class="jnread">'+sajuEsc(e.body)+'</div>'
+    +'<button class="ghost" data-id="'+jnEsc(String(id))+'" onclick="idModal(this.dataset.id)">고치기</button>');
+}
+function idModal(id){
+  var e=id?idGet(id):{kind:'idea',date:nowLocal()};if(!e)return;
+  openModal('<div class="mtop"><h3 style="font-family:var(--serif)">'+(id?'고치기':'아이디어 적기')+'</h3><span class="x" onclick="closeModal()">×</span></div>'
+    +'<div class="field"><label>종류</label><div id="id_kind">'+uiSeg(ID_KINDS,idKind(e),'jnKindPick(this)')+'</div></div>'
+    +'<div class="field"><label for="id_t">제목</label><input id="id_t" value="'+jnEsc(e.title)+'" placeholder="한 줄로"></div>'
+    +'<div class="field"><label for="id_d">날짜·시간</label><input id="id_d" type="datetime-local" value="'+jnEsc(e.date||nowLocal())+'"></div>'
+    +'<div class="field"><label for="id_b">내용</label><textarea id="id_b" rows="14" style="min-height:240px;line-height:1.7">'+sajuEsc(e.body)+'</textarea></div>'
+    +'<button class="btn" data-id="'+jnEsc(String(id||''))+'" onclick="idSave(this.dataset.id)">저장</button>'+(id?' <button class="ghost" data-id="'+jnEsc(String(id))+'" onclick="idDel(this.dataset.id)">삭제</button>':''));
+}
+function idSave(id){
+  var g=function(k){return document.getElementById(k).value;},t=g('id_t').trim(),b=g('id_b');if(!t&&!b.trim())return alert('제목이나 내용을 적어라');
+  var k=document.querySelector('#id_kind .sg.on'),r={kind:k&&k.dataset.seg==='talk'?'talk':'idea',title:t,date:g('id_d')||nowLocal(),body:b},e=id&&idGet(id);
+  if(!Array.isArray(DB.ideas))DB.ideas=[];if(e)Object.assign(e,r);else{r.id=uid();DB.ideas.push(r);}
+  logAct((e?'아이디어 수정':'아이디어')+' · '+(t||'(무제)'));save();closeModal();renderIdea();
+}
+function idDel(id){if(!confirm('이 글을 삭제할까?'))return;DB.ideas=DB.ideas.filter(function(x){return !x||String(x.id)!==String(id);});save();closeModal();renderIdea();}
 
 /* ══ 🏵️ v5.07 연대기 — 연표 · 서약 · 율법 · 견문록 (기획방 notion-import-spec + 수정 1 · notion-import-plan.md §2-1) ══
    로한: 「로한북 자체가 중세 느낌이잖아 … 디자인이 중세스럽게 잘해야 돼. 위치는 기타에」
@@ -19659,7 +19692,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.85';
+var APP_VERSION='5.86';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -19674,6 +19707,7 @@ function footWho(){
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 /* 지난 기록은 changelog.js 에 있다 — 「이전 기록 보기」를 누를 때만 받는다(v5.78). 새 기록은 여기 맨 위에 적고 version.json 도 같이 올린다 */
 var CHANGELOG_OLD=null,CHANGELOG=[
+  {v:'5.86',date:'2027-01-02',note:'<b>💡 기록에 「아이디어」 탭이 생겼다.</b> 필연이 쓰는 것은 모두 여기로 모인다. 아이디어와 대화로 나눠 본다. 나도 「+ 아이디어」로 적는다.<br>일지에 있던 필연의 대화는 이리로 옮겼고, 일지는 다시 내 기록만 있다.'},
   {v:'5.85',date:'2027-01-02',note:'<b>🧊 먹은 것을 적으면 냉장고 재료가 뜬다.</b> 고르면 태그가 되고, 그만큼 냉장고에서 준다. 「계란 2개」처럼 양을 같이 치면 그만큼 뺀다.<br>태그를 누르면 양을 고치고, × 를 누르면 빠지면서 냉장고로 돌아간다. 양을 안 적어 둔 재료(김치·소금)는 태그만 달린다. 냉장고에 없는 음식은 지금처럼 글로 적는다.<br>저녁은 메뉴를 고르면 「재료」 칸이 열린다. 지난 날은 날짜를 눌러 식사에서 똑같이 한다.'},
   {v:'5.84',date:'2027-01-02',note:'<b>🖋 일지에 「대화」가 생겼다.</b> 필연이 나와 나눈 이야기를 직접 써 둔다. 긴 대화는 앞부분만 보이고, 누르면 전부 읽는 창이 열린다. 고칠 것은 그 창의 「고치기」로 고친다.<br>필연은 자기가 쓴 대화만 고칠 수 있다. 내가 쓴 일기는 건드리지 못한다.'},
   {v:'5.83',date:'2027-01-01',note:'<b>⚡ 데일리에서 무엇을 눌러도 오른쪽 칸이 다시 그려지지 않는다.</b> 부장 요청을 펼치면 그 자리 아래로만 열린다. 피부·저녁 메뉴·장보기·루틴·약·업무를 눌러도 누른 것만 바뀌고, 보던 자리는 그대로다.'},
@@ -22424,7 +22458,7 @@ function hongDraw(){
 }
 var VIEW_RENDER={emr:emrOpen,daily:renderDaily,goal:renderGoal,reward:renderReward,dash:renderDash,cal:renderCal,cashflow:renderCashflow,
   acct:renderAcct,tax:renderTax,budget:renderBudget,weight:renderWeight,labs:renderLabs,insu:renderInsu,
-  saju:sajuOpen,journal:renderJournal,life:renderLife,work:renderWork,agora:agoraOpen,items:renderItems,fridge:renderFridge,vanity:renderVanity,log:renderLog,study:renderStudy,src:renderSources,hong:hongOpen};
+  saju:sajuOpen,journal:renderJournal,idea:renderIdea,life:renderLife,work:renderWork,agora:agoraOpen,items:renderItems,fridge:renderFridge,vanity:renderVanity,log:renderLog,study:renderStudy,src:renderSources,hong:hongOpen};
 
 /* ====== 이벤트 ====== */
 /* v2.5 ⇔ 메뉴 텍스트를 아이콘/글자로 가른다. 접을 때 글자만 숨기면 된다.
@@ -22631,7 +22665,7 @@ document.addEventListener('click',function(e){
   var _lm=e.target.closest('[data-labmet]');if(_lm)return labMetricModal(_lm.dataset.labmet);
   if(e.target.id==='addJournalBtn')return journalModal(null);
   var jv=e.target.closest('[data-jnpv]');if(jv){var ja=jv.dataset.jnpv.split(':'),je=(DB.journal||[]).filter(function(x){return x.id===ja[0];})[0];if(je)jnpView(je.imgs,+ja[1]);return;}
-  var ej=e.target.closest('[data-editjournal]');if(ej){var eo=(DB.journal||[]).filter(function(x){return x.id===ej.dataset.editjournal;})[0];return eo&&jnKind(eo)==='talk'?journalRead(eo.id):journalModal(ej.dataset.editjournal);}
+  var ej=e.target.closest('[data-editjournal]');if(ej)return journalModal(ej.dataset.editjournal);
   var cell=e.target.closest('.cell[data-date]');if(cell)return renderDay(cell.dataset.date);
   var mv=e.target.closest('[data-mv]');if(mv){var d=new Date(DB.ui.month+'-01');d.setMonth(d.getMonth()+parseInt(mv.dataset.mv));DB.ui.month=d.toISOString().slice(0,7);kvUiWrite();selDate=null;return renderCal();}
   if(e.target.id==='calPick'||e.target.id==='calTitle')return monthPicker();
