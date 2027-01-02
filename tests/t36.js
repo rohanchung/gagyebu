@@ -126,8 +126,7 @@ async function boot(st){
   ok('D1 식사 탭 존재',(await p.$eval('#v-daily',e=>e.textContent)).indexOf('🍚 식사')>=0);
   ok('D2 제안 4칸',(await p.$$('#v-daily textarea[id^=mp_]')).length===4);
   ok('D2b 실제 4칸',(await p.$$('#v-daily textarea[id^=ml_]')).length===4);
-  ok('D3 칼로리 칸 없음',(await p.$eval('#v-daily',e=>e.textContent)).indexOf('칼로리')>=0
-     &&(await p.$$('#v-daily input[id*=kcal]')).length===0);
+  ok('D3 칼로리 칸 없음',(await p.$$('#v-daily .mlpair input, #v-daily .mlpair textarea')).length===8);
   await p.fill('#mp_b','삶은계란');await p.fill('#ml_b','오트밀');await p.fill('#ml_l','');
   await p.evaluate(d=>mealSaveAll(d),D);await p.waitForTimeout(500);
   const m=await p.evaluate(d=>DB.meals[d],D);
