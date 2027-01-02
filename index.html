@@ -2407,7 +2407,13 @@ html.tch .wkfloat{right:auto;left:max(10px,env(safe-area-inset-left));bottom:cal
 .mdbody code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:12px}
 /* 🎨 v4.69 마크다운 v2 — 표·인용·코드 블록·하이라이트·색 띠 */
 /* 👩‍💼 홍연(v5.61) */
-.hyg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}.hyg>div{min-width:0;display:grid;gap:14px}
+.hyf,.hybs{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:none}.hyf{margin:10px 0 0;padding:0 16px}.hyf summary{cursor:pointer;font-size:14px;font-weight:600;min-height:44px;line-height:44px}.hyf summary .mut{font-size:12px;font-weight:400;margin-left:4px}.hyf .hyc{border:0;box-shadow:none;background:none;padding:0 0 14px;border-radius:0}.hyf .hyc h3{color:var(--muted);font-size:12px}
+.hybs{margin:0;padding:14px 16px 4px}.hybq{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}.hybq h3{font-size:16px;font-weight:600;margin:0}
+.hyb{display:grid;grid-template-columns:190px minmax(0,1fr) minmax(0,240px);gap:4px 18px;padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere;align-items:start}
+.hybh{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;text-align:left;background:none;border:0;padding:0;min-height:36px;color:var(--ink);font-family:inherit;cursor:pointer;width:100%}.hybn{font-size:14px;font-weight:600;line-height:1.4}.hybn small{display:block;font-size:12px;font-weight:400;color:var(--muted)}.hybx{font-size:14px;color:var(--muted)}.hyb.open .hybx{transform:rotate(180deg)}.hybh:hover .hybn{color:var(--accent)}
+.hybg+.hybg{margin-top:8px}.hybt{font-size:14px;line-height:1.45}.hybt .mut{font-size:12px}.hybg.end .hybt{color:var(--muted)}.hybw{display:none}.hyb.open .hybw{display:block}
+.hyba{font-size:12px;line-height:1.5;color:var(--muted)}.hyba b{display:block;font-weight:600;color:var(--ink)}.hyba span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hybd{display:none;grid-column:2/-1}.hyb.open .hybd{display:block}.hybd .hysub:first-child{margin-top:2px}
 .hyc{margin:0;overflow-wrap:anywhere}.hyc h3{font-size:14px;font-weight:600;margin:0 0 6px}.hyc h3 .mut{font-size:12px;font-weight:400}
 .hyr{list-style:none;margin:0;padding:0;counter-reset:hy}.hyr li{counter-increment:hy;position:relative;padding:11px 0 11px 26px;border-top:1px solid var(--line)}.hyr li:first-child{border-top:0}
 .hyr li:before{content:counter(hy);position:absolute;left:4px;top:11px;font-size:13px;color:var(--muted)}
@@ -2421,7 +2427,7 @@ html.tch .wkfloat{right:auto;left:max(10px,env(safe-area-inset-left));bottom:cal
 .hyz{width:54px;max-width:54px!important}.hyp{color:var(--muted)}.hyk{cursor:pointer}.hyk:hover .hyi{color:var(--accent)}.hyc .hyx:first-of-type{border-top:0}.hysub{font-size:12px;color:var(--muted);margin:12px 0 2px;padding-top:8px;border-top:1px solid var(--line)}.hysub+.hyx{border-top:0}.hym1{margin-top:8px}
 @media(min-width:900px){.hyg{column-gap:36px}}@media(max-width:899px){.hyg{display:flex;flex-direction:column;align-items:stretch}.hyg>div{display:contents}.hyz2{order:2}}
 .hydt{margin-top:14px}.hydt summary{cursor:pointer;font-size:14px;font-weight:600}.hydt summary .mut{font-size:12px;font-weight:400}
-@media(max-width:900px){.hyg{grid-template-columns:minmax(0,1fr)}.hysb button,.hym1{min-height:44px}.hydt summary{min-height:44px;line-height:44px}.hyk{min-height:44px}}
+@media(max-width:900px){.hyb{grid-template-columns:minmax(0,1fr)}.hyba.no{display:none}.hybn small{display:inline;margin-left:6px}.hybd{grid-column:1}.hybh{min-height:44px}.hysb button,.hym1{min-height:44px}.hydt summary{min-height:44px;line-height:44px}.hyk{min-height:44px}}
 .mdtw{overflow-x:auto;margin:8px 0}
 .mdtb{border-collapse:collapse;font-size:12px;width:100%;min-width:max-content}
 .mdtb th,.mdtb td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
@@ -17432,7 +17438,7 @@ function dayReset(){
   u.goalDate=t;u.goalMonth=t.slice(0,7);u.dweek=weekStart(t);u.tlPick=null;   /* 펼친 하루 표는 닫지 않는다 — 오늘 것으로 바뀔 뿐 */
   u.month=t.slice(0,7);selDate=t;CAL_CAT='';
   ['sjSel','sjM','sjD','sjSub','sajuTab','tjYear','goalYear','stCalYM','wkWeek','agYm','agPhase'].forEach(function(k){delete u[k];});
-  SJ.unit='day';SJ.py=null;ST_CAL_SEL=null;
+  SJ.unit='day';SJ.py=null;ST_CAL_SEL=null;HG.y='';
   if(AG.ym||AG.phase){AG.ym=null;AG.phase=null;AG.facts=null;}
   kvUiWrite();
 }
@@ -19692,7 +19698,7 @@ function lfSeal(id){var x=lifeDB().bucket.filter(function(q){return q&&q.id===id
   logAct('🏵️ 서약 '+(x.done?'이룸':'되돌림')+' · '+(x.title||'')); save(); renderLife();}
 
 /* ====== 로그 ====== */
-var APP_VERSION='5.86';
+var APP_VERSION='5.87';
 (function(){var fv=document.getElementById('footVer');if(fv)fv.textContent='v'+APP_VERSION;})();
 /* 🔴 [결함] 로그인한 계정을 **앱 어디에도 적지 않았다**. 계정이 다르면 데이터가 통째로
    달라지는데(RLS), 화면은 그냥 「비어 있음」으로 보인다 — 로한이 「버그인가?」라고 물은 자리다.
@@ -19707,6 +19713,7 @@ function footWho(){
    이 아래 v12.2~v1.1 표기는 8/11~8/20 개발 이터레이션 번호다(날짜로 구분된다). */
 /* 지난 기록은 changelog.js 에 있다 — 「이전 기록 보기」를 누를 때만 받는다(v5.78). 새 기록은 여기 맨 위에 적고 version.json 도 같이 올린다 */
 var CHANGELOG_OLD=null,CHANGELOG=[
+  {v:'5.87',date:'2027-01-02',note:'<b>👩‍💼 홍연 페이지를 부장별 목록으로 바꿨다.</b> 부장마다 그 해 목표와 나에게 청한 것이 한 줄에 보인다. 위에서 해를 고르고, 이름을 누르면 그 자리에서 펼쳐진다.<br>오늘 · 밀린 것, 답할 것, 비즈니스, 판단기준은 아래에 접어 두었다.'},
   {v:'5.86',date:'2027-01-02',note:'<b>💡 기록에 「아이디어」 탭이 생겼다.</b> 필연이 쓰는 것은 모두 여기로 모인다. 아이디어와 대화로 나눠 본다. 나도 「+ 아이디어」로 적는다.<br>일지에 있던 필연의 대화는 이리로 옮겼고, 일지는 다시 내 기록만 있다.'},
   {v:'5.85',date:'2027-01-02',note:'<b>🧊 먹은 것을 적으면 냉장고 재료가 뜬다.</b> 고르면 태그가 되고, 그만큼 냉장고에서 준다. 「계란 2개」처럼 양을 같이 치면 그만큼 뺀다.<br>태그를 누르면 양을 고치고, × 를 누르면 빠지면서 냉장고로 돌아간다. 양을 안 적어 둔 재료(김치·소금)는 태그만 달린다. 냉장고에 없는 음식은 지금처럼 글로 적는다.<br>저녁은 메뉴를 고르면 「재료」 칸이 열린다. 지난 날은 날짜를 눌러 식사에서 똑같이 한다.'},
   {v:'5.84',date:'2027-01-02',note:'<b>🖋 일지에 「대화」가 생겼다.</b> 필연이 나와 나눈 이야기를 직접 써 둔다. 긴 대화는 앞부분만 보이고, 누르면 전부 읽는 창이 열린다. 고칠 것은 그 창의 「고치기」로 고친다.<br>필연은 자기가 쓴 대화만 고칠 수 있다. 내가 쓴 일기는 건드리지 못한다.'},
@@ -22400,11 +22407,47 @@ function hgNow(r){
     var f=function(x){return Math.floor(x/60)+'시간'+(x%60?' '+Math.round(x%60)+'분':'');};return {v:f(k),s:(+a.slice(5,7))+'월 학습 전체',left:m==null?'':m>0?f(m)+' 남음':'목표 안',ok:m!=null&&m<=0};}
   return {v:mdEsc(r[1]||''),s:'문서에 적힌 값',left:''};
 }
+/* ══ v5.87 부장별 목록(로한 1/2) — 홍연 쪽의 뼈대. 한 줄에 한 부장: 그 해 목표와 로한에게 청한 것 ══
+   🔒 DB.roomGoals[{id,by:방 이름,y:'2027',title,target:'목표 값',now:'지금 값',at:지금 값을 본 날,how:재는 법,due,gid:로한 목표 id,st:'done'|'miss'|'drop'}] 은 각 부장이 rb_call 로 쓴다.
+      남의 것은 서버가 막는다. 앱은 읽기만 한다. gid 를 걸면 지금 값은 로한 목표에서 읽는다
+   🔒 안 정한 것은 「아직 안 정했다」로 둔다. 앱이 목표를 지어 채우지 않는다 */
+var HG_ROOM=[{k:'내과',n:'내과부장',i:'❤️',d:'내과 · 식이',r:/내과|식이/},{k:'외과',n:'외과부장',i:'💪',d:'어깨 · 근력 · 치과 · 피부',r:/외과|재활|피부/},{k:'생활',n:'생활부장',i:'🏠',d:'재정 · 예산 · 이사',r:/생활/},{k:'세무',n:'세무 담당',i:'🧾',d:'세금 신고 · 절세',r:/세무/},
+  {k:'학습',n:'학습부장',i:'📖',d:'행정사',r:/학습/},{k:'점술',n:'점술부장',i:'🕯️',d:'사주 · 예측',r:/점술|사주|관상/},{k:'필연',n:'필연',i:'💡',d:'창작 · 게임',r:/필연/},{k:'제작',n:'제작방',i:'🛠',d:'로한북',r:/제작/},{k:'홍연',n:'홍연',i:'👩‍💼',d:'총괄 · 비즈니스',r:/홍연|본부|비즈니스/}];
+function hgRoomOf(x){x=String(x||'').split('→')[0];var o=HG_ROOM.map(function(q){return {k:q.k,p:x.search(q.r)};}).filter(function(q){return q.p>=0;}).sort(function(a,b){return a.p-b.p;})[0];return o?o.k:'홍연';}
+function hgIn(x,q){x=String(x||'');return q.r.test(x)||(q.k==='홍연'&&!HG_ROOM.some(function(z){return z.r.test(x);}));}   /* 「외과부장 · 내과부장」은 둘 다의 것. 아무 방도 아니면 홍연 것 */
+function hgGoals(){return (Array.isArray(DB.roomGoals)?DB.roomGoals:[]).filter(function(g){return g&&g.id&&g.title&&/^\d{4}$/.test(g.y||'');});}
+function hgYear(){return HG.y||todayStr().slice(0,4);}
+function hgYears(){var y=+todayStr().slice(0,4),o={};o[y]=o[y+1]=1;hgGoals().forEach(function(g){o[g.y]=1;});return Object.keys(o).sort();}
+function hgGoalRow(g){
+  var E=mdEsc,q=g.gid&&goalById(g.gid),now=String(g.now||''),l={done:'이룸',miss:'못 이룸',drop:'그만둠'}[g.st]||'';
+  if(q){if(!goalBin(q)&&goalValue(q))now=goalN(goalValue(q),q.metric.unit);if(!l)l=goalPace(q).l||'';}
+  var s=[now?'지금 '+E(now)+(!q&&g.at?' ('+wkMD(g.at)+')':''):g.st?'':'지금 값 없음',g.target?'목표 '+E(g.target):'',g.due?wkMD(g.due)+(g.due.slice(0,4)!==g.y?' '+g.due.slice(0,4)+'년':'')+'까지':''].filter(Boolean).join(' · ');
+  return '<div class="hybg'+(g.st?' end':'')+'"><div class="hybt">'+E(g.title)+(l?' <span class="mut">'+E(l)+'</span>':'')+'</div><div class="hyw">'+s+'</div>'+(g.how?'<div class="hyw hybw">재는 법 · '+E(g.how)+'</div>':'')+'</div>';
+}
+function hgFold(k,b){HG.o=HG.o||{};var on=HG.o[k]=!HG.o[k],e=b.closest('.hyb');e.classList.toggle('open',on);b.setAttribute('aria-expanded',on);}
+/* x: {row, hw 숙제, ord 지시, ask 로한을 기다리는 문서, docs 문서, pay 결제 건수, not 아고라 안 낸 방} */
+function hgRooms(x){
+  var E=mdEsc,t=todayStr(),y=hgYear(),A=hgGoals(),O=HG.o=HG.o||{};
+  return '<section class="card hybs"><div class="hybq"><h3>부장별 목표</h3>'+uiSeg(hgYears().map(function(v){return {k:v,label:v+'년'};}),y,"HG.y='%';hongDraw()")+'</div>'+HG_ROOM.map(function(q){
+    var mine=A.filter(function(g){return hgRoomOf(g.by)===q.k;}),G=mine.filter(function(g){return g.y===y;}).sort(function(a,b){return (a.st?1:0)-(b.st?1:0)||((a.due||'9')<(b.due||'9')?-1:1);}),etc=mine.filter(function(g){return g.y!==y;}).sort(function(a,b){return a.y<b.y?-1:1;});
+    var ak=akList().filter(function(a){return !akEnd(a)&&!(a.until&&a.until<t)&&hgRoomOf(a.by)===q.k;}).sort(function(a,b){return (akDue(a)||t)<(akDue(b)||t)?-1:1;}),hw=x.hw.filter(function(r){return hgIn(r[1],q);}),wt=x.ask.filter(function(h){return hgRoomOf(h.room)===q.k;}),od=x.ord.filter(function(r){return hgIn(r[1],q);}),dc=x.docs.filter(function(h){return hgRoomOf(h.room)===q.k&&wt.indexOf(h)<0;}).slice(0,3),py=q.k==='생활'?x.pay:0;
+    var n=ak.length+hw.length+wt.length+(py?1:0),f=ak[0],nx=f?[akDue(f),f.title]:hw[0]?['',hw[0][0]]:wt[0]?['',wt[0].title]:py?['','결제 '+py+'건 확인']:null,on=!!O[q.k],sub=function(h,b){return b?'<div class="hysub">'+h+'</div>'+b:'';};
+    var body=sub('로한에게 청한 것',ak.map(function(a){var d=akDue(a);return x.row(d?wkMD(d):'오늘',E(a.title),'',d&&d<t?'밀림':'','gotoTab(\'daily\')');}).join('')+hw.map(function(r){return x.row('',E(r[0]),'',E(r[2]?r[2]+'부터':''));}).join('')+wt.map(function(h){return x.row('문서',E(h.title),E(h.status||''),'','hgDoc('+(+h.id)+')');}).join('')+(py?x.row('가계부','결제 '+py+'건을 확인한다','','','gotoTab(\'cal\')'):''))
+      +sub('홍연이 시킨 것',od.map(function(r){return x.row(E(r[0]),E(r[2]||''),'',E(r[3]||'기다림'));}).join(''))
+      +sub('다른 해 목표',etc.map(function(g){return x.row(E(g.y),E(g.title),g.target?'목표 '+E(g.target):'',E({done:'이룸',miss:'못 이룸',drop:'그만둠'}[g.st]||''));}).join(''))
+      +sub('최근 문서',dc.map(function(h){return x.row((new Date(h.updated_at).getMonth()+1)+'/'+new Date(h.updated_at).getDate(),E(h.title),E(h.status||''),'','hgDoc('+(+h.id)+')');}).join(''))
+      +(x.not.some(function(m){return hgRoomOf(m.title)===q.k;})?'<div class="hysub">아고라 글을 아직 안 냈다.</div>':'');
+    return '<div class="hyb'+(on?' open':'')+'" data-room="'+q.k+'"><button class="hybh" aria-expanded="'+on+'" onclick="hgFold(\''+q.k+'\',this)"><span class="hybn">'+q.i+' '+q.n+'<small>'+q.d+'</small></span><span class="hybx" aria-hidden="true">▾</span></button>'
+      +'<div class="hybl">'+(G.length?G.map(hgGoalRow).join(''):'<div class="hyw">'+y+'년 목표를 아직 안 정했다.</div>')+'</div>'
+      +'<div class="hyba'+(n?'':' no')+'">'+(n?'<b>청한 것 '+n+'</b>'+(nx?'<span>'+(nx[0]?wkMD(nx[0])+' ':'')+E(nx[1])+'</span>':''):'<span>청한 것 없음</span>')+'</div>'
+      +'<div class="hybd">'+(body||'<div class="hyw">더 볼 것이 없다.</div>')+'</div></div>';
+  }).join('')+'</section>';
+}
 function hongDraw(){
   var el=document.getElementById('v-hong');if(!el)return;var act='<button class="ghost sm" onclick="hongLoad(true);hongDraw()">새로고침</button>',D=HG.d||{},R=D.rule,B=D.board,E=mdEsc,t=todayStr();
   if(!USER){el.innerHTML=pf('hong',{status:'총괄비서',actions:act})+'<div class="emrnotice">로그인하면 열린다.</div>';return;}
   var bs=function(n){return hgRows(hgSec(B&&B.body,n));},day=function(h){var d=new Date(h.updated_at);return (d.getMonth()+1)+'/'+d.getDate();};
-  var card=function(h,n,b,z){return '<section class="card hyc'+(z?' hyz2':'')+'"><h3>'+h+(n?' <span class="mut">'+n+'</span>':'')+'</h3>'+b+'</section>';},none=function(x){return '<div class="mut hy0">'+x+'</div>';};
+  var card=function(h,n,b,z){return '<section class="card hyc'+(z?' hyz2':'')+'"><h3>'+h+(n?' <span class="mut">'+n+'</span>':'')+'</h3>'+b+'</section>';},none=function(x){return '<div class="mut hy0">'+x+'</div>';},fold=function(k,h,n,b){HG.f=HG.f||{};return '<details class="card hyf" data-f="'+k+'"'+(HG.f[k]?' open':'')+' ontoggle="HG.f[this.dataset.f]=this.open"><summary>'+h+(n?' <span class="mut">'+n+'</span>':'')+'</summary>'+b+'</details>';};
   var row=function(a,m,s,z,js){return '<div class="hyx'+(js?' hyk" role="button" tabindex="0" onclick="'+js+'" onkeydown="if(event.key===\'Enter\')this.click()':'')+'">'+(a?'<span class="mut hyz">'+a+'</span>':'')+'<div><div class="hyi">'+m+'</div>'+(s?'<div class="hyw">'+s+'</div>':'')+'</div>'+(z?'<span class="hyp">'+z+'</span>':'')+'</div>';};
   var wait=!HG.d?none(HG.st==='err'?'불러오지 못했다. 「새로고침」을 누른다.':'불러오는 중…'):'';
   var L=hgLate(),X=HG.say=hgSay(L),A=hgResp(t),caps=hgCaps();
@@ -22450,11 +22493,14 @@ function hongDraw(){
   var h8=!HG.d?wait:(al.length?al.map(function(r){return row(E((r[1]||'').replace(/\s*이후$/,'')),E((r[4]||'').replace(/^「|」$/g,'')),'',E({'지':'지연','듀':'듀엣','둘':'둘 다'}[r[2]]||r[2]||''));}).join(''):none('지금은 없다.'))+(said.length?'<div class="hysub">전한 기록</div>'+said.slice(-3).reverse().map(function(x){return '<div class="hyw">'+E(x)+'</div>';}).join(''):'');
   var c0=caps[0],due=td.length+wd.length+rl.length;
   el.innerHTML=pf('hong',{status:wkMD(t)+' '+DOW_KO[dowOf(t)]+'요일'+(B?' · 홍연이 '+day(B)+' 고침':''),actions:act,
-      kpi:[{l:'오늘',v:HG.d?due+'개':'…'},{l:'밀린 것',v:L.length+'개'},{l:'답할 것',v:HG.d?np+'개':'…'},c0?{l:'상한 남은 돈',v:comma(Math.round(c0.left))+'원',cls:c0.left<0?'neg':''}:null]})
+      kpi:[{l:'밀린 것',v:L.length+'개'},{l:'답할 것',v:HG.d?np+'개':'…'},c0?{l:'상한 남은 돈',v:comma(Math.round(c0.left))+'원',cls:c0.left<0?'neg':''}:null]})
     +(HG.st==='err'&&HG.d?'<div class="emrnotice emrbad">새로 읽지 못해 지난번 내용을 보인다.</div>':'')+top
-    +'<div class="hyg"><div>'+card('오늘','',h1)+card('밀린 것',L.length?'센 것부터':'',h2)+card('목표',plan?'<span class="pill">제안 · 확정 전</span>':'',hg,1)+card('실험','',hx,1)+'</div>'
-    +'<div>'+card('로한이 답할 것','',h3)+card('방 돌아가는 판','',h4)+card('어긋난 것','',!HG.d?wait:df.length?df.map(function(r){return row('',E(r[0]),[r[1],r[2]].filter(Boolean).map(E).join('<br>'));}).join(''):none('홍연이 적은 것이 없다.'))+card('비즈니스','',h6)+card('알림판',D.alert?day(D.alert)+' 판':'',h8)+'</div></div>'
-    +'<details class="card hyc hydt"><summary>판단기준 <span class="mut">원칙 '+P.length+' · 부딪히면 이렇게 고른다</span></summary>'+h7+'</details>';
+    +hgRooms({row:row,hw:hw,ord:ord,ask:ask,docs:docs,pay:pay,not:nt.length<mem.length?nt:[]})
+    +fold('day','오늘 · 밀린 것','오늘 '+(HG.d?due:'…')+' · 밀린 것 '+L.length,card('오늘','',h1)+card('밀린 것',L.length?'센 것부터':'',h2))
+    +fold('ask','로한이 답할 것',HG.d?np+'개':'…',card('로한이 답할 것','',h3))
+    +fold('room','방 돌아가는 판',df.length?'어긋난 것 '+df.length:'',card('어긋난 것','',!HG.d?wait:df.length?df.map(function(r){return row('',E(r[0]),[r[1],r[2]].filter(Boolean).map(E).join('<br>'));}).join(''):none('홍연이 적은 것이 없다.'))+card('방 돌아가는 판','',h4)+card('알림판',D.alert?day(D.alert)+' 판':'',h8))
+    +fold('biz','비즈니스',bi.length?'후보 '+bi.length:'',card('비즈니스','',h6))
+    +fold('rule','판단기준','원칙 '+P.length+' · 부딪히면 이렇게 고른다',card('목표',plan?'<span class="pill">제안 · 확정 전</span>':'',hg,1)+card('실험','',hx,1)+card('원칙','',h7));
 }
 var VIEW_RENDER={emr:emrOpen,daily:renderDaily,goal:renderGoal,reward:renderReward,dash:renderDash,cal:renderCal,cashflow:renderCashflow,
   acct:renderAcct,tax:renderTax,budget:renderBudget,weight:renderWeight,labs:renderLabs,insu:renderInsu,
